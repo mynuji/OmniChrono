@@ -284,13 +284,13 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
         ctx.strokePath()
     }
 
-    // 1E. Top Weekly Distance Slim Static Recessed Track (10:12 to 1:48 => -54° to +54° from 12 o'clock)
-    let arcR = R * 0.844
+    // 1E. Top Weekly Distance Static Recessed Track (2x bold, expanded outward: inner edge 0.835R preserved -> center 0.853R)
+    let arcR = R * 0.853
     let arcStart = -CGFloat.pi / 2.0 - CGFloat(54.0 * .pi / 180.0)
     let arcEnd   = -CGFloat.pi / 2.0 + CGFloat(54.0 * .pi / 180.0)
     ctx.saveGState()
-    ctx.setStrokeColor(rgba(20, 22, 26, 0.90))
-    ctx.setLineWidth(R * 0.022)
+    ctx.setStrokeColor(rgba(22, 25, 30, 0.92))
+    ctx.setLineWidth(R * 0.040)
     ctx.setLineCap(.butt)
     ctx.addArc(center: CGPoint(x: cx, y: cy), radius: arcR, startAngle: arcStart, endAngle: arcEnd, clockwise: false)
     ctx.strokePath()
@@ -304,11 +304,11 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
         drawAppliedBaton(ctx, cx: cx, cy: cy, R: R, angle: angle, innerR: R * 0.882, outerR: R * 0.984, halfW: R * 0.0175)
     }
 
-    // 1G. Three Recessed Chronograph Subdials
-    let sub9 = CGPoint(x: cx - R * 0.440, y: cy + R * 0.005)
-    let sub3 = CGPoint(x: cx + R * 0.440, y: cy + R * 0.005)
-    let sub6 = CGPoint(x: cx,             y: cy + R * 0.455)
-    let subR = R * 0.290
+    // 1G. Three Recessed Chronograph Subdials (re-proportioned outward to utilize open dial space cleanly)
+    let sub9 = CGPoint(x: cx - R * 0.495, y: cy + R * 0.020)
+    let sub3 = CGPoint(x: cx + R * 0.495, y: cy + R * 0.020)
+    let sub6 = CGPoint(x: cx,             y: cy + R * 0.505)
+    let subR = R * 0.315
 
     // 9 o'clock: Dark Gunmetal Beveled Subdial (Body Battery)
     drawSubdial9(ctx, center: sub9, outerR: subR, dialR: R)
@@ -485,7 +485,7 @@ func drawGunmetalBezel(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, inner
     ctx.fillEllipse(in: CGRect(x: center.x - outerR, y: center.y - outerR, width: outerR * 2, height: outerR * 2))
     ctx.restoreGState()
 
-    // Gunmetal metallic ring
+    // Brushed titanium-steel metallic ring (brightened for clear subdial definition against dark guilloche)
     ctx.saveGState()
     let ring = CGMutablePath()
     ring.addEllipse(in: CGRect(x: center.x - outerR, y: center.y - outerR, width: outerR * 2, height: outerR * 2))
@@ -495,11 +495,11 @@ func drawGunmetalBezel(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, inner
     fillLinearGradient(
         ctx,
         colors: [
-            rgba(74, 79, 87),
-            rgba(34, 37, 42),
-            rgba(17, 19, 22),
-            rgba(62, 67, 75),
-            rgba(88, 94, 102)
+            rgba(146, 154, 166),
+            rgba(84, 90, 100),
+            rgba(54, 59, 68),
+            rgba(122, 130, 142),
+            rgba(162, 170, 182)
         ],
         locations: [0.0, 0.28, 0.52, 0.78, 1.0],
         start: CGPoint(x: center.x - outerR, y: center.y - outerR),
@@ -507,15 +507,15 @@ func drawGunmetalBezel(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, inner
     )
     ctx.restoreGState()
 
-    // Crisp rim highlights
-    ctx.setStrokeColor(rgba(96, 102, 112, 0.34))
-    ctx.setLineWidth(dialR * 0.004)
+    // Crisp outer & inner metallic rim highlights
+    ctx.setStrokeColor(rgba(184, 192, 204, 0.68))
+    ctx.setLineWidth(dialR * 0.005)
     ctx.addEllipse(in: CGRect(x: center.x - outerR * 0.99, y: center.y - outerR * 0.99, width: outerR * 1.98, height: outerR * 1.98))
     ctx.strokePath()
 
-    ctx.setStrokeColor(rgba(12, 14, 18, 0.95))
-    ctx.setLineWidth(dialR * 0.005)
-    ctx.addEllipse(in: CGRect(x: center.x - innerR, y: center.y - innerR, width: innerR * 2, height: innerR * 2))
+    ctx.setStrokeColor(rgba(118, 126, 138, 0.42))
+    ctx.setLineWidth(dialR * 0.004)
+    ctx.addEllipse(in: CGRect(x: center.x - innerR * 1.01, y: center.y - innerR * 1.01, width: innerR * 2.02, height: innerR * 2.02))
     ctx.strokePath()
 }
 
@@ -1050,7 +1050,7 @@ func renderBluetoothOffIcon(spec: TargetSpec) -> CGImage {
 // ============================================================================
 func renderRunIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let s = max(14, Int(round(D * 0.053)))
+    let s = max(18, Int(round(D * 0.069)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(s) * ss)
     let ctx = makeContext(width: sw, height: sw)
@@ -1093,8 +1093,8 @@ func renderRunIcon(spec: TargetSpec) -> CGImage {
 
 func renderBoltIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let w = max(10, Int(round(D * 0.032)))
-    let h = max(14, Int(round(D * 0.046)))
+    let w = max(11, Int(round(D * 0.036)))
+    let h = max(15, Int(round(D * 0.051)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(w) * ss)
     let sh = Int(CGFloat(h) * ss)
@@ -1128,8 +1128,8 @@ func renderBoltIcon(spec: TargetSpec) -> CGImage {
 
 func renderHeartIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let w = max(12, Int(round(D * 0.038)))
-    let h = max(11, Int(round(D * 0.035)))
+    let w = max(13, Int(round(D * 0.043)))
+    let h = max(12, Int(round(D * 0.040)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(w) * ss)
     let sh = Int(CGFloat(h) * ss)
@@ -1178,8 +1178,8 @@ func renderHeartIcon(spec: TargetSpec) -> CGImage {
 
 func renderStepsIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let w = max(14, Int(round(D * 0.048)))
-    let h = max(16, Int(round(D * 0.056)))
+    let w = max(15, Int(round(D * 0.052)))
+    let h = max(17, Int(round(D * 0.060)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(w) * ss)
     let sh = Int(CGFloat(h) * ss)
@@ -1209,8 +1209,8 @@ func renderStepsIcon(spec: TargetSpec) -> CGImage {
 // Crisp miniature hourglass icon for Recovery Time (matching Garmin native Recovery icon)
 func renderRecoveryIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let w = max(10, Int(round(D * 0.032)))
-    let h = max(13, Int(round(D * 0.042)))
+    let w = max(11, Int(round(D * 0.036)))
+    let h = max(14, Int(round(D * 0.046)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(w) * ss)
     let sh = Int(CGFloat(h) * ss)
@@ -1301,109 +1301,304 @@ func writeDrawablesXML(spec: TargetSpec, includeLauncherIcon: Bool) {
 }
 
 // ============================================================================
-// 5. PREVIEW COMPOSITE (454x454 mock matching reference time 10:09:35)
+// 5. PREVIEW COMPOSITE (454x454 matching live RunnerChronoView.mc layout)
 // ============================================================================
-func renderPreviewComposite(dial: CGImage, hrHand: CGImage, minHand: CGImage, hrShadow: CGImage, minShadow: CGImage, wxIcon: CGImage, outPath: String) {
-    let W = dial.width
-    let H = dial.height
+struct PreviewAssets {
+    let dial: CGImage
+    let hrHand: CGImage
+    let minHand: CGImage
+    let hrShadow: CGImage
+    let minShadow: CGImage
+    let wxIcon: CGImage
+    let icRun: CGImage
+    let icBolt: CGImage
+    let icHeart: CGImage
+    let icSteps: CGImage
+    let icRecov: CGImage
+}
+
+func drawCurvedText(
+    _ ctx: CGContext,
+    text: String,
+    center: CGPoint,
+    radius: CGFloat,
+    centerAngleDeg: CGFloat,
+    fontSize: CGFloat,
+    color: CGColor,
+    fontName: String
+) {
+    let font = CTFontCreateWithName(fontName as CFString, fontSize, nil)
+    let attrs: [CFString: Any] = [
+        kCTFontAttributeName: font,
+        kCTForegroundColorAttributeName: color
+    ]
+    let chars = Array(text)
+    var lines: [CTLine] = []
+    var advs: [CGFloat] = []
+    var totalW: CGFloat = 0
+    for ch in chars {
+        let astr = CFAttributedStringCreate(nil, String(ch) as CFString, attrs as CFDictionary)!
+        let line = CTLineCreateWithAttributedString(astr)
+        let w = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        lines.append(line)
+        advs.append(w)
+        totalW += w
+    }
+    let midY = CTFontGetCapHeight(font) / 2.0
+    let totalDeg = (totalW / radius) * (180.0 / .pi)
+    var curDeg = centerAngleDeg + totalDeg / 2.0
+    for i in 0..<chars.count {
+        let halfCharDeg = ((advs[i] / 2.0) / radius) * (180.0 / .pi)
+        let charDeg = curDeg - halfCharDeg
+        let rad = charDeg * .pi / 180.0
+        let px = center.x + cos(rad) * radius
+        let py = center.y - sin(rad) * radius
+        // Tangent rotation in flipped-Y context: 90° (top) -> 0 rad
+        let rot = (90.0 - charDeg) * .pi / 180.0
+        ctx.saveGState()
+        ctx.translateBy(x: px, y: py)
+        ctx.rotate(by: rot)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.textPosition = CGPoint(x: -advs[i] / 2.0, y: -midY)
+        CTLineDraw(lines[i], ctx)
+        ctx.restoreGState()
+        curDeg -= (advs[i] / radius) * (180.0 / .pi)
+    }
+}
+
+func renderPreviewComposite(assets: PreviewAssets, outPath: String) {
+    let W = assets.dial.width
+    let H = assets.dial.height
     let cx = CGFloat(W) / 2.0
     let cy = CGFloat(H) / 2.0
     let R = min(cx, cy)
 
+    let subR = R * 0.315
+    let sub9 = CGPoint(x: cx - R * 0.495, y: cy + R * 0.020)
+    let sub3 = CGPoint(x: cx + R * 0.495, y: cy + R * 0.020)
+    let sub6 = CGPoint(x: cx, y: cy + R * 0.505)
+
     let ctx = makeContext(width: W, height: H)
-    // Draw dial (unflip for CGImage draw)
+
+    func drawImageCentered(_ img: CGImage, centerX: CGFloat, centerY: CGFloat) {
+        let bw = CGFloat(img.width)
+        let bh = CGFloat(img.height)
+        ctx.saveGState()
+        ctx.translateBy(x: centerX - bw / 2.0, y: centerY + bh / 2.0)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(img, in: CGRect(x: 0, y: 0, width: bw, height: bh))
+        ctx.restoreGState()
+    }
+
+    func drawGarminArc(center: CGPoint, radius: CGFloat, startDeg: CGFloat, endDeg: CGFloat, width: CGFloat, color: CGColor) {
+        // Garmin math degrees (0=3h, 90=12h, CCW+) -> CG flipped-Y radians (-deg)
+        let sRad = -startDeg * .pi / 180.0
+        let eRad = -endDeg * .pi / 180.0
+        ctx.saveGState()
+        ctx.setStrokeColor(color)
+        ctx.setLineWidth(width)
+        ctx.setLineCap(.butt)
+        ctx.addArc(center: center, radius: radius, startAngle: sRad, endAngle: eRad, clockwise: false)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    // 1. Static dial background
+    drawImageCentered(assets.dial, centerX: cx, centerY: cy)
+
+    // 2. Top Weekly Arc (0.853R, 2x bold 0.036R, 28.5/40km = 71.25% solid + dashed remainder)
+    let arcR = R * 0.853
+    let penW = R * 0.036
+    let weeklySweep: CGFloat = 108.0 * 0.7125
+    let remStart = Int(144.0 - weeklySweep) - 2
+    if remStart > 36 {
+        var deg = remStart
+        while deg > 37 {
+            let endD = max(36, deg - 2)
+            drawGarminArc(center: CGPoint(x: cx, y: cy), radius: arcR, startDeg: CGFloat(deg), endDeg: CGFloat(endD), width: penW - 2.0, color: rgba(78, 86, 100))
+            deg -= 5
+        }
+    }
+    drawGarminArc(center: CGPoint(x: cx, y: cy), radius: arcR, startDeg: 144.0, endDeg: 144.0 - weeklySweep, width: penW, color: rgba(255, 102, 0))
+
+    // Enlarged (+30%) curved weekly goal label + tangent-rotated running icon right in front
+    let textR = R * 0.742
+    let weeklyLabel = "28.5/40km"
+    let weeklyFontPx = R * 0.132
+    let wFont = CTFontCreateWithName("HelveticaNeue-CondensedBold" as CFString, weeklyFontPx, nil)
+    let wLine = CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, weeklyLabel as CFString, [kCTFontAttributeName: wFont] as CFDictionary)!)
+    let wPx = CGFloat(CTLineGetTypographicBounds(wLine, nil, nil, nil))
+    let iconW = CGFloat(assets.icRun.width)
+    let iconH = CGFloat(assets.icRun.height)
+    let radToDeg: CGFloat = 180.0 / .pi
+    let halfTextDeg = ((wPx / 2.0) / textR) * radToDeg
+    let iconCenterStepDeg = (((iconW * 0.42) + 3.0) / textR) * radToDeg
+    let iconTotalSpanDeg = (((iconW * 0.85) + 3.0) / textR) * radToDeg
+    let offDeg = floor(iconTotalSpanDeg / 2.0)
+    let iconAngleDeg = 90.0 - offDeg + halfTextDeg + iconCenterStepDeg
+    let iconRad = iconAngleDeg * .pi / 180.0
+    let iconCX = cx + cos(iconRad) * textR
+    let iconCY = cy - sin(iconRad) * textR
+    let iconRot = (90.0 - iconAngleDeg) * .pi / 180.0
     ctx.saveGState()
-    ctx.translateBy(x: 0, y: CGFloat(H))
+    ctx.translateBy(x: iconCX, y: iconCY)
+    ctx.rotate(by: iconRot)
+    ctx.translateBy(x: -iconW / 2.0, y: iconH / 2.0)
     ctx.scaleBy(x: 1, y: -1)
-    ctx.draw(dial, in: CGRect(x: 0, y: 0, width: W, height: H))
+    ctx.draw(assets.icRun, in: CGRect(x: 0, y: 0, width: iconW, height: iconH))
     ctx.restoreGState()
+    drawCurvedText(ctx, text: weeklyLabel, center: CGPoint(x: cx, y: cy), radius: textR, centerAngleDeg: 90.0 - offDeg, fontSize: weeklyFontPx, color: rgba(200, 208, 220), fontName: "HelveticaNeue-CondensedBold")
 
-    // Mock dynamic weekly orange arc (32.4 / 40 km = 81%)
-    let arcR = R * 0.848
-    let startA = -CGFloat.pi / 2.0 - CGFloat(54.0 * .pi / 180.0)
-    let sweepA = CGFloat(108.0 * 0.81 * .pi / 180.0)
-    ctx.setStrokeColor(rgba(255, 106, 20))
-    ctx.setLineWidth(R * 0.030)
-    ctx.addArc(center: CGPoint(x: cx, y: cy), radius: arcR, startAngle: startA, endAngle: startA + sweepA, clockwise: false)
-    ctx.strokePath()
+    // 3. Date + Weather Icon + Temp (matching RunnerChronoView.mc)
+    let dateY = cy - R * 0.505
+    let tempY = cy - R * 0.350
+    drawCenteredText(ctx, text: "MON 07 DEC", center: CGPoint(x: cx, y: dateY), fontSize: R * 0.130, color: rgba(242, 245, 248), fontName: "HelveticaNeue-Bold")
 
-    // Mock dynamic text overlays
-    drawCenteredText(ctx, text: "32.4 km / 40 km", center: CGPoint(x: cx, y: cy - R * 0.745), fontSize: R * 0.088, color: rgba(215, 220, 228), fontName: "HelveticaNeue")
-    drawCenteredText(ctx, text: "SUN 06 DEC", center: CGPoint(x: cx, y: cy - R * 0.565), fontSize: R * 0.130, color: rgba(244, 247, 250), fontName: "HelveticaNeue-Medium")
+    let tempStr = "8°C"
+    let tFont = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, R * 0.130, nil)
+    let tLine = CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, tempStr as CFString, [kCTFontAttributeName: tFont] as CFDictionary)!)
+    let tempW = CGFloat(CTLineGetTypographicBounds(tLine, nil, nil, nil))
+    let wxW = CGFloat(assets.wxIcon.width)
+    let wxGap = R * 0.028
+    let wxTotal = wxW + wxGap + tempW
+    let wxStartX = cx - wxTotal / 2.0
+    drawImageCentered(assets.wxIcon, centerX: wxStartX + wxW / 2.0, centerY: tempY)
+    drawCenteredText(ctx, text: tempStr, center: CGPoint(x: wxStartX + wxW + wxGap + tempW / 2.0, y: tempY), fontSize: R * 0.130, color: rgba(244, 247, 250), fontName: "HelveticaNeue-Bold")
 
-    // Weather icon + 14°C
-    ctx.saveGState()
-    let wxX = cx - R * 0.24
-    let wxY = cy - R * 0.435
-    ctx.translateBy(x: wxX, y: wxY + CGFloat(wxIcon.height) / 2.0)
-    ctx.scaleBy(x: 1, y: -1)
-    ctx.draw(wxIcon, in: CGRect(x: 0, y: 0, width: wxIcon.width, height: wxIcon.height))
-    ctx.restoreGState()
-    drawCenteredText(ctx, text: "14°C", center: CGPoint(x: cx + R * 0.08, y: cy - R * 0.425), fontSize: R * 0.125, color: rgba(242, 246, 250), fontName: "HelveticaNeue-Medium")
-    drawCenteredText(ctx, text: "체감 12°C", center: CGPoint(x: cx, y: cy - R * 0.295), fontSize: R * 0.084, color: rgba(206, 212, 220), fontName: "AppleSDGothicNeo-Regular")
-    drawCenteredText(ctx, text: "(구름조금)", center: CGPoint(x: cx, y: cy - R * 0.205), fontSize: R * 0.076, color: rgba(176, 184, 194), fontName: "AppleSDGothicNeo-Regular")
+    // 4. 9h Subdial: Body Battery (225° -> 315° cyan arc + bolt 78 + hourglass 5h)
+    let bbVal: CGFloat = 78.0
+    let bbSweep = 270.0 * bbVal / 100.0
+    let bbEnd = (225.0 - bbSweep + 360.0).truncatingRemainder(dividingBy: 360.0)
+    drawGarminArc(center: sub9, radius: subR * 0.815, startDeg: 225.0, endDeg: bbEnd, width: subR * 0.060, color: rgba(56, 178, 216))
 
-    // 9h Subdial mock
-    let sub9 = CGPoint(x: cx - R * 0.440, y: cy + R * 0.005)
-    let subR = R * 0.290
-    ctx.setStrokeColor(rgba(218, 226, 236))
-    ctx.setLineWidth(subR * 0.082)
-    ctx.addArc(center: sub9, radius: subR * 0.785, startAngle: -CGFloat.pi / 2.0, endAngle: -CGFloat.pi / 2.0 + CGFloat.pi * 2.0 * 0.78, clockwise: false)
-    ctx.strokePath()
-    drawCenteredText(ctx, text: "78", center: CGPoint(x: sub9.x, y: sub9.y - subR * 0.02), fontSize: subR * 0.42, color: rgba(248, 250, 252), fontName: "HelveticaNeue-Bold")
-    drawCenteredText(ctx, text: "BODY BATT", center: CGPoint(x: sub9.x, y: sub9.y + subR * 0.24), fontSize: subR * 0.17, color: rgba(185, 192, 202), fontName: "HelveticaNeue-Medium")
-    drawCenteredText(ctx, text: "18h RECOV", center: CGPoint(x: sub9.x, y: sub9.y + subR * 0.44), fontSize: subR * 0.175, color: rgba(226, 232, 240), fontName: "HelveticaNeue-Medium")
+    let bbNumStr = "78"
+    let medFontPx = R * 0.121
+    let microFontPx = R * 0.094
+    let mFont = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, medFontPx, nil)
+    let bbW = CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, bbNumStr as CFString, [kCTFontAttributeName: mFont] as CFDictionary)!), nil, nil, nil))
+    let boltW = CGFloat(assets.icBolt.width)
+    let bbStartX = sub9.x - (boltW + 4.0 + bbW) / 2.0
+    let bbY = sub9.y - subR * 0.14
+    drawImageCentered(assets.icBolt, centerX: bbStartX + boltW / 2.0, centerY: bbY)
+    drawCenteredText(ctx, text: bbNumStr, center: CGPoint(x: bbStartX + boltW + 4.0 + bbW / 2.0, y: bbY), fontSize: medFontPx, color: rgba(174, 182, 194), fontName: "HelveticaNeue-Bold")
 
-    // 3h Subdial mock + shaded HR chart
-    let sub3 = CGPoint(x: cx + R * 0.440, y: cy + R * 0.005)
-    drawCenteredText(ctx, text: "72 bpm", center: CGPoint(x: sub3.x, y: sub3.y - subR * 0.22), fontSize: subR * 0.30, color: rgba(248, 250, 252), fontName: "HelveticaNeue-Bold")
-    drawCenteredText(ctx, text: "VO2 54", center: CGPoint(x: sub3.x + subR * 0.32, y: sub3.y - subR * 0.52), fontSize: subR * 0.15, color: rgba(255, 126, 52), fontName: "HelveticaNeue-Bold")
+    let recStr = "5h"
+    let uFont = CTFontCreateWithName("HelveticaNeue-Medium" as CFString, microFontPx, nil)
+    let recW = CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, recStr as CFString, [kCTFontAttributeName: uFont] as CFDictionary)!), nil, nil, nil))
+    let rIconW = CGFloat(assets.icRecov.width)
+    let recStartX = sub9.x - (rIconW + 4.0 + recW) / 2.0
+    let recY = sub9.y + subR * 0.30
+    drawImageCentered(assets.icRecov, centerX: recStartX + rIconW / 2.0, centerY: recY)
+    drawCenteredText(ctx, text: recStr, center: CGPoint(x: recStartX + rIconW + 4.0 + recW / 2.0, y: recY), fontSize: microFontPx, color: rgba(140, 149, 162), fontName: "HelveticaNeue-Medium")
+
+    // 5. 3h Subdial: Top 120° VO2 MAX (150° -> 30°) + curved label + heart 80 + HR trend
+    let vo2: CGFloat = 54.0
+    let vo2Ratio = (vo2 - 20.0) / 50.0
+    let vo2Sweep = 120.0 * vo2Ratio
+    let vo2Color = rgba(46, 152, 216) // 49..55 Excellent Blue
+    drawGarminArc(center: sub3, radius: subR * 0.819, startDeg: 150.0, endDeg: 150.0 - vo2Sweep, width: subR * 0.052, color: vo2Color)
+    drawCurvedText(ctx, text: "VO2 MAX 54", center: sub3, radius: subR * 0.655, centerAngleDeg: 90.0, fontSize: subR * 0.238, color: vo2Color, fontName: "HelveticaNeue-CondensedBold")
+
+    let hrStr = "80"
+    let hrW = CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, hrStr as CFString, [kCTFontAttributeName: mFont] as CFDictionary)!), nil, nil, nil))
+    let heartW = CGFloat(assets.icHeart.width)
+    let hrStartX = sub3.x - (heartW + 4.0 + hrW) / 2.0
+    let hrY = sub3.y - subR * 0.14
+    drawImageCentered(assets.icHeart, centerX: hrStartX + heartW / 2.0, centerY: hrY + 1.0)
+    drawCenteredText(ctx, text: hrStr, center: CGPoint(x: hrStartX + heartW + 4.0 + hrW / 2.0, y: hrY), fontSize: medFontPx, color: rgba(174, 182, 194), fontName: "HelveticaNeue-Bold")
 
     let sampleHR: [CGFloat] = [56, 58, 62, 60, 68, 74, 72, 80, 86, 78, 70, 68, 66, 94, 76, 72]
-    let gx = sub3.x - subR * 0.66
-    let gw = subR * 1.32
+    let gx = sub3.x - subR * 0.65
+    let gw = subR * 1.30
     let gy = sub3.y + subR * 0.56
-    let gh = subR * 0.52
+    let gh = subR * 0.44
     let areaPath = CGMutablePath()
     areaPath.move(to: CGPoint(x: gx, y: gy))
     for i in 0..<sampleHR.count {
         let px = gx + gw * CGFloat(i) / CGFloat(sampleHR.count - 1)
-        let py = gy - ((sampleHR[i] - 50) / 50.0) * gh
+        let py = gy - ((sampleHR[i] - 54) / 42.0) * gh
         areaPath.addLine(to: CGPoint(x: px, y: py))
     }
     areaPath.addLine(to: CGPoint(x: gx + gw, y: gy))
     areaPath.closeSubpath()
-    ctx.setFillColor(rgba(165, 175, 190, 0.32))
+    ctx.setFillColor(rgba(136, 146, 160, 0.20))
     ctx.addPath(areaPath)
     ctx.fillPath()
 
-    ctx.setLineWidth(1.6)
+    ctx.setLineWidth(2.0)
     for i in 0..<(sampleHR.count - 1) {
         let x1 = gx + gw * CGFloat(i) / CGFloat(sampleHR.count - 1)
-        let y1 = gy - ((sampleHR[i] - 50) / 50.0) * gh
+        let y1 = gy - ((sampleHR[i] - 54) / 42.0) * gh
         let x2 = gx + gw * CGFloat(i + 1) / CGFloat(sampleHR.count - 1)
-        let y2 = gy - ((sampleHR[i + 1] - 50) / 50.0) * gh
-        ctx.setStrokeColor(i >= sampleHR.count - 4 ? rgba(255, 118, 42) : rgba(208, 216, 226))
+        let y2 = gy - ((sampleHR[i + 1] - 54) / 42.0) * gh
+        ctx.setStrokeColor(i >= (sampleHR.count * 3) / 4 ? rgba(184, 86, 30) : rgba(126, 135, 146))
         ctx.move(to: CGPoint(x: x1, y: y1))
         ctx.addLine(to: CGPoint(x: x2, y: y2))
         ctx.strokePath()
     }
 
-    // 4:30 Battery Corner mock
-    let bx = cx + R * 0.48
-    let by = cy + R * 0.44
-    drawCenteredText(ctx, text: "9d", center: CGPoint(x: bx + R * 0.05, y: by - R * 0.03), fontSize: R * 0.095, color: rgba(242, 246, 250), fontName: "HelveticaNeue-Medium")
-    drawCenteredText(ctx, text: "(85%)", center: CGPoint(x: bx - R * 0.03, y: by + R * 0.075), fontSize: R * 0.080, color: rgba(185, 192, 202), fontName: "HelveticaNeue")
-    ctx.setFillColor(rgba(46, 139, 255))
-    ctx.fillEllipse(in: CGRect(x: bx + R * 0.115, y: by + R * 0.050, width: R * 0.052, height: R * 0.052))
+    // 6. 6h Subdial: Steps (200° -> 340° orange arc + 0 / 10k + steps icon 8,432 + ↓ 17:14)
+    let stepRatio: CGFloat = 0.8432
+    let stepSweep = 220.0 * stepRatio
+    let stepEnd = (200.0 - stepSweep + 360.0).truncatingRemainder(dividingBy: 360.0)
+    drawGarminArc(center: sub6, radius: subR * 0.805, startDeg: 200.0, endDeg: stepEnd, width: subR * 0.048, color: rgba(184, 86, 30))
 
-    // 6h Subdial mock
-    let sub6 = CGPoint(x: cx, y: cy + R * 0.455)
-    drawCenteredText(ctx, text: "8,432", center: CGPoint(x: sub6.x, y: sub6.y - subR * 0.22), fontSize: subR * 0.38, color: rgba(248, 250, 252), fontName: "HelveticaNeue-Bold")
-    drawCenteredText(ctx, text: "↓17:14", center: CGPoint(x: sub6.x, y: sub6.y + subR * 0.50), fontSize: subR * 0.24, color: rgba(235, 240, 246), fontName: "HelveticaNeue-Medium")
-    drawCenteredText(ctx, text: "일몰", center: CGPoint(x: sub6.x, y: sub6.y + subR * 0.72), fontSize: subR * 0.17, color: rgba(168, 176, 186), fontName: "AppleSDGothicNeo-Regular")
+    let scaleY = sub6.y + subR * 0.16
+    drawCenteredText(ctx, text: "0", center: CGPoint(x: sub6.x - subR * 0.56, y: scaleY), fontSize: microFontPx, color: rgba(118, 126, 138), fontName: "HelveticaNeue-Medium")
+    drawCenteredText(ctx, text: "10k", center: CGPoint(x: sub6.x + subR * 0.50, y: scaleY), fontSize: microFontPx, color: rgba(118, 126, 138), fontName: "HelveticaNeue-Medium")
 
-    // Helper to draw rotated hand matching Garmin drawBitmap2
+    let stepStr = "8,432"
+    let stepW = CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, stepStr as CFString, [kCTFontAttributeName: mFont] as CFDictionary)!), nil, nil, nil))
+    let sIconW = CGFloat(assets.icSteps.width)
+    let stepStartX = sub6.x - (sIconW + 4.0 + stepW) / 2.0
+    let stepY = sub6.y - subR * 0.31
+    drawImageCentered(assets.icSteps, centerX: stepStartX + sIconW / 2.0, centerY: stepY)
+    drawCenteredText(ctx, text: stepStr, center: CGPoint(x: stepStartX + sIconW + 4.0 + stepW / 2.0, y: stepY), fontSize: medFontPx, color: rgba(174, 182, 194), fontName: "HelveticaNeue-Bold")
+
+    // Sunset arrow + time
+    let sunY = sub6.y + subR * 0.59
+    let sunStr = "17:14"
+    let sunW = CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, sunStr as CFString, [kCTFontAttributeName: uFont] as CFDictionary)!), nil, nil, nil))
+    let arrowH = subR * 0.22
+    let arrowHead = arrowH * 0.44
+    let arrowGap = subR * 0.06
+    let sunTotalW = arrowHead * 2.0 + arrowGap + sunW
+    let arrowX = sub6.x - sunTotalW / 2.0 + arrowHead
+    ctx.setStrokeColor(rgba(140, 149, 162))
+    ctx.setLineWidth(2.0)
+    ctx.move(to: CGPoint(x: arrowX, y: sunY - arrowH / 2.0))
+    ctx.addLine(to: CGPoint(x: arrowX, y: sunY + arrowH / 2.0))
+    ctx.move(to: CGPoint(x: arrowX, y: sunY + arrowH / 2.0))
+    ctx.addLine(to: CGPoint(x: arrowX - arrowHead, y: sunY + arrowH / 2.0 - arrowHead))
+    ctx.move(to: CGPoint(x: arrowX, y: sunY + arrowH / 2.0))
+    ctx.addLine(to: CGPoint(x: arrowX + arrowHead, y: sunY + arrowH / 2.0 - arrowHead))
+    ctx.strokePath()
+    drawCenteredText(ctx, text: sunStr, center: CGPoint(x: arrowX + arrowHead + arrowGap + sunW / 2.0, y: sunY), fontSize: microFontPx, color: rgba(152, 162, 174), fontName: "HelveticaNeue-Medium")
+
+    // 7. 4:30 Battery Corner (+0.485R, +0.480R)
+    let bx = cx + R * 0.485
+    let by = cy + R * 0.480
+    let bw = R * 0.108
+    let bh = R * 0.058
+    let row1Y = by - R * 0.036
+    let iconX = bx - (bw + 2.0) / 2.0
+    let iconY = row1Y - bh / 2.0
+    ctx.setStrokeColor(rgba(154, 164, 176))
+    ctx.setLineWidth(1.2)
+    ctx.stroke(CGRect(x: iconX, y: iconY, width: bw, height: bh))
+    ctx.setFillColor(rgba(154, 164, 176))
+    ctx.fill(CGRect(x: iconX + bw, y: iconY + bh * 0.25, width: 2.5, height: bh * 0.5))
+    ctx.setFillColor(rgba(180, 188, 200))
+    ctx.fill(CGRect(x: iconX + 2.0, y: iconY + 2.0, width: (bw - 4.0) * 0.85, height: bh - 4.0))
+    drawCenteredText(ctx, text: "85%", center: CGPoint(x: bx, y: by + R * 0.066), fontSize: R * 0.098, color: rgba(180, 188, 200), fontName: "HelveticaNeue-Bold")
+
+    // 8. 7:30 Dual Time Corner (-0.485R, +0.480R)
+    let dx = cx - R * 0.485
+    let dy = cy + R * 0.480
+    drawCenteredText(ctx, text: "NYC", center: CGPoint(x: dx, y: dy - R * 0.038), fontSize: microFontPx, color: rgba(138, 148, 160), fontName: "HelveticaNeue-Medium")
+    drawCenteredText(ctx, text: "20:09", center: CGPoint(x: dx, y: dy + R * 0.056), fontSize: R * 0.098, color: rgba(194, 202, 214), fontName: "HelveticaNeue-Bold")
+
+    // 9. Rotated Metallic Hands + Shadows (10:09:35 showcase position)
     func drawRotated(_ bmp: CGImage, angle: CGFloat, pivotRatioY: CGFloat, dx: CGFloat = 0, dy: CGFloat = 0) {
         let bw = CGFloat(bmp.width)
         let bh = CGFloat(bmp.height)
@@ -1419,7 +1614,6 @@ func renderPreviewComposite(dial: CGImage, hrHand: CGImage, minHand: CGImage, hr
         ctx.restoreGState()
     }
 
-    // 10:09:35 angles (matches reference photo!)
     let hourA = (10.0 + 9.0 / 60.0) * (.pi / 6.0)
     let minA  = (9.0 + 35.0 / 60.0) * (.pi / 30.0)
     let secA  = 35.0 * (.pi / 30.0)
@@ -1427,10 +1621,10 @@ func renderPreviewComposite(dial: CGImage, hrHand: CGImage, minHand: CGImage, hr
     let hourPivot = (hourGeo.tipRatio + hourGeo.padRatio) / (hourGeo.tipRatio + hourGeo.tailRatio + hourGeo.padRatio * 2.0)
     let minPivot  = (minGeo.tipRatio + minGeo.padRatio) / (minGeo.tipRatio + minGeo.tailRatio + minGeo.padRatio * 2.0)
 
-    drawRotated(hrShadow, angle: hourA, pivotRatioY: hourPivot, dx: R * 0.016, dy: R * 0.026)
-    drawRotated(hrHand,   angle: hourA, pivotRatioY: hourPivot)
-    drawRotated(minShadow, angle: minA, pivotRatioY: minPivot, dx: R * 0.020, dy: R * 0.032)
-    drawRotated(minHand,   angle: minA, pivotRatioY: minPivot)
+    drawRotated(assets.hrShadow, angle: hourA, pivotRatioY: hourPivot, dx: R * 0.016, dy: R * 0.025)
+    drawRotated(assets.hrHand,   angle: hourA, pivotRatioY: hourPivot)
+    drawRotated(assets.minShadow, angle: minA, pivotRatioY: minPivot, dx: R * 0.020, dy: R * 0.032)
+    drawRotated(assets.minHand,   angle: minA, pivotRatioY: minPivot)
 
     // Vector orange second hand + 3D center hub
     ctx.setStrokeColor(rgba(255, 102, 0))
@@ -1474,19 +1668,19 @@ func buildCharset(extra: String) -> [Unicode.Scalar] {
 let fontSpecs: [FontSpec] = [
     FontSpec(
         id: "FontMicro", fileBase: "font_micro",
-        sizeRatio: 0.085, minPx: 12,
+        sizeRatio: 0.094, minPx: 13,
         latinFont: "HelveticaNeue-Medium", koreanFont: "AppleSDGothicNeo-Medium",
         charset: buildCharset(extra: "바디배터리회복시간일월화수목금토ボディ電池回復身体电量恢复서울도쿄오사카타이베이홍콩베이징상하이싱가포르쿠알라마닐라발리자카르타방콕하노이호치민델리두바이도하이스탄불카이로요하네스아테네베를린파리로마마드리드취리히프라하빈암스텔런던리스본상파울루뉴욕토론토시카고멕시코샌프란밴쿠버하와이괌시드니멜버른오클랜드")
     ),
     FontSpec(
         id: "FontSmall", fileBase: "font_small",
-        sizeRatio: 0.093, minPx: 13,
+        sizeRatio: 0.098, minPx: 14,
         latinFont: "HelveticaNeue-Medium", koreanFont: "AppleSDGothicNeo-Medium",
         charset: buildCharset(extra: "바디배터리회복시간일월화수목금토")
     ),
     FontSpec(
         id: "FontMedium", fileBase: "font_medium",
-        sizeRatio: 0.112, minPx: 14,
+        sizeRatio: 0.121, minPx: 15,
         latinFont: "HelveticaNeue-Bold", koreanFont: "AppleSDGothicNeo-Bold",
         charset: buildCharset(extra: "일월화수목금토日月火水木金土")
     ),
@@ -1669,7 +1863,7 @@ func generateFontsForTarget(spec: TargetSpec) {
 let cwd = FileManager.default.currentDirectoryPath
 print("Generating RunnerChrono970 assets in: \(cwd)")
 
-var previewImages: (CGImage, CGImage, CGImage, CGImage, CGImage, CGImage)? = nil
+var previewAssets: PreviewAssets? = nil
 
 for spec in targets {
     let dial = renderDialBackground(spec: spec)
@@ -1695,12 +1889,17 @@ for spec in targets {
         if kind == .partly { partlyIcon = icon }
     }
     let btOffIcon = renderBluetoothOffIcon(spec: spec)
+    let icRun = renderRunIcon(spec: spec)
+    let icBolt = renderBoltIcon(spec: spec)
+    let icHeart = renderHeartIcon(spec: spec)
+    let icSteps = renderStepsIcon(spec: spec)
+    let icRecov = renderRecoveryIcon(spec: spec)
     savePNG(btOffIcon, to: "\(spec.folder)/bt_off.png")
-    savePNG(renderRunIcon(spec: spec), to: "\(spec.folder)/ic_run.png")
-    savePNG(renderBoltIcon(spec: spec), to: "\(spec.folder)/ic_bolt.png")
-    savePNG(renderHeartIcon(spec: spec), to: "\(spec.folder)/ic_heart.png")
-    savePNG(renderStepsIcon(spec: spec), to: "\(spec.folder)/ic_steps.png")
-    savePNG(renderRecoveryIcon(spec: spec), to: "\(spec.folder)/ic_recov.png")
+    savePNG(icRun, to: "\(spec.folder)/ic_run.png")
+    savePNG(icBolt, to: "\(spec.folder)/ic_bolt.png")
+    savePNG(icHeart, to: "\(spec.folder)/ic_heart.png")
+    savePNG(icSteps, to: "\(spec.folder)/ic_steps.png")
+    savePNG(icRecov, to: "\(spec.folder)/ic_recov.png")
     for staleBrand in ["brand_garmin.png", "brand_rolex.png", "brand_seiko.png", "brand_omega.png", "brand_tudor.png"] {
         try? FileManager.default.removeItem(atPath: "\(spec.folder)/\(staleBrand)")
     }
@@ -1710,15 +1909,22 @@ for spec in targets {
     generateFontsForTarget(spec: spec)
 
     if spec.folder == "resources-round-454x454/drawables", let wx = partlyIcon {
-        previewImages = (dial, hrHand, minHand, hrShadow, minShadow, wx)
+        previewAssets = PreviewAssets(
+            dial: dial, hrHand: hrHand, minHand: minHand,
+            hrShadow: hrShadow, minShadow: minShadow, wxIcon: wx,
+            icRun: icRun, icBolt: icBolt, icHeart: icHeart,
+            icSteps: icSteps, icRecov: icRecov
+        )
     }
 
     print("  ✓ \(spec.folder) (\(spec.width)x\(spec.height)) — dial + lengthened hands + 4 custom fonts generated")
 }
 
-if let p = previewImages {
-    let previewPath = "/Volumes/DATA/igi.kang/.gemini/antigravity/brain/bff94ca3-a068-4d69-8882-83f0f2c445b7/scratch/preview_454.png"
-    renderPreviewComposite(dial: p.0, hrHand: p.1, minHand: p.2, hrShadow: p.3, minShadow: p.4, wxIcon: p.5, outPath: previewPath)
+if let p = previewAssets {
+    let previewPath = ProcessInfo.processInfo.environment["PREVIEW_OUT"] ?? "\(cwd)/bin/preview_454.png"
+    let parentDir = (previewPath as NSString).deletingLastPathComponent
+    try? FileManager.default.createDirectory(atPath: parentDir, withIntermediateDirectories: true)
+    renderPreviewComposite(assets: p, outPath: previewPath)
     print("  ✓ Preview saved to \(previewPath)")
 }
 print("Done!")

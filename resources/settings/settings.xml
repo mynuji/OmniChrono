@@ -142,4 +142,16 @@
             <settingConfig type="numeric" min="1000" max="50000"/>
         </setting>
     </group>
+
+    <group id="GroupAbout" title="@Strings.GroupAboutTitle" description="@Strings.GroupAboutDesc">
+        <setting propertyKey="@Properties.DevName" title="@Strings.DevNameTitle">
+            <settingConfig type="alphaNumeric" readonly="true" />
+        </setting>
+        <setting propertyKey="@Properties.AppVersion" title="@Strings.AppVersionTitle">
+            <settingConfig type="alphaNumeric" readonly="true" />
+        </setting>
+        <setting propertyKey="@Properties.DevWebsite" title="@Strings.DevWebsiteTitle" prompt="@Strings.DevWebsitePrompt">
+            <settingConfig type="alphaNumeric" />
+        </setting>
+    </group>
 </settings>

@@ -97,6 +97,9 @@ class RunnerChronoView extends WatchUi.WatchFace {
     private var _cachedWeeklyLabel as String = "";
     private var _cachedWeeklyIconX as Number = 0;
     private var _cachedWeeklyIconY as Number = 0;
+    private var _cachedWeeklyIconCX as Number = 0;
+    private var _cachedWeeklyIconCY as Number = 0;
+    private var _cachedWeeklyIconXform as Graphics.AffineTransform? = null;
     private var _cachedWeeklyOffDeg as Number = 0;
 
     private var _cachedStepsVal as Number = -1;
@@ -373,10 +376,10 @@ class RunnerChronoView extends WatchUi.WatchFace {
         _cy = _h / 2;
         _r  = (_w < _h ? _w : _h) / 2;
 
-        _subR  = (_r * 0.290f).toNumber();
-        var offSide = (_r * 0.440f).toNumber();
-        var offSideY = (_r * 0.005f).toNumber();
-        var offDown = (_r * 0.455f).toNumber();
+        _subR  = (_r * 0.315f).toNumber();
+        var offSide = (_r * 0.495f).toNumber();
+        var offSideY = (_r * 0.020f).toNumber();
+        var offDown = (_r * 0.505f).toNumber();
 
         _sub9X = _cx - offSide; _sub9Y = _cy + offSideY;
         _sub3X = _cx + offSide; _sub3Y = _cy + offSideY;
@@ -413,10 +416,10 @@ class RunnerChronoView extends WatchUi.WatchFace {
         _fontMedium     = WatchUi.loadResource(Rez.Fonts.FontMedium) as Graphics.FontType;
         _fontLarge      = WatchUi.loadResource(Rez.Fonts.FontLarge) as Graphics.FontType;
 
-        var weeklyPx = (_r * 0.102f).toNumber();
-        if (weeklyPx < 14) { weeklyPx = 14; }
-        var vo2Px = (_subR * 0.225f).toNumber();
-        if (vo2Px < 11) { vo2Px = 11; }
+        var weeklyPx = (_r * 0.132f).toNumber();
+        if (weeklyPx < 18) { weeklyPx = 18; }
+        var vo2Px = (_subR * 0.238f).toNumber();
+        if (vo2Px < 12) { vo2Px = 12; }
         _vecFontWeekly = loadVectorFont(weeklyPx);
         _vecFontVo2    = loadVectorFont(vo2Px);
 
@@ -609,18 +612,18 @@ class RunnerChronoView extends WatchUi.WatchFace {
     }
 
     // ========================================================================
-    // 1. 상단 주간 러닝 거리 슬림 아크 (달성: 실선 / 남은 구간: 연한 점선) + 초밀착 컴팩트 텍스트
+    // 1. 상단 주간 러닝 거리 아크 (2배 굵기, 바깥쪽 확장: 0.853R) + 확대된 주간 목표 텍스트/아이콘
     // ========================================================================
     private function drawTopWeeklyArc(dc as Dc) as Void {
-        var arcR = (_r * 0.844f).toNumber();
+        var arcR = (_r * 0.853f).toNumber();
         var rawRatio = _data.weeklyRunKm / _weeklyGoalKm;
         var goalMet = (rawRatio >= 1.0f);
         var ratio = rawRatio;
         if (ratio < 0.0f) { ratio = 0.0f; }
         if (ratio > 1.0f) { ratio = 1.0f; }
 
-        var penW = (_r * 0.018f).toNumber();
-        if (penW < 2) { penW = 2; }
+        var penW = (_r * 0.036f).toNumber();
+        if (penW < 4) { penW = 4; }
 
         // 목표 초과 시에도 아크는 목표값(100%=108°)까지만 표시, 0km일 때는 시작점 3° 마커 표시
         var sweep = (108.0f * ratio).toNumber();
@@ -630,7 +633,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
         // 남은 미달성 구간: 연한 회색 점선 아크 (144 - sweep -> 36)
         var remStart = 144 - sweep - 2;
         if (remStart > 36) {
-            var dashW = (penW > 2) ? (penW - 1) : penW;
+            var dashW = (penW > 3) ? (penW - 2) : penW;
             dc.setPenWidth(dashW);
             dc.setColor(0x4E5664, Graphics.COLOR_TRANSPARENT);
             for (var deg = remStart; deg > 37; deg -= 5) {
@@ -641,16 +644,16 @@ class RunnerChronoView extends WatchUi.WatchFace {
             dc.setPenWidth(1);
         }
 
-        // 달성 구간: 선명한 슬림 실선 아크 (100% 달성 시 에메랄드 그린 강조)
+        // 달성 구간: 2배 굵어진 선명한 실선 아크 (100% 달성 시 에메랄드 그린 강조)
         var arcColor = goalMet ? 0x2ED573 : _accentColor;
         dc.setPenWidth(penW);
         dc.setColor(arcColor, Graphics.COLOR_TRANSPARENT);
         dc.drawArc(_cx, _cy, arcR, Graphics.ARC_CLOCKWISE, 144, 144 - sweep);
         dc.setPenWidth(1);
 
-        // 컴팩트 거리 텍스트 ("0.0/40km") + 앞쪽 러닝 아이콘 (값 변경 시에만 문자열·아이콘 좌표 재계산)
+        // 확대(+30%)된 주간 목표 텍스트 ("0.0/40km") + 아크 접선 방향 회전 러닝 아이콘 (값 변경 시에만 재계산)
         var kmNow = _data.weeklyRunKm;
-        var textR = (_r * 0.762f).toNumber();
+        var textR = (_r * 0.742f).toNumber();
         var vfW = _vecFontWeekly;
         var runIcon = _icRun;
         if (_cachedWeeklyKm != kmNow || _cachedWeeklyGoal != _weeklyGoalKm) {
@@ -658,17 +661,30 @@ class RunnerChronoView extends WatchUi.WatchFace {
             _cachedWeeklyGoal = _weeklyGoalKm;
             _cachedWeeklyLabel = kmNow.format("%.1f") + "/" + _weeklyGoalKm.format("%.0f") + "km";
             _cachedWeeklyOffDeg = 0;
+            _cachedWeeklyIconXform = null;
             if (vfW != null && _hasDrawRadialText && runIcon != null) {
-                var wPx = (dc.getTextWidthInPixels(_cachedWeeklyLabel, _fontSmall).toFloat() * 1.10f);
+                var wPx = dc.getTextWidthInPixels(_cachedWeeklyLabel, vfW).toFloat();
                 var iconW = runIcon.getWidth();
                 var iconH = runIcon.getHeight();
-                var halfTextDeg = ((wPx / 2.0f) / textR.toFloat()) * (180.0f / Math.PI.toFloat());
-                var iconStepDeg = (((iconW.toFloat() / 2.0f) + 5.0f) / textR.toFloat()) * (180.0f / Math.PI.toFloat());
-                _cachedWeeklyOffDeg = (iconStepDeg / 2.0f).toNumber();
-                var iconAngleDeg = 90.0f + halfTextDeg + iconStepDeg - _cachedWeeklyOffDeg.toFloat();
-                var iconRad = iconAngleDeg * Math.PI / 180.0;
-                _cachedWeeklyIconX = _cx + (Math.cos(iconRad) * textR).toNumber() - (iconW / 2);
-                _cachedWeeklyIconY = _cy - (Math.sin(iconRad) * textR).toNumber() - (iconH / 2);
+                var radToDeg = 180.0f / Math.PI.toFloat();
+                var halfTextDeg = ((wPx / 2.0f) / textR.toFloat()) * radToDeg;
+                // 아이콘 자체 여백을 감안해 글자 바로 앞(~4px 간격)에 밀착 배치
+                var iconCenterStepDeg = (((iconW.toFloat() * 0.42f) + 3.0f) / textR.toFloat()) * radToDeg;
+                var iconTotalSpanDeg = (((iconW.toFloat() * 0.85f) + 3.0f) / textR.toFloat()) * radToDeg;
+                _cachedWeeklyOffDeg = (iconTotalSpanDeg / 2.0f).toNumber();
+                var iconAngleDeg = 90.0f - _cachedWeeklyOffDeg.toFloat() + halfTextDeg + iconCenterStepDeg;
+                var iconRad = iconAngleDeg * Math.PI / 180.0d;
+                _cachedWeeklyIconCX = _cx + (Math.cos(iconRad) * textR).toNumber();
+                _cachedWeeklyIconCY = _cy - (Math.sin(iconRad) * textR).toNumber();
+                _cachedWeeklyIconX = _cachedWeeklyIconCX - (iconW / 2);
+                _cachedWeeklyIconY = _cachedWeeklyIconCY - (iconH / 2);
+                if (_hasDrawBitmap2 && _bitmapTransformSupported) {
+                    var iconRotRad = ((90.0d - iconAngleDeg.toDouble()) * Math.PI / 180.0d).toFloat();
+                    var xf = new Graphics.AffineTransform();
+                    xf.rotate(iconRotRad);
+                    xf.translate(-(iconW.toFloat() / 2.0f), -(iconH.toFloat() / 2.0f));
+                    _cachedWeeklyIconXform = xf;
+                }
             }
         }
 
@@ -676,7 +692,25 @@ class RunnerChronoView extends WatchUi.WatchFace {
         dc.setColor(goalMet ? 0x6BE6A0 : 0xC8D0DC, Graphics.COLOR_TRANSPARENT);
         if (vfW != null && _hasDrawRadialText) {
             if (runIcon != null) {
-                dc.drawBitmap(_cachedWeeklyIconX, _cachedWeeklyIconY, runIcon);
+                var iconXf = _cachedWeeklyIconXform;
+                if (iconXf != null && _hasDrawBitmap2 && _bitmapTransformSupported) {
+                    try {
+                        if (_hasBilinear) {
+                            dc.drawBitmap2(_cachedWeeklyIconCX, _cachedWeeklyIconCY, runIcon, {
+                                :transform  => iconXf,
+                                :filterMode => Graphics.FILTER_MODE_BILINEAR
+                            });
+                        } else {
+                            dc.drawBitmap2(_cachedWeeklyIconCX, _cachedWeeklyIconCY, runIcon, {
+                                :transform => iconXf
+                            });
+                        }
+                    } catch (ex) {
+                        dc.drawBitmap(_cachedWeeklyIconX, _cachedWeeklyIconY, runIcon);
+                    }
+                } else {
+                    dc.drawBitmap(_cachedWeeklyIconX, _cachedWeeklyIconY, runIcon);
+                }
             }
             dc.drawRadialText(
                 _cx,
@@ -689,17 +723,17 @@ class RunnerChronoView extends WatchUi.WatchFace {
                 Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
             );
         } else {
-            var textY = _cy - (_r * 0.766f).toNumber();
-            var labelW = dc.getTextWidthInPixels(label, _fontMedium);
+            var textY = _cy - (_r * 0.742f).toNumber();
+            var labelW = dc.getTextWidthInPixels(label, _fontLarge);
             if (runIcon != null) {
                 var iw = runIcon.getWidth();
                 var ih = runIcon.getHeight();
-                var gap = 4;
+                var gap = 5;
                 var sx = _cx - ((iw + gap + labelW) / 2);
                 dc.drawBitmap(sx, textY - (ih / 2), runIcon);
-                dc.drawText(sx + iw + gap, textY, _fontMedium, label, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(sx + iw + gap, textY, _fontLarge, label, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             } else {
-                dc.drawText(_cx, textY, _fontMedium, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(_cx, textY, _fontLarge, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             }
         }
     }
@@ -1074,8 +1108,8 @@ class RunnerChronoView extends WatchUi.WatchFace {
         var pct = bat[:pct] as Number;
         var connected = bat[:connected] as Boolean;
 
-        var bx = _cx + (_r * 0.495f).toNumber();
-        var by = _cy + (_r * 0.445f).toNumber();
+        var bx = _cx + (_r * 0.485f).toNumber();
+        var by = _cy + (_r * 0.480f).toNumber();
 
         var bw = (_r * 0.108f).toNumber();
         var bh = (_r * 0.058f).toNumber();
@@ -1083,9 +1117,10 @@ class RunnerChronoView extends WatchUi.WatchFace {
         if (bh < 8)  { bh = 8; }
 
         var pctStr = pct.format("%d") + "%";
+        var isCritical = (pct <= 10);
         var showBtOff = (!connected && _btOff != null);
 
-        // Row 1: 배터리 아이콘 (+ 연결 끊김 시 우측 미니 블루투스 끊김 아이콘)
+        // Row 1: 배터리 아이콘 (10% 이하 시 외곽·단자·내부 전체 빨간색) + 연결 끊김 시 미니 BT 아이콘
         var row1Y = by - (_r * 0.036f).toNumber();
         var btIcon = _btOff;
         var btW = (showBtOff && btIcon != null) ? btIcon.getWidth() : 0;
@@ -1095,7 +1130,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
         var iconX = bx - (topW / 2);
         var iconY = row1Y - (bh / 2);
 
-        dc.setColor(0x9AA4B0, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(isCritical ? 0xE53935 : 0x9AA4B0, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         dc.drawRectangle(iconX, iconY, bw, bh);
         dc.fillRectangle(iconX + bw, iconY + (bh / 4), 2, bh / 2);
@@ -1103,16 +1138,16 @@ class RunnerChronoView extends WatchUi.WatchFace {
         var fillMax = bw - 4;
         var fillW = (fillMax * pct) / 100;
         if (fillW < 1 && pct > 0) { fillW = 1; }
-        dc.setColor((pct <= 15) ? 0xD9382E : 0xB4BCC8, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(isCritical ? 0xE53935 : 0xB4BCC8, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(iconX + 2, iconY + 2, fillW, bh - 4);
 
         if (showBtOff && btIcon != null) {
             dc.drawBitmap(iconX + bw + 2 + topGap, row1Y - (btH / 2), btIcon);
         }
 
-        // Row 2: 배터리 퍼센트 (선명하게 확대된 _fontSmall)
-        var row2Y = by + (_r * 0.064f).toNumber();
-        dc.setColor(0xB4BCC8, Graphics.COLOR_TRANSPARENT);
+        // Row 2: 배터리 퍼센트 (선명하게 확대된 _fontSmall, 10% 이하 빨간색 강조)
+        var row2Y = by + (_r * 0.066f).toNumber();
+        dc.setColor(isCritical ? 0xF0544F : 0xB4BCC8, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             bx,
             row2Y,
@@ -1136,8 +1171,8 @@ class RunnerChronoView extends WatchUi.WatchFace {
         var ampmStr = dual[:ampm] as String;
 
         // 4:30 배터리 영역의 정확히 좌우 대칭인 7:30 위치
-        var dx = _cx - (_r * 0.495f).toNumber();
-        var dy = _cy + (_r * 0.445f).toNumber();
+        var dx = _cx - (_r * 0.485f).toNumber();
+        var dy = _cy + (_r * 0.480f).toNumber();
 
         // Row 1: 지역명 (한글: "뉴욕", 기타: "NYC")
         var row1Y = dy - (_r * 0.038f).toNumber();

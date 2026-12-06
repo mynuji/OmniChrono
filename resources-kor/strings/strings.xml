@@ -113,4 +113,10 @@
     <string id="ColorRed">레이싱 레드</string>
     <string id="WeeklyGoalTitle">주간 러닝 목표 (km)</string>
     <string id="StepGoalTitle">일일 걸음 목표</string>
+    <string id="GroupAboutTitle">만든 사람 / 정보</string>
+    <string id="GroupAboutDesc">개발자 정보, 사용 가이드 및 프로젝트 안내 페이지입니다.</string>
+    <string id="DevNameTitle">개발자</string>
+    <string id="AppVersionTitle">버전</string>
+    <string id="DevWebsiteTitle">GitHub 주소 (복사 가능)</string>
+    <string id="DevWebsitePrompt">주소를 복사해 브라우저에서 열면 상세 가이드, 업데이트 및 개발자 안내를 볼 수 있습니다.</string>
 </strings>

@@ -8,4 +8,7 @@
     <property id="AccentColor" type="number">16737792</property> <!-- 0xFF6600 (Orange) -->
     <property id="WeeklyGoalKm" type="number">40</property>
     <property id="StepGoal" type="number">10000</property>
+    <property id="DevName" type="string">mynuji</property>
+    <property id="AppVersion" type="string">1.0.0</property>
+    <property id="DevWebsite" type="string">https://github.com/mynuji/RunnerChrono970</property>
 </properties>
