@@ -3,6 +3,7 @@ import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.StringUtil;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -74,6 +75,21 @@ class RunnerChronoView extends WatchUi.WatchFace {
     private var _icHeart as Graphics.BitmapType? = null;
     private var _icSteps as Graphics.BitmapType? = null;
     private var _brandBmp as Graphics.BitmapType? = null;
+    private var _loadedBrandKey as String = "__UNSET__";
+
+    // DC/Graphics 기능 플래그 캐시 (8Hz 루프 내 has 리플렉션 반복 제거)
+    private var _hasAntiAlias as Boolean = false;
+    private var _hasDrawRadialText as Boolean = false;
+    private var _hasCreateColor as Boolean = false;
+    private var _hasSetFill as Boolean = false;
+    private var _hasSetStroke as Boolean = false;
+    private var _hasBilinear as Boolean = false;
+    private var _hasDrawBitmap2 as Boolean = false;
+
+    // 3시 심박 추이 폴리곤 캐시 (180초 주기 변경 시에만 재계산 -> 초당 8회 힙 할당 제거)
+    private var _cachedHrPoly as Array<Graphics.Point2D>? = null;
+    private var _cachedHrPolyVersion as Number = -1;
+    private var _cachedHrAccentStart as Number = 0;
 
     // 기하학 좌표 (generate_assets.swift 비율과 1:1 일치)
     private var _w as Number = 454;
@@ -98,29 +114,42 @@ class RunnerChronoView extends WatchUi.WatchFace {
     function reloadSettings() as Void {
         var bt = Properties.getValue("BrandText");
         if (bt instanceof String) {
-            _brandText = trimString(bt);
+            _brandText = sanitizeBrandText(bt);
         } else {
             _brandText = "";
         }
         _brandKey = _brandText.toUpper();
 
         var dz = Properties.getValue("DualZone");
-        if (dz instanceof Number) { _dualZone = dz; }
+        if (dz instanceof Number && isValidDualZone(dz)) {
+            _dualZone = dz;
+        } else {
+            _dualZone = 0;
+        }
 
         var lang = Properties.getValue("Language");
-        if (lang instanceof Number) { _language = lang; }
+        if (lang instanceof Number && lang >= 0 && lang <= 7) {
+            _language = lang;
+        } else {
+            _language = 0;
+        }
 
         var tf = Properties.getValue("TimeFormat");
-        if (tf instanceof Number) { _timeFormat = tf; }
+        _timeFormat = (tf instanceof Number && tf == 1) ? 1 : 0;
 
         var tu = Properties.getValue("TempUnit");
-        if (tu instanceof Number) { _tempUnit = tu; }
+        _tempUnit = (tu instanceof Number && tu == 1) ? 1 : 0;
 
         var sm = Properties.getValue("SecondMode");
-        if (sm instanceof Number) { _secondMode = sm; }
+        _secondMode = (sm instanceof Number && sm == 0) ? 0 : 1;
 
         var c = Properties.getValue("AccentColor");
-        if (c instanceof Number) { _accentColor = c; }
+        if (c instanceof Number) {
+            var masked = c & 0xFFFFFF;
+            _accentColor = (masked != 0) ? masked : 0xFF6600;
+        } else {
+            _accentColor = 0xFF6600;
+        }
 
         var s = Properties.getValue("ShowSecondHand");
         if (s instanceof Number) {
@@ -132,16 +161,37 @@ class RunnerChronoView extends WatchUi.WatchFace {
         }
 
         var g = Properties.getValue("WeeklyGoalKm");
-        if (g instanceof Number && g > 0) { _weeklyGoalKm = g.toFloat(); }
+        if (g instanceof Number) {
+            var clampedKm = g;
+            if (clampedKm < 1) { clampedKm = 1; }
+            if (clampedKm > 1000) { clampedKm = 1000; }
+            _weeklyGoalKm = clampedKm.toFloat();
+        } else {
+            _weeklyGoalKm = 40.0f;
+        }
 
         var sg = Properties.getValue("StepGoal");
-        if (sg instanceof Number && sg > 0) { _stepGoal = sg; }
+        if (sg instanceof Number) {
+            var clampedSteps = sg;
+            if (clampedSteps < 100) { clampedSteps = 100; }
+            if (clampedSteps > 200000) { clampedSteps = 200000; }
+            _stepGoal = clampedSteps;
+        } else {
+            _stepGoal = 10000;
+        }
 
         _data.configure(_language, _timeFormat, _tempUnit);
-        if (_assetsLoaded) {
+        if (_assetsLoaded && !_loadedBrandKey.equals(_brandKey)) {
             reloadBrandBitmap();
         }
         syncSweepTimer();
+    }
+
+    function shutdown() as Void {
+        _isVisible = false;
+        clearHideHands(false);
+        stopSweepTimer();
+        _data.shutdown();
     }
 
     function onShow() as Void {
@@ -156,7 +206,8 @@ class RunnerChronoView extends WatchUi.WatchFace {
     }
 
     private function syncSweepTimer() as Void {
-        var shouldRun = _isVisible && !_isSleeping && !_handsHidden && _showSeconds && (_secondMode == 1);
+        // 저배터리(15% 이하)에서는 자동으로 8Hz 스윕을 1Hz 틱으로 낮춰 배터리 보호
+        var shouldRun = _isVisible && !_isSleeping && !_handsHidden && _showSeconds && (_secondMode == 1) && !_data.isLowBattery();
         if (shouldRun && !_sweepTimerRunning) {
             if (_sweepTimer == null) {
                 _sweepTimer = new Timer.Timer();
@@ -189,7 +240,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
     }
 
     function onSweepTick() as Void {
-        if (_isSleeping || !_isVisible || _handsHidden) {
+        if (_isSleeping || !_isVisible || _handsHidden || _data.isLowBattery()) {
             stopSweepTimer();
             return;
         }
@@ -323,6 +374,15 @@ class RunnerChronoView extends WatchUi.WatchFace {
         _sub3X = _cx + offSide; _sub3Y = _cy + offSideY;
         _sub6X = _cx;           _sub6Y = _cy + offDown;
 
+        _hasAntiAlias      = (dc has :setAntiAlias);
+        _hasDrawRadialText = (dc has :drawRadialText);
+        _hasCreateColor    = (Graphics has :createColor);
+        _hasSetFill        = (dc has :setFill);
+        _hasSetStroke      = (dc has :setStroke);
+        _hasBilinear       = (Graphics has :FILTER_MODE_BILINEAR);
+        _hasDrawBitmap2    = (dc has :drawBitmap2) && (Graphics has :AffineTransform);
+        _cachedHrPolyVersion = -1;
+
         loadAssets();
     }
 
@@ -358,8 +418,9 @@ class RunnerChronoView extends WatchUi.WatchFace {
         reloadBrandBitmap();
     }
 
-    // 선택된 유명 시계 브랜드 마크만 메모리 효율적으로 1개 로드
+    // 선택된 유명 시계 브랜드 마크만 메모리 효율적으로 1개 로드 (변경 시에만 플래시 재로딩)
     private function reloadBrandBitmap() as Void {
+        _loadedBrandKey = _brandKey;
         if (_brandKey.equals("GARMIN")) {
             _brandBmp = WatchUi.loadResource(Rez.Drawables.BrandGarmin) as Graphics.BitmapType;
         } else if (_brandKey.equals("ROLEX")) {
@@ -401,7 +462,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
     }
 
     function onUpdate(dc as Dc) as Void {
-        if (dc has :setAntiAlias) {
+        if (_hasAntiAlias) {
             dc.setAntiAlias(true);
         }
 
@@ -412,6 +473,9 @@ class RunnerChronoView extends WatchUi.WatchFace {
             drawAodFace(dc, mainGreg);
             return;
         }
+
+        // 배터리 충전/방전 상태 변화에 따라 8Hz 스윕 <-> 1Hz 절전 자동 동기화
+        syncSweepTimer();
 
         // --- 1. 고해상도 정적 다이얼 바탕 이미지 ---
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
@@ -474,7 +538,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
     // 단일 연속 초(0..86400) 계산: 시침·분침·초침이 같은 연속 기준을 공유해 분 경계(59->00) 역전 원천 차단
     private function computeContinuousTotalSec(tInfo as Gregorian.Info) as Double {
         var clkTotal = (tInfo.hour * 3600 + tInfo.min * 60 + tInfo.sec).toDouble();
-        if (_secondMode != 1 || !_showSeconds || _isSleeping) {
+        if (!_sweepTimerRunning || _secondMode != 1 || !_showSeconds || _isSleeping) {
             return clkTotal;
         }
 
@@ -587,7 +651,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
         dc.setColor(goalMet ? 0x6BE6A0 : 0xC8D0DC, Graphics.COLOR_TRANSPARENT);
         var vfW = _vecFontWeekly;
         var runIcon = _icRun;
-        if (vfW != null && (dc has :drawRadialText)) {
+        if (vfW != null && _hasDrawRadialText) {
             var textR = (_r * 0.790f).toNumber();
             var iconOffsetDeg = 0;
             if (runIcon != null) {
@@ -771,7 +835,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
         if (vo2 != null) {
             dc.setColor(0xC26630, Graphics.COLOR_TRANSPARENT);
             var vfV = _vecFontVo2;
-            if (vfV != null && (dc has :drawRadialText)) {
+            if (vfV != null && _hasDrawRadialText) {
                 dc.drawRadialText(
                     _sub3X,
                     _sub3Y,
@@ -817,43 +881,52 @@ class RunnerChronoView extends WatchUi.WatchFace {
         dc.setColor(0x767E8A, Graphics.COLOR_TRANSPARENT);
         dc.drawText(numX + numW, hrY + (_subR * 0.04f).toNumber(), _fontMicro, bpmStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // 심박 이력 반투명 면적 채우기 + 추이 선 그래프
+        // 심박 이력 반투명 면적 채우기 + 추이 선 그래프 (폴리곤 캐싱으로 8Hz 힙 재할당 제거)
         var pts = _data.getHeartRateHistoryPoints(24);
         var n = pts.size();
         if (n >= 2) {
-            var minHr = 220;
-            var maxHr = 40;
-            for (var i = 0; i < n; i++) {
-                if (pts[i] < minHr) { minHr = pts[i]; }
-                if (pts[i] > maxHr) { maxHr = pts[i]; }
+            var poly = _cachedHrPoly;
+            if (poly == null || _cachedHrPolyVersion != _data.hrHistoryVersion) {
+                var minHr = 220;
+                var maxHr = 40;
+                for (var i = 0; i < n; i++) {
+                    if (pts[i] < minHr) { minHr = pts[i]; }
+                    if (pts[i] > maxHr) { maxHr = pts[i]; }
+                }
+                if (maxHr <= minHr) { maxHr = minHr + 10; }
+                var span = maxHr - minHr;
+
+                var gx = _sub3X - (_subR * 0.65f).toNumber();
+                var gw = (_subR * 1.30f).toNumber();
+                var gy = _sub3Y + (_subR * 0.56f).toNumber();
+                var gh = (_subR * 0.44f).toNumber();
+
+                var built = new Array<Graphics.Point2D>[n + 2];
+                built[0] = [ gx, gy ];
+                for (var i = 0; i < n; i++) {
+                    var px = gx + (i * gw) / (n - 1);
+                    var py = gy - ((pts[i] - minHr) * gh) / span;
+                    built[i + 1] = [ px, py ];
+                }
+                built[n + 1] = [ gx + gw, gy ];
+
+                _cachedHrPoly = built;
+                _cachedHrPolyVersion = _data.hrHistoryVersion;
+                _cachedHrAccentStart = (n * 3) / 4;
+                poly = built;
             }
-            if (maxHr <= minHr) { maxHr = minHr + 10; }
-            var span = maxHr - minHr;
 
-            var gx = _sub3X - (_subR * 0.65f).toNumber();
-            var gw = (_subR * 1.30f).toNumber();
-            var gy = _sub3Y + (_subR * 0.56f).toNumber();
-            var gh = (_subR * 0.44f).toNumber();
-
-            var poly = new Array<Graphics.Point2D>[n + 2];
-            poly[0] = [ gx, gy ];
-            for (var i = 0; i < n; i++) {
-                var px = gx + (i * gw) / (n - 1);
-                var py = gy - ((pts[i] - minHr) * gh) / span;
-                poly[i + 1] = [ px, py ];
-            }
-            poly[n + 1] = [ gx + gw, gy ];
-
-            if (Graphics has :createColor && dc has :setFill) {
+            if (_hasCreateColor && _hasSetFill) {
                 dc.setFill(Graphics.createColor(52, 136, 146, 160));
             } else {
                 dc.setColor(0x1E2228, Graphics.COLOR_TRANSPARENT);
             }
             dc.fillPolygon(poly);
 
-            var accentStart = (n * 3) / 4;
+            var accentStart = _cachedHrAccentStart;
+            var polyCount = poly.size() - 2;
             dc.setPenWidth(2);
-            for (var i = 0; i < n - 1; i++) {
+            for (var i = 0; i < polyCount - 1; i++) {
                 var p1 = poly[i + 1];
                 var p2 = poly[i + 2];
                 dc.setColor((i >= accentStart) ? 0xB8561E : 0x7E8792, Graphics.COLOR_TRANSPARENT);
@@ -870,6 +943,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
         var st = _data.getStepsInfo();
         var steps = st[:steps] as Number;
         var goal  = (_stepGoal > 0) ? _stepGoal : (st[:goal] as Number);
+        if (goal <= 0) { goal = 10000; }
         var weather = _data.getWeatherSummary();
 
         // 목표값을 넘어도 그래프는 목표값(100% = 250°)으로만 고정 표시
@@ -1018,11 +1092,10 @@ class RunnerChronoView extends WatchUi.WatchFace {
             return;
         }
 
-        var dualGreg = _data.getZoneGregorian(_dualZone);
-        var cityName = _data.getZoneShortName(_dualZone);
-        var formatted = _data.formatDigitalTime(dualGreg.hour, dualGreg.min);
-        var timeStr = formatted[:time] as String;
-        var ampmStr = formatted[:ampm] as String;
+        var dual = _data.getDualTimeDisplay(_dualZone);
+        var cityName = dual[:city] as String;
+        var timeStr = dual[:time] as String;
+        var ampmStr = dual[:ampm] as String;
 
         // 4:30 배터리 영역의 정확히 좌우 대칭인 7:30 위치
         var dx = _cx - (_r * 0.495f).toNumber();
@@ -1073,11 +1146,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
         shadowDx as Number,
         shadowDy as Number
     ) as Boolean {
-        if (!_bitmapTransformSupported || bmp == null) {
-            return false;
-        }
-        if (!(dc has :drawBitmap2) || !(Graphics has :AffineTransform)) {
-            _bitmapTransformSupported = false;
+        if (!_bitmapTransformSupported || !_hasDrawBitmap2 || bmp == null) {
             return false;
         }
 
@@ -1091,7 +1160,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
         xform.translate(-px, -py);
 
         try {
-            if (Graphics has :FILTER_MODE_BILINEAR) {
+            if (_hasBilinear) {
                 var optsBilinear = {
                     :transform  => xform,
                     :filterMode => Graphics.FILTER_MODE_BILINEAR
@@ -1132,7 +1201,7 @@ class RunnerChronoView extends WatchUi.WatchFace {
 
         var penW = (_r >= 180) ? 3 : 2;
 
-        if (Graphics has :createColor && dc has :setStroke) {
+        if (_hasCreateColor && _hasSetStroke) {
             dc.setStroke(Graphics.createColor(110, 0, 0, 0));
         } else {
             dc.setColor(0x101215, Graphics.COLOR_TRANSPARENT);
@@ -1246,24 +1315,44 @@ class RunnerChronoView extends WatchUi.WatchFace {
         return res;
     }
 
-    private function isWhitespaceChar(ch as String?) as Boolean {
-        if (ch == null) { return true; }
-        return (ch.equals(" ") || ch.equals("\t") || ch.equals("\n") || ch.equals("\r"));
+    private function isValidDualZone(z as Number) as Boolean {
+        if (z == 0) { return true; }
+        if (z >= 1 && z <= 45) { return true; }
+        if (z >= 101 && z <= 127) { return true; }
+        if (z >= 130 && z <= 137) { return true; }
+        return false;
     }
 
-    private function trimString(s as String) as String {
-        var len = s.length();
+    // 비신뢰 설정 입력 새니타이징: 제어문자 제거, 앞뒤 공백 제거, 최대 16자 제한
+    private function sanitizeBrandText(raw as String) as String {
+        var chars = raw.toCharArray();
+        var filtered = [] as Array<Char>;
+        for (var i = 0; i < chars.size(); i++) {
+            var code = chars[i].toNumber();
+            if (code >= 32 && code != 127) {
+                filtered.add(chars[i]);
+            }
+        }
         var start = 0;
-        while (start < len && isWhitespaceChar(s.substring(start, start + 1))) {
+        var end = filtered.size();
+        while (start < end && filtered[start].toNumber() == 32) {
             start++;
         }
-        var end = len;
-        while (end > start && isWhitespaceChar(s.substring(end - 1, end))) {
+        while (end > start && filtered[end - 1].toNumber() == 32) {
             end--;
         }
-        if (start >= end) { return ""; }
-        var res = s.substring(start, end);
-        return (res != null) ? res : "";
+        if (start >= end) {
+            return "";
+        }
+        var limit = end - start;
+        if (limit > 16) {
+            limit = 16;
+        }
+        var outChars = new Array<Char>[limit];
+        for (var i = 0; i < limit; i++) {
+            outChars[i] = filtered[start + i];
+        }
+        return StringUtil.charArrayToString(outChars);
     }
 
     private function formatGoalCompact(goal as Number) as String {
@@ -1277,7 +1366,8 @@ class RunnerChronoView extends WatchUi.WatchFace {
     }
 
     private function formatWithCommas(val as Number) as String {
-        var s = val.format("%d");
+        var safeVal = (val < 0) ? 0 : val;
+        var s = safeVal.format("%d");
         var len = s.length();
         if (len <= 3) { return s; }
         var out = "";

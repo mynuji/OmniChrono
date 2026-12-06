@@ -10,6 +10,12 @@ class RunnerChronoApp extends Application.AppBase {
         AppBase.initialize();
     }
 
+    function onStop(state as Dictionary?) as Void {
+        if (_view != null) {
+            _view.shutdown();
+        }
+    }
+
     function getInitialView() as [Views] or [Views, InputDelegates] {
         var view = new RunnerChronoView();
         _view = view;

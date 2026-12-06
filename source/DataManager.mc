@@ -3,6 +3,7 @@ import Toybox.ActivityMonitor;
 import Toybox.Application.Storage;
 import Toybox.Complications;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.Position;
 import Toybox.SensorHistory;
 import Toybox.System;
@@ -79,70 +80,129 @@ class DataManager {
     public var vo2Max as Number? = null;
     private var _compBodyBattery as Number? = null;
 
-    // 고주파 갱신 시 센서/날씨 반복 조회 방지용 캐시 (60초 주기)
+    // 단계별 배터리 최적화용 다중 TTL 캐시 (8Hz 스윕 시 센서/시스템/플래시 과호출 차단)
+    private var _lastLangRefreshSec as Number = -1;
+    private var _cachedLang as Number = 1;
+    private var _cachedDateKey as Number = -1;
+    private var _cachedDateStr as String = "";
+    private var _cachedDualKey as Number = -1;
+    private var _cachedDualZone as Number = -1;
+    private var _cachedDualResult as Dictionary? = null;
+
+    private var _lastActRefreshSec as Number = -1;
+    private var _cachedHr as Number? = null;
+    private var _cachedSteps as Number = 0;
+    private var _cachedStepGoal as Number = 10000;
+
+    private var _lastBbRefreshSec as Number = -1;
+    private var _cachedBodyBattery as Number? = null;
+
+    private var _lastBatRefreshSec as Number = -1;
+    private var _cachedBattery as Dictionary? = null;
+    private var _cachedBatteryPct as Number = 100;
+
     private var _lastHrRefreshSec as Number = -1;
+    private var _cachedHrHistory as Array<Number> = [] as Array<Number>;
+    public var hrHistoryVersion as Number = 0;
+
     private var _lastWeatherRefreshSec as Number = -1;
     private var _cachedSunEventSec as Number = -1;
-    private var _cachedHrHistory as Array<Number> = [] as Array<Number>;
     private var _cachedWeather as Dictionary? = null;
+
+    // 개인정보 보호 + 플래시 쓰기 최소화용 저정밀(0.1° ≈ 11km) 위치 캐시
+    private var _storageLocLoaded as Boolean = false;
+    private var _cachedStorageLoc as Position.Location? = null;
+    private var _savedCoarseLat as Double? = null;
+    private var _savedCoarseLon as Double? = null;
 
     function initialize() {
         subscribeComplications();
     }
 
+    function shutdown() as Void {
+        if ((Toybox has :Complications) && (Complications has :unsubscribeFromAllUpdates)) {
+            try {
+                Complications.unsubscribeFromAllUpdates();
+            } catch (ex) {
+            }
+        }
+    }
+
     function configure(languagePref as Number, timeFormat as Number, tempUnit as Number) as Void {
-        if (_languagePref != languagePref || _timeFormat != timeFormat || _tempUnit != tempUnit) {
-            _languagePref = languagePref;
-            _timeFormat = timeFormat;
-            _tempUnit = tempUnit;
+        var safeLang = (languagePref >= 0 && languagePref <= 7) ? languagePref : 0;
+        var safeTf   = (timeFormat == 1) ? 1 : 0;
+        var safeTu   = (tempUnit == 1) ? 1 : 0;
+        if (_languagePref != safeLang || _timeFormat != safeTf || _tempUnit != safeTu) {
+            _languagePref = safeLang;
+            _timeFormat = safeTf;
+            _tempUnit = safeTu;
+            _lastLangRefreshSec = -1;
+            _cachedDateKey = -1;
+            _cachedDualKey = -1;
+            _cachedDualResult = null;
             _cachedWeather = null;
             _lastWeatherRefreshSec = -1;
             _cachedSunEventSec = -1;
         }
     }
 
-    // 실제 표시 언어 코드 반환 (1..7)
+    // 실제 표시 언어 코드 반환 (1..7, 60초 캐싱)
     function resolveLanguage() as Number {
         if (_languagePref >= 1 && _languagePref <= 7) {
             return _languagePref;
         }
+        var nowSec = Time.now().value();
+        if (_lastLangRefreshSec >= 0 && nowSec >= _lastLangRefreshSec && (nowSec - _lastLangRefreshSec) < 60) {
+            return _cachedLang;
+        }
+        var resolved = 1;
         var ds = System.getDeviceSettings();
         if (ds has :systemLanguage) {
             var sl = ds.systemLanguage;
-            if (sl == System.LANGUAGE_KOR) { return 2; }
-            if (sl == System.LANGUAGE_JPN) { return 3; }
-            if (sl == System.LANGUAGE_CHS || sl == System.LANGUAGE_CHT) { return 4; }
-            if (sl == System.LANGUAGE_SPA) { return 5; }
-            if (sl == System.LANGUAGE_DEU) { return 6; }
-            if (sl == System.LANGUAGE_FRE) { return 7; }
+            if (sl == System.LANGUAGE_KOR) { resolved = 2; }
+            else if (sl == System.LANGUAGE_JPN) { resolved = 3; }
+            else if (sl == System.LANGUAGE_CHS || sl == System.LANGUAGE_CHT) { resolved = 4; }
+            else if (sl == System.LANGUAGE_SPA) { resolved = 5; }
+            else if (sl == System.LANGUAGE_DEU) { resolved = 6; }
+            else if (sl == System.LANGUAGE_FRE) { resolved = 7; }
         }
-        return 1;
+        _cachedLang = resolved;
+        _lastLangRefreshSec = nowSec;
+        return resolved;
     }
 
-    // 12시 날짜 문자열 (한글: "12.6  일", 영문: "SUN 06 DEC" 등)
+    // 12시 날짜 문자열 (한글: "12.6  일", 영문: "SUN 06 DEC" 등 — 일자/언어 단위 캐싱)
     function formatDateString(now as Gregorian.Info) as String {
         var dow = (now.day_of_week instanceof Number) ? (now.day_of_week as Number) : 1;
         var mon = (now.month instanceof Number) ? (now.month as Number) : 1;
+        var day = now.day;
         if (dow < 1 || dow > 7) { dow = 1; }
         if (mon < 1 || mon > 12) { mon = 1; }
+        if (day < 1 || day > 31) { day = 1; }
 
         var lang = resolveLanguage();
+        var key = (mon * 10000) + (day * 100) + (dow * 10) + lang;
+        if (_cachedDateKey == key && _cachedDateStr.length() > 0) {
+            return _cachedDateStr;
+        }
+
+        var result = "";
         if (lang == 2) {
-            return mon.format("%d") + "." + now.day.format("%d") + "  " + DOW_KO[dow];
+            result = mon.format("%d") + "." + day.format("%d") + "  " + DOW_KO[dow];
+        } else if (lang == 3 || lang == 4) {
+            result = mon.format("%d") + "." + day.format("%d") + "  " + DOW_CJK[dow];
+        } else if (lang == 5) {
+            result = DOW_ES[dow] + " " + day.format("%02d") + " " + MON_ES[mon];
+        } else if (lang == 6) {
+            result = DOW_DE[dow] + " " + day.format("%02d") + " " + MON_DE[mon];
+        } else if (lang == 7) {
+            result = DOW_FR[dow] + " " + day.format("%02d") + " " + MON_FR[mon];
+        } else {
+            result = DOW_EN[dow] + " " + day.format("%02d") + " " + MON_EN[mon];
         }
-        if (lang == 3 || lang == 4) {
-            return mon.format("%d") + "." + now.day.format("%d") + "  " + DOW_CJK[dow];
-        }
-        if (lang == 5) {
-            return DOW_ES[dow] + " " + now.day.format("%02d") + " " + MON_ES[mon];
-        }
-        if (lang == 6) {
-            return DOW_DE[dow] + " " + now.day.format("%02d") + " " + MON_DE[mon];
-        }
-        if (lang == 7) {
-            return DOW_FR[dow] + " " + now.day.format("%02d") + " " + MON_FR[mon];
-        }
-        return DOW_EN[dow] + " " + now.day.format("%02d") + " " + MON_EN[mon];
+        _cachedDateKey = key;
+        _cachedDateStr = result;
+        return result;
     }
 
     // 9시 서브다이얼 바디 배터리 라벨
@@ -187,6 +247,27 @@ class DataManager {
             :time => hour24.format("%02d") + ":" + min.format("%02d"),
             :ampm => ""
         };
+    }
+
+    // 7:30 듀얼 타임 표시 정보 (분 단위 캐싱 — 8Hz 스윕 중 DST/Gregorian 반복 연산 제거)
+    function getDualTimeDisplay(zoneId as Number) as Dictionary {
+        var nowMoment = Time.now();
+        var minuteBucket = nowMoment.value() / 60;
+        var cached = _cachedDualResult;
+        if (cached != null && _cachedDualKey == minuteBucket && _cachedDualZone == zoneId) {
+            return cached;
+        }
+        var dualGreg = getZoneGregorianForMoment(zoneId, nowMoment);
+        var formatted = formatDigitalTime(dualGreg.hour, dualGreg.min);
+        var res = {
+            :city => getZoneShortName(zoneId),
+            :time => formatted[:time] as String,
+            :ampm => formatted[:ampm] as String
+        };
+        _cachedDualKey = minuteBucket;
+        _cachedDualZone = zoneId;
+        _cachedDualResult = res;
+        return res;
     }
 
     // 선택한 듀얼 타임 지역(1..45=세계 주요 도시, 101..127=UTC-12..+14, 130..137=분단위 UTC)의 현지 시각 반환
@@ -308,27 +389,45 @@ class DataManager {
             var type = id.getType();
             if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) {
                 if (val instanceof Number || val instanceof Float || val instanceof Long || val instanceof Double) {
-                    recoveryHours = (val.toNumber() / 60);
+                    var rh = (val.toNumber() / 60);
+                    if (rh < 0) { rh = 0; }
+                    if (rh > 999) { rh = 999; }
+                    recoveryHours = rh;
                 }
             } else if (type == Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE) {
                 if (val instanceof Number || val instanceof Float || val instanceof Long || val instanceof Double) {
-                    weeklyRunKm = val.toFloat() / 1000.0f;
+                    var km = val.toFloat() / 1000.0f;
+                    if (km < 0.0f) { km = 0.0f; }
+                    if (km > 5000.0f) { km = 5000.0f; }
+                    weeklyRunKm = km;
                 }
             } else if (type == Complications.COMPLICATION_TYPE_VO2MAX_RUN) {
                 if (val instanceof Number || val instanceof Float || val instanceof Long || val instanceof Double) {
-                    vo2Max = val.toNumber();
+                    var v = val.toNumber();
+                    if (v >= 10 && v <= 120) {
+                        vo2Max = v;
+                    }
                 }
             } else if (type == Complications.COMPLICATION_TYPE_BODY_BATTERY) {
                 if (val instanceof Number || val instanceof Float || val instanceof Long || val instanceof Double) {
-                    _compBodyBattery = val.toNumber();
+                    var bb = val.toNumber();
+                    if (bb < 0) { bb = 0; }
+                    if (bb > 100) { bb = 100; }
+                    _compBodyBattery = bb;
+                    _cachedBodyBattery = bb;
                 }
             }
         } catch (ex) {
         }
     }
 
-    // 바디 배터리 (0~100)
+    // 바디 배터리 (0~100, 60초 캐싱으로 SensorHistory 과호출 방지)
     function getBodyBattery() as Number? {
+        var nowSec = Time.now().value();
+        if (_lastBbRefreshSec >= 0 && nowSec >= _lastBbRefreshSec && (nowSec - _lastBbRefreshSec) < 60) {
+            return (_cachedBodyBattery != null) ? _cachedBodyBattery : _compBodyBattery;
+        }
+        var result = _compBodyBattery;
         if ((Toybox has :SensorHistory) && (SensorHistory has :getBodyBatteryHistory)) {
             try {
                 var iter = SensorHistory.getBodyBatteryHistory({ :period => 1, :order => SensorHistory.ORDER_NEWEST_FIRST });
@@ -337,42 +436,67 @@ class DataManager {
                     if (sample != null) {
                         var d = sample.data;
                         if (d != null) {
-                            return d.toNumber();
+                            var v = d.toNumber();
+                            if (v < 0) { v = 0; }
+                            if (v > 100) { v = 100; }
+                            result = v;
                         }
                     }
                 }
             } catch (ex) {
             }
         }
-        return _compBodyBattery;
+        _cachedBodyBattery = result;
+        _lastBbRefreshSec = nowSec;
+        return result;
     }
 
-    // 현재 심박수
-    function getCurrentHeartRate() as Number? {
+    // ActivityMonitor 1초 통합 스냅샷 (심박수 + 걸음 수 1회 조회로 8Hz 반복 호출 16배 절감)
+    private function refreshActivitySnapshot() as Void {
+        var nowSec = Time.now().value();
+        if (_lastActRefreshSec == nowSec) {
+            return;
+        }
+        _lastActRefreshSec = nowSec;
+
         var info = ActivityMonitor.getInfo();
+        var s = info.steps;
+        var g = info.stepGoal;
+        _cachedSteps = (s != null && s >= 0) ? s : 0;
+        _cachedStepGoal = (g != null && g >= 100 && g <= 200000) ? g : 10000;
+
+        var hrVal = null;
         if (info has :currentHeartRate) {
             var curHr = info.currentHeartRate;
-            if (curHr instanceof Number) {
-                return curHr;
+            if (curHr instanceof Number && curHr > 0 && curHr < 260) {
+                hrVal = curHr;
             }
         }
-        try {
-            var hrIter = ActivityMonitor.getHeartRateHistory(1, true);
-            if (hrIter != null) {
-                var sample = hrIter.next();
-                if (sample != null && sample.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
-                    return sample.heartRate;
+        if (hrVal == null) {
+            try {
+                var hrIter = ActivityMonitor.getHeartRateHistory(1, true);
+                if (hrIter != null) {
+                    var sample = hrIter.next();
+                    if (sample != null && sample.heartRate != ActivityMonitor.INVALID_HR_SAMPLE && sample.heartRate > 0 && sample.heartRate < 260) {
+                        hrVal = sample.heartRate;
+                    }
                 }
+            } catch (ex) {
             }
-        } catch (ex) {
         }
-        return null;
+        _cachedHr = hrVal;
     }
 
-    // 최근 심박수 이력 (3시 서브다이얼 그래프용, 60초 캐싱 — 시계 역행 시 즉시 갱신)
+    // 현재 심박수 (1초 캐싱)
+    function getCurrentHeartRate() as Number? {
+        refreshActivitySnapshot();
+        return _cachedHr;
+    }
+
+    // 최근 심박수 이력 (3시 서브다이얼 그래프용, 180초 캐싱 — 시계 역행 시 즉시 갱신)
     function getHeartRateHistoryPoints(maxPoints as Number) as Array<Number> {
         var nowSec = Time.now().value();
-        if (_lastHrRefreshSec >= 0 && nowSec >= _lastHrRefreshSec && (nowSec - _lastHrRefreshSec) < 60 && _cachedHrHistory.size() > 0) {
+        if (_lastHrRefreshSec >= 0 && nowSec >= _lastHrRefreshSec && (nowSec - _lastHrRefreshSec) < 180 && _cachedHrHistory.size() > 0) {
             return _cachedHrHistory;
         }
 
@@ -388,7 +512,10 @@ class DataManager {
                     while (sample != null) {
                         var d = sample.data;
                         if (d != null) {
-                            points.add(d.toNumber());
+                            var v = d.toNumber();
+                            if (v > 20 && v < 260) {
+                                points.add(v);
+                            }
                         }
                         sample = iter.next();
                     }
@@ -398,27 +525,28 @@ class DataManager {
         }
         _lastHrRefreshSec = nowSec;
         _cachedHrHistory = points;
+        hrHistoryVersion++;
         return points;
     }
 
-    // 걸음 수 및 목표
+    // 걸음 수 및 목표 (1초 통합 스냅샷 공유)
     function getStepsInfo() as Dictionary {
-        var info = ActivityMonitor.getInfo();
-        var s = info.steps;
-        var g = info.stepGoal;
+        refreshActivitySnapshot();
         return {
-            :steps => (s != null) ? s : 0,
-            :goal  => (g != null && g > 0) ? g : 10000
+            :steps => _cachedSteps,
+            :goal  => _cachedStepGoal
         };
     }
 
-    // 기본 날씨 요약 (기온, 아이콘 키, 다가오는 일출/일몰 자동 전환 + 12/24시간제 적용)
+    // 기본 날씨 요약 (기온, 아이콘 키, 다가오는 일출/일몰 자동 전환 + 10분 캐싱 / 미확보 시 60초 재시도)
     function getWeatherSummary() as Dictionary {
         var nowMoment = Time.now();
         var nowSec = nowMoment.value();
         var cached = _cachedWeather;
-        var sunStillFuture = (_cachedSunEventSec < 0 || nowSec < _cachedSunEventSec);
-        if (cached != null && _lastWeatherRefreshSec >= 0 && nowSec >= _lastWeatherRefreshSec && (nowSec - _lastWeatherRefreshSec) < 60 && sunStillFuture) {
+        var hasSun = (_cachedSunEventSec >= 0);
+        var sunStillFuture = (!hasSun || nowSec < _cachedSunEventSec);
+        var ttl = hasSun ? 600 : 60;
+        if (cached != null && _lastWeatherRefreshSec >= 0 && nowSec >= _lastWeatherRefreshSec && (nowSec - _lastWeatherRefreshSec) < ttl && sunStillFuture) {
             return cached;
         }
 
@@ -435,14 +563,17 @@ class DataManager {
             var cond = Weather.getCurrentConditions();
             if (cond != null) {
                 var rawTemp = cond.temperature;
-                if (rawTemp != null) {
-                    var t = formatTempValue(rawTemp, useFahrenheit);
-                    tempStr = t.format("%d") + unitStr;
+                if (rawTemp instanceof Number || rawTemp instanceof Float || rawTemp instanceof Double) {
+                    var tempC = rawTemp.toFloat();
+                    if (tempC >= -90.0f && tempC <= 70.0f) {
+                        var t = formatTempValue(tempC, useFahrenheit);
+                        tempStr = t.format("%d") + unitStr;
+                    }
                 }
 
                 var wxCode = cond.condition;
-                if (wxCode != null) {
-                    iconKey = mapWeatherIcon(wxCode as Number);
+                if (wxCode instanceof Number) {
+                    iconKey = mapWeatherIcon(wxCode);
                 }
             }
 
@@ -510,7 +641,7 @@ class DataManager {
                     var pPos = pInfo.position;
                     if (pPos != null) {
                         var deg = pPos.toDegrees();
-                        if (isValidLatLon(deg[0], deg[1])) {
+                        if (deg != null && deg.size() >= 2 && isValidLatLon(deg[0], deg[1])) {
                             saveLastLocation(deg[0], deg[1]);
                             return pPos;
                         }
@@ -527,7 +658,7 @@ class DataManager {
                     var aPos = aInfo.currentLocation;
                     if (aPos != null) {
                         var deg = aPos.toDegrees();
-                        if (isValidLatLon(deg[0], deg[1])) {
+                        if (deg != null && deg.size() >= 2 && isValidLatLon(deg[0], deg[1])) {
                             saveLastLocation(deg[0], deg[1]);
                             return aPos;
                         }
@@ -543,12 +674,15 @@ class DataManager {
         }
 
         if (cond != null) {
-            var wPos = cond.observationLocationPosition;
-            if (wPos != null) {
-                var deg = (wPos as Position.Location).toDegrees();
-                if (isValidLatLon(deg[0], deg[1])) {
-                    return wPos as Position.Location;
+            try {
+                var wPos = cond.observationLocationPosition;
+                if (wPos instanceof Position.Location) {
+                    var deg = wPos.toDegrees();
+                    if (deg != null && deg.size() >= 2 && isValidLatLon(deg[0], deg[1])) {
+                        return wPos;
+                    }
                 }
+            } catch (ex) {
             }
         }
         return null;
@@ -565,27 +699,52 @@ class DataManager {
         return true;
     }
 
+    // 개인정보 보호 + 플래시 쓰기 절전: 정밀 GPS 대신 0.1°(~11km) 저정밀 격자만 변경 시에만 저장
     private function saveLastLocation(lat as Double, lon as Double) as Void {
+        var coarseLat = Math.round(lat * 10.0d).toDouble() / 10.0d;
+        var coarseLon = Math.round(lon * 10.0d).toDouble() / 10.0d;
+        if (!isValidLatLon(coarseLat, coarseLon)) {
+            return;
+        }
+        if (_savedCoarseLat != null && _savedCoarseLon != null &&
+            _savedCoarseLat == coarseLat && _savedCoarseLon == coarseLon) {
+            return;
+        }
+        _savedCoarseLat = coarseLat;
+        _savedCoarseLon = coarseLon;
+        _storageLocLoaded = true;
+        _cachedStorageLoc = new Position.Location({
+            :latitude  => coarseLat,
+            :longitude => coarseLon,
+            :format    => :degrees
+        });
         try {
-            Storage.setValue("LastLat", lat);
-            Storage.setValue("LastLon", lon);
+            Storage.setValue("LastLat", coarseLat);
+            Storage.setValue("LastLon", coarseLon);
         } catch (ex) {
         }
     }
 
     private function loadLastLocation() as Position.Location? {
+        if (_storageLocLoaded) {
+            return _cachedStorageLoc;
+        }
+        _storageLocLoaded = true;
         try {
             var lat = Storage.getValue("LastLat");
             var lon = Storage.getValue("LastLon");
             if ((lat instanceof Double || lat instanceof Float) && (lon instanceof Double || lon instanceof Float)) {
-                var latD = lat.toDouble();
-                var lonD = lon.toDouble();
+                var latD = Math.round(lat.toDouble() * 10.0d).toDouble() / 10.0d;
+                var lonD = Math.round(lon.toDouble() * 10.0d).toDouble() / 10.0d;
                 if (isValidLatLon(latD, lonD)) {
-                    return new Position.Location({
+                    _savedCoarseLat = latD;
+                    _savedCoarseLon = lonD;
+                    _cachedStorageLoc = new Position.Location({
                         :latitude  => latD,
                         :longitude => lonD,
                         :format    => :degrees
                     });
+                    return _cachedStorageLoc;
                 }
             }
         } catch (ex) {
@@ -628,14 +787,31 @@ class DataManager {
         return :partly;
     }
 
-    // 배터리 잔량 및 스마트폰 연결 상태
+    // 배터리 잔량 및 스마트폰 연결 상태 (5초 캐싱 + 범위 클램핑)
     function getBatteryInfo() as Dictionary {
+        var nowSec = Time.now().value();
+        var cached = _cachedBattery;
+        if (cached != null && _lastBatRefreshSec >= 0 && nowSec >= _lastBatRefreshSec && (nowSec - _lastBatRefreshSec) < 5) {
+            return cached;
+        }
         var stats = System.getSystemStats();
         var pct = stats.battery.toNumber();
+        if (pct < 0) { pct = 0; }
+        if (pct > 100) { pct = 100; }
         var connected = System.getDeviceSettings().phoneConnected;
-        return {
+        _cachedBatteryPct = pct;
+        _lastBatRefreshSec = nowSec;
+        var res = {
             :pct       => pct,
             :connected => connected
         };
+        _cachedBattery = res;
+        return res;
+    }
+
+    // 저배터리 절전 판별 (15% 이하 시 8Hz 스윕 자동 1Hz 다운그레이드)
+    function isLowBattery() as Boolean {
+        getBatteryInfo();
+        return (_cachedBatteryPct <= 15);
     }
 }
