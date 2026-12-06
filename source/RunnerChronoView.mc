@@ -659,7 +659,8 @@ class RunnerChronoView extends WatchUi.WatchFace {
         if (_cachedWeeklyKm != kmNow || _cachedWeeklyGoal != _weeklyGoalKm) {
             _cachedWeeklyKm = kmNow;
             _cachedWeeklyGoal = _weeklyGoalKm;
-            _cachedWeeklyLabel = kmNow.format("%.1f") + "/" + _weeklyGoalKm.format("%.0f") + "km";
+            var kmStr = (kmNow < 0.05f) ? "0" : kmNow.format("%.1f");
+            _cachedWeeklyLabel = kmStr + "/" + _weeklyGoalKm.format("%.0f") + "km";
             _cachedWeeklyOffDeg = 0;
             _cachedWeeklyIconXform = null;
             if (vfW != null && _hasDrawRadialText && runIcon != null) {

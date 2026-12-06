@@ -495,11 +495,11 @@ func drawGunmetalBezel(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, inner
     fillLinearGradient(
         ctx,
         colors: [
-            rgba(146, 154, 166),
-            rgba(84, 90, 100),
-            rgba(54, 59, 68),
-            rgba(122, 130, 142),
-            rgba(162, 170, 182)
+            rgba(108, 114, 124),
+            rgba(64, 69, 78),
+            rgba(42, 46, 54),
+            rgba(90, 96, 106),
+            rgba(116, 122, 134)
         ],
         locations: [0.0, 0.28, 0.52, 0.78, 1.0],
         start: CGPoint(x: center.x - outerR, y: center.y - outerR),
@@ -507,14 +507,14 @@ func drawGunmetalBezel(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, inner
     )
     ctx.restoreGState()
 
-    // Crisp outer & inner metallic rim highlights
-    ctx.setStrokeColor(rgba(184, 192, 204, 0.68))
-    ctx.setLineWidth(dialR * 0.005)
+    // Subtle satin outer & inner metallic rim highlights
+    ctx.setStrokeColor(rgba(136, 144, 156, 0.44))
+    ctx.setLineWidth(dialR * 0.004)
     ctx.addEllipse(in: CGRect(x: center.x - outerR * 0.99, y: center.y - outerR * 0.99, width: outerR * 1.98, height: outerR * 1.98))
     ctx.strokePath()
 
-    ctx.setStrokeColor(rgba(118, 126, 138, 0.42))
-    ctx.setLineWidth(dialR * 0.004)
+    ctx.setStrokeColor(rgba(86, 92, 102, 0.28))
+    ctx.setLineWidth(dialR * 0.003)
     ctx.addEllipse(in: CGRect(x: center.x - innerR * 1.01, y: center.y - innerR * 1.01, width: innerR * 2.02, height: innerR * 2.02))
     ctx.strokePath()
 }
