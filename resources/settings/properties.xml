@@ -1,5 +1,4 @@
 <properties>
-    <property id="BrandText" type="string"></property>
     <property id="DualZone" type="number">0</property>    <!-- 0=Off, 1..45=World Cities, 101..127/130..137=UTC Offsets -->
     <property id="Language" type="number">0</property>    <!-- 0=System, 1=EN, 2=KO, 3=JA, 4=ZH, 5=ES, 6=DE, 7=FR -->
     <property id="TimeFormat" type="number">0</property>  <!-- 0=24h, 1=12h -->

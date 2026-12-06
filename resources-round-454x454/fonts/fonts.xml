@@ -2,4 +2,5 @@
     <font id="FontMicro" filename="font_micro.fnt" antialias="true" />
     <font id="FontSmall" filename="font_small.fnt" antialias="true" />
     <font id="FontMedium" filename="font_medium.fnt" antialias="true" />
+    <font id="FontLarge" filename="font_large.fnt" antialias="true" />
 </fonts>

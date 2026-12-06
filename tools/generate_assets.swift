@@ -131,42 +131,6 @@ func drawCenteredText(
     ctx.restoreGState()
 }
 
-// Draw curved text along bottom arc (e.g. GARMIN at 6 o'clock)
-func drawCurvedBottomText(
-    _ ctx: CGContext,
-    text: String,
-    cx: CGFloat,
-    cy: CGFloat,
-    radius: CGFloat,
-    fontSize: CGFloat,
-    color: CGColor,
-    angularSpread: CGFloat,
-    fontName: String = "HelveticaNeue-Bold"
-) {
-    let chars = Array(text)
-    let count = chars.count
-    guard count > 0 else { return }
-    // Center at bottom (pi/2 in screen coords where +y is down -> 6 o'clock)
-    // Left-to-right reading along bottom means angle goes from (pi/2 + spread/2) down to (pi/2 - spread/2)
-    let startAngle = CGFloat.pi / 2.0 + angularSpread / 2.0
-    let step = count > 1 ? angularSpread / CGFloat(count - 1) : 0
-    for i in 0..<count {
-        let a = startAngle - CGFloat(i) * step
-        let px = cx + cos(a) * radius
-        let py = cy + sin(a) * radius
-        let rot = a - CGFloat.pi / 2.0
-        drawCenteredText(
-            ctx,
-            text: String(chars[i]),
-            center: CGPoint(x: px, y: py),
-            fontSize: fontSize,
-            color: color,
-            angle: rot,
-            fontName: fontName
-        )
-    }
-}
-
 // Draw linear gradient clipped to current path
 func fillLinearGradient(
     _ ctx: CGContext,
@@ -228,12 +192,11 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
         endR: R * 1.05
     )
 
-    // 1B. Concentric guilloche grooves across main dial (0.05R .. 0.875R)
+    // 1B. Concentric guilloche grooves across main dial (0.05R .. 0.872R)
     if !spec.isMonochrome {
         let grooveStep = R * (spec.width >= 360 ? 0.0115 : 0.018)
         var r = grooveStep * 3
         while r < R * 0.872 {
-            // Subtle dark groove + fine brushed highlight edge
             ctx.setStrokeColor(rgba(6, 7, 8, 0.65))
             ctx.setLineWidth(grooveStep * 0.45)
             ctx.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
@@ -296,15 +259,16 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
     ctx.addEllipse(in: CGRect(x: cx - R * 0.992, y: cy - R * 0.992, width: R * 1.984, height: R * 1.984))
     ctx.strokePath()
 
-    // 1D. Outer Chapter Ring Ticks + 5-Minute Numbers (full symmetrical 05..60 incl. 30)
+    // 1D. Outer Chapter Ring Seconds/Minute Ticks (leaving clean slots every 30° for outer hour markers)
     let subDiv = spec.width >= 360 ? 5 : 2
     let totalTicks = 60 * subDiv
     for i in 0..<totalTicks {
         let deg = Double(i) * (360.0 / Double(totalTicks)) // 0 = 12 o'clock
-        // Skip tight gap around 5-minute numbers (every 30°, ±4.7°)
         let rem30 = deg.truncatingRemainder(dividingBy: 30.0)
         let dist30 = min(rem30, 30.0 - rem30)
-        if dist30 < 4.7 { continue }
+        // Slightly wider clearance at 12 o'clock for triangle, crisp clearance at 1..11 for batons
+        let is12 = (deg < 5.0 || deg > 355.0)
+        if dist30 < (is12 ? 3.8 : 3.2) { continue }
 
         let isMinTick = (i % subDiv == 0)
         let rad = CGFloat(deg * .pi / 180.0)
@@ -320,30 +284,6 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
         ctx.strokePath()
     }
 
-    // 5-minute chapter ring numbers (full 60, 05, 10, ..., 30, ..., 55)
-    let chapterLabels = ["60", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"]
-    for idx in 0..<12 {
-        let label = chapterLabels[idx]
-        let rad = CGFloat(idx) * (.pi / 6.0)
-        let rNum = R * 0.942
-        let px = cx + sin(rad) * rNum
-        let py = cy - cos(rad) * rNum
-        // Rotate tangentially; bottom half (4..8 o'clock) flipped upright for natural readability
-        var textAngle = rad
-        if idx >= 4 && idx <= 8 {
-            textAngle = rad - .pi
-        }
-        drawCenteredText(
-            ctx,
-            text: label,
-            center: CGPoint(x: px, y: py),
-            fontSize: R * 0.068,
-            color: rgba(154, 160, 170, 0.95),
-            angle: textAngle,
-            fontName: "HelveticaNeue-Medium"
-        )
-    }
-
     // 1E. Top Weekly Distance Slim Static Recessed Track (10:12 to 1:48 => -54° to +54° from 12 o'clock)
     let arcR = R * 0.844
     let arcStart = -CGFloat.pi / 2.0 - CGFloat(54.0 * .pi / 180.0)
@@ -356,24 +296,13 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
     ctx.strokePath()
     ctx.restoreGState()
 
-    // 1F. Applied 3D Metallic Hour Baton Indices (full 12-hour horological balance!)
-    // 12 o'clock: classic 3D faceted inverted triangle chronograph marker above slim top arc
-    draw12TriangleMarker(ctx, cx: cx, cy: cy, R: R, innerR: R * 0.866, outerR: R * 0.898, halfW: R * 0.023)
-    // 2, 4, 5, 7, 8, 10 o'clock: full applied batons
-    for h in [2, 4, 5, 7, 8, 10] {
+    // 1F. Applied 3D Metallic Hour Markers placed directly in the Outer Chapter Ring (replacing 60, 05..55 numbers!)
+    // Inner hour bars completely removed for an expansive, unobstructed dial face.
+    drawTriangleMarker(ctx, cx: cx, cy: cy, R: R, angle: 0, innerR: R * 0.882, outerR: R * 0.984, halfW: R * 0.030)
+    for h in 1...11 {
         let angle = CGFloat(h) * (.pi / 6.0)
-        drawAppliedBaton(ctx, cx: cx, cy: cy, R: R, angle: angle, innerR: R * 0.730, outerR: R * 0.856, halfW: R * 0.0155)
+        drawAppliedBaton(ctx, cx: cx, cy: cy, R: R, angle: angle, innerR: R * 0.882, outerR: R * 0.984, halfW: R * 0.0175)
     }
-    // 11 & 1 o'clock: cleanly tucked just inside the slim top weekly distance arc
-    for h in [1, 11] {
-        let angle = CGFloat(h) * (.pi / 6.0)
-        drawAppliedBaton(ctx, cx: cx, cy: cy, R: R, angle: angle, innerR: R * 0.720, outerR: R * 0.806, halfW: R * 0.0145)
-    }
-    // 3 & 9 o'clock: balanced applied batons cleanly outside the left/right subdials
-    drawAppliedBaton(ctx, cx: cx, cy: cy, R: R, angle: .pi / 2.0, innerR: R * 0.760, outerR: R * 0.858, halfW: R * 0.0150)
-    drawAppliedBaton(ctx, cx: cx, cy: cy, R: R, angle: 3.0 * .pi / 2.0, innerR: R * 0.760, outerR: R * 0.858, halfW: R * 0.0150)
-    // 6 o'clock: balanced applied baton between 6h subdial and chapter ring "30"
-    drawAppliedBaton(ctx, cx: cx, cy: cy, R: R, angle: .pi, innerR: R * 0.778, outerR: R * 0.864, halfW: R * 0.0150)
 
     // 1G. Three Recessed Chronograph Subdials
     let sub9 = CGPoint(x: cx - R * 0.440, y: cy + R * 0.005)
@@ -381,7 +310,7 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
     let sub6 = CGPoint(x: cx,             y: cy + R * 0.455)
     let subR = R * 0.290
 
-    // 9 o'clock: Brushed Metallic Titanium Silver Bezel Subdial (Body Battery)
+    // 9 o'clock: Dark Gunmetal Beveled Subdial (Body Battery)
     drawSubdial9(ctx, center: sub9, outerR: subR, dialR: R)
 
     // 3 o'clock: Dark Gunmetal Beveled Subdial (Heart Rate + VO2 MAX)
@@ -396,15 +325,20 @@ func renderDialBackground(spec: TargetSpec) -> CGImage {
     return downsample(hiRes, toWidth: spec.width, height: spec.height)
 }
 
-func draw12TriangleMarker(
+func drawTriangleMarker(
     _ ctx: CGContext,
     cx: CGFloat, cy: CGFloat, R: CGFloat,
+    angle: CGFloat,
     innerR: CGFloat, outerR: CGFloat, halfW: CGFloat
 ) {
+    ctx.saveGState()
+    ctx.translateBy(x: cx, y: cy)
+    ctx.rotate(by: angle)
+
     let tri = CGMutablePath()
-    tri.move(to: CGPoint(x: cx - halfW, y: cy - outerR))
-    tri.addLine(to: CGPoint(x: cx + halfW, y: cy - outerR))
-    tri.addLine(to: CGPoint(x: cx,         y: cy - innerR))
+    tri.move(to: CGPoint(x: -halfW, y: -outerR))
+    tri.addLine(to: CGPoint(x: halfW, y: -outerR))
+    tri.addLine(to: CGPoint(x: 0,     y: -innerR))
     tri.closeSubpath()
 
     ctx.saveGState()
@@ -421,9 +355,11 @@ func draw12TriangleMarker(
         ctx,
         colors: [rgba(244, 248, 242), rgba(206, 214, 218), rgba(140, 148, 158)],
         locations: [0.0, 0.55, 1.0],
-        start: CGPoint(x: cx - halfW, y: cy - outerR),
-        end: CGPoint(x: cx + halfW, y: cy - innerR)
+        start: CGPoint(x: -halfW, y: -outerR),
+        end: CGPoint(x: halfW, y: -innerR)
     )
+    ctx.restoreGState()
+
     ctx.restoreGState()
 }
 
@@ -507,20 +443,29 @@ func drawSubdial9(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, dialR: CGF
     ctx.addEllipse(in: CGRect(x: center.x - bezelInnerR, y: center.y - bezelInnerR, width: bezelInnerR * 2, height: bezelInnerR * 2))
     ctx.strokePath()
 
-    // Dark recessed gauge track for Body Battery arc (r = 0.815 * outerR)
+    // Dark recessed 270° gauge track for Body Battery (7:30 -> clockwise over 12 -> 4:30, Garmin 225° -> 315°)
+    // Bottom 90° recovery text zone has ZERO track or ticks for clean visual symmetry.
     let trackR = outerR * 0.815
-    ctx.setStrokeColor(rgba(34, 38, 44, 0.95))
-    ctx.setLineWidth(outerR * 0.068)
-    ctx.addEllipse(in: CGRect(x: center.x - trackR, y: center.y - trackR, width: trackR * 2, height: trackR * 2))
+    ctx.setStrokeColor(rgba(40, 44, 50, 0.90))
+    ctx.setLineWidth(outerR * 0.064)
+    ctx.setLineCap(.butt)
+    ctx.addArc(
+        center: center,
+        radius: trackR,
+        startAngle: CGFloat(135.0 * .pi / 180.0),
+        endAngle: CGFloat(45.0 * .pi / 180.0),
+        clockwise: false
+    )
     ctx.strokePath()
 
-    // Subtle ticks inside the gauge track
-    for i in 0..<24 {
-        let a = CGFloat(i) * (.pi * 2.0 / 24.0)
-        let isMajor = (i % 6 == 0)
-        let r1 = outerR * (isMajor ? 0.690 : 0.730)
-        let r2 = outerR * 0.770
-        ctx.setStrokeColor(isMajor ? rgba(104, 110, 120, 0.65) : rgba(60, 66, 74, 0.50))
+    // Subtle ticks ONLY along the 270° Body Battery gauge (-135°..+135° from 12 o'clock; 0/25/50/75/100% major ticks)
+    for i in 0...20 {
+        let degFrom12 = -135.0 + Double(i) * 13.5
+        let a = CGFloat(degFrom12 * .pi / 180.0)
+        let isMajor = (i % 5 == 0)
+        let r1 = outerR * (isMajor ? 0.690 : 0.725)
+        let r2 = outerR * 0.768
+        ctx.setStrokeColor(isMajor ? rgba(118, 126, 136, 0.72) : rgba(64, 70, 78, 0.52))
         ctx.setLineWidth(dialR * (isMajor ? 0.0045 : 0.003))
         ctx.move(to: CGPoint(x: center.x + sin(a) * r1, y: center.y - cos(a) * r1))
         ctx.addLine(to: CGPoint(x: center.x + sin(a) * r2, y: center.y - cos(a) * r2))
@@ -529,35 +474,6 @@ func drawSubdial9(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, dialR: CGF
 
     // (Lightning icon is now drawn dynamically beside the Body Battery number)
     ctx.restoreGState()
-}
-
-func drawLightningBadge(_ ctx: CGContext, center: CGPoint, size: CGFloat) {
-    // Shield / circle background with metallic sheen
-    ctx.saveGState()
-    let r = size
-    ctx.addEllipse(in: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
-    ctx.clip()
-    fillLinearGradient(
-        ctx,
-        colors: [rgba(148, 154, 164), rgba(92, 98, 108)],
-        locations: [0.0, 1.0],
-        start: CGPoint(x: center.x - r, y: center.y - r),
-        end: CGPoint(x: center.x + r, y: center.y + r)
-    )
-    ctx.restoreGState()
-
-    // Dark lightning bolt cutout inside badge
-    let bolt = CGMutablePath()
-    bolt.move(to: CGPoint(x: center.x + size * 0.12, y: center.y - size * 0.62))
-    bolt.addLine(to: CGPoint(x: center.x - size * 0.42, y: center.y + size * 0.06))
-    bolt.addLine(to: CGPoint(x: center.x - size * 0.02, y: center.y + size * 0.06))
-    bolt.addLine(to: CGPoint(x: center.x - size * 0.16, y: center.y + size * 0.64))
-    bolt.addLine(to: CGPoint(x: center.x + size * 0.42, y: center.y - size * 0.08))
-    bolt.addLine(to: CGPoint(x: center.x + size * 0.02, y: center.y - size * 0.08))
-    bolt.closeSubpath()
-    ctx.setFillColor(rgba(18, 22, 28))
-    ctx.addPath(bolt)
-    ctx.fillPath()
 }
 
 // Helper for dark gunmetal beveled bezel (used by 3 o'clock & 6 o'clock subdials)
@@ -637,32 +553,33 @@ func drawSubdial3(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, dialR: CGF
         ctx.strokePath()
     }
 
-    // Perimeter scale ticks (skip upper-right VO2 MAX arc 12°..74°)
-    for i in 0..<36 {
-        let deg = Double(i) * 10.0
-        if deg >= 10.0 && deg <= 76.0 { continue }
-        let a = CGFloat(deg * .pi / 180.0)
-        let isMajor = (i % 3 == 0)
-        let r1 = innerR * (isMajor ? 0.85 : 0.90)
-        let r2 = innerR * 0.96
-        ctx.setStrokeColor(isMajor ? rgba(116, 122, 132, 0.65) : rgba(70, 76, 84, 0.50))
-        ctx.setLineWidth(dialR * (isMajor ? 0.0045 : 0.003))
+    // Top 120° dark recessed VO2 MAX gauge track (10 o'clock -> 2 o'clock, Garmin 150° -> 30°)
+    // Lower half (HR graph area) has ZERO perimeter ticks for clean chart legibility.
+    ctx.setStrokeColor(rgba(40, 44, 50, 0.90))
+    ctx.setLineWidth(outerR * 0.055)
+    ctx.setLineCap(.butt)
+    ctx.addArc(
+        center: center,
+        radius: innerR * 0.905,
+        startAngle: -CGFloat.pi / 2.0 - CGFloat(60.0 * .pi / 180.0),
+        endAngle: -CGFloat.pi / 2.0 + CGFloat(60.0 * .pi / 180.0),
+        clockwise: false
+    )
+    ctx.strokePath()
+
+    // Crisp minimal scale ticks ONLY along the 120° VO2 MAX gauge rim (start, 25%, 50%, 75%, end)
+    for i in 0...4 {
+        let degFrom12 = -60.0 + Double(i) * 30.0
+        let a = CGFloat(degFrom12 * .pi / 180.0)
+        let isEndOrMid = (i == 0 || i == 2 || i == 4)
+        let r1 = innerR * 0.945
+        let r2 = innerR * 0.990
+        ctx.setStrokeColor(isEndOrMid ? rgba(130, 138, 148, 0.78) : rgba(88, 94, 104, 0.58))
+        ctx.setLineWidth(dialR * (isEndOrMid ? 0.0045 : 0.0032))
         ctx.move(to: CGPoint(x: center.x + sin(a) * r1, y: center.y - cos(a) * r1))
         ctx.addLine(to: CGPoint(x: center.x + sin(a) * r2, y: center.y - cos(a) * r2))
         ctx.strokePath()
     }
-
-    // Subtle warm-orange accent micro-arc along upper-right rim for VO2 MAX badge
-    ctx.setStrokeColor(rgba(210, 96, 36, 0.28))
-    ctx.setLineWidth(dialR * 0.007)
-    ctx.addArc(
-        center: center,
-        radius: innerR * 0.91,
-        startAngle: -CGFloat.pi / 2.0 + CGFloat(14.0 * .pi / 180.0),
-        endAngle: -CGFloat.pi / 2.0 + CGFloat(72.0 * .pi / 180.0),
-        clockwise: false
-    )
-    ctx.strokePath()
 
     ctx.restoreGState()
 }
@@ -691,34 +608,37 @@ func drawSubdial6(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, dialR: CGF
     ctx.addEllipse(in: CGRect(x: center.x - innerR, y: center.y - innerR, width: innerR * 2, height: innerR * 2))
     ctx.strokePath()
 
-    // Perimeter fine ticks (60 ticks, finer along top half like tachometer)
-    for i in 0..<40 {
-        let a = CGFloat(i) * (.pi * 2.0 / 40.0)
+    // Step gauge ticks ONLY along the 220° step arc (-110°..+110° from 12 o'clock = Garmin 200°..340°)
+    // Bottom 140° sunrise/sunset text zone has ZERO ticks so text never collides with dial ticks.
+    for i in 0...20 {
+        let degFrom12 = -110.0 + Double(i) * 11.0
+        let a = CGFloat(degFrom12 * .pi / 180.0)
         let isMajor = (i % 5 == 0)
         let r1 = innerR * (isMajor ? 0.84 : 0.895)
         let r2 = innerR * 0.96
-        ctx.setStrokeColor(isMajor ? rgba(136, 142, 152, 0.75) : rgba(74, 80, 88, 0.55))
+        ctx.setStrokeColor(isMajor ? rgba(136, 142, 152, 0.78) : rgba(74, 80, 88, 0.55))
         ctx.setLineWidth(dialR * (isMajor ? 0.005 : 0.003))
         ctx.move(to: CGPoint(x: center.x + sin(a) * r1, y: center.y - cos(a) * r1))
         ctx.addLine(to: CGPoint(x: center.x + sin(a) * r2, y: center.y - cos(a) * r2))
         ctx.strokePath()
     }
 
-    // Subtle dark recessed step arc track on upper/side perimeter (from 8 o'clock clockwise to 4 o'clock)
-    ctx.setStrokeColor(rgba(40, 44, 50, 0.85))
+    // Dark recessed step arc track matching exact 220° range (Garmin 200° -> 340°, cleanly above sunrise/sunset text)
+    ctx.setStrokeColor(rgba(40, 44, 50, 0.88))
     ctx.setLineWidth(outerR * 0.055)
+    ctx.setLineCap(.butt)
     ctx.addArc(
         center: center,
         radius: innerR * 0.89,
-        startAngle: CGFloat(145.0 * .pi / 180.0),
-        endAngle: CGFloat(35.0 * .pi / 180.0),
+        startAngle: CGFloat(160.0 * .pi / 180.0),
+        endAngle: CGFloat(20.0 * .pi / 180.0),
         clockwise: false
     )
     ctx.strokePath()
 
     // (Scale labels "0" and dynamic step goal e.g. "10k" are drawn in RunnerChronoView.mc)
-    // Warm muted Sunset Icon centered above sunset time
-    drawSunsetIcon(ctx, center: CGPoint(x: center.x, y: center.y + innerR * 0.25), size: outerR * 0.150)
+    // Warm muted Sunset Icon centered cleanly above lowered sunrise/sunset time
+    drawSunsetIcon(ctx, center: CGPoint(x: center.x, y: center.y + innerR * 0.36), size: outerR * 0.155)
 
     ctx.restoreGState()
 }
@@ -769,10 +689,10 @@ func drawSunsetIcon(_ ctx: CGContext, center: CGPoint, size: CGFloat) {
 // 2. METALLIC SKELETON WATCH HANDS + SOFT DROP SHADOW BITMAPS
 // ============================================================================
 // Exact normalized hand proportions (MUST match constants in RunnerChronoView.mc!)
-// Hour hand:   tip = 0.56R, tail = 0.08R (circular hub collar), pad = 0.03R, halfW = 0.062R
-//   pivotRatioY = (0.56 + 0.03) / (0.56 + 0.08 + 0.06) = 0.59 / 0.70 = 0.8428571
-// Minute hand: tip = 0.82R, tail = 0.08R (circular hub collar), pad = 0.03R, halfW = 0.050R
-//   pivotRatioY = (0.82 + 0.03) / (0.82 + 0.08 + 0.06) = 0.85 / 0.96 = 0.8854167
+// Hour hand:   tip = 0.64R, tail = 0.08R (circular hub collar), pad = 0.03R, halfW = 0.062R
+//   pivotRatioY = (0.64 + 0.03) / (0.64 + 0.08 + 0.06) = 0.67 / 0.78 = 0.8589744
+// Minute hand: tip = 0.90R, tail = 0.08R (circular hub collar), pad = 0.03R, halfW = 0.050R
+//   pivotRatioY = (0.90 + 0.03) / (0.90 + 0.08 + 0.06) = 0.93 / 1.04 = 0.8942308
 
 struct HandGeometry {
     let tipRatio: CGFloat
@@ -782,8 +702,8 @@ struct HandGeometry {
     let lumeStartRatio: CGFloat
 }
 
-let hourGeo = HandGeometry(tipRatio: 0.56, tailRatio: 0.08, padRatio: 0.03, halfWRatio: 0.062, lumeStartRatio: 0.50)
-let minGeo  = HandGeometry(tipRatio: 0.82, tailRatio: 0.08, padRatio: 0.03, halfWRatio: 0.050, lumeStartRatio: 0.55)
+let hourGeo = HandGeometry(tipRatio: 0.64, tailRatio: 0.08, padRatio: 0.03, halfWRatio: 0.062, lumeStartRatio: 0.50)
+let minGeo  = HandGeometry(tipRatio: 0.90, tailRatio: 0.08, padRatio: 0.03, halfWRatio: 0.050, lumeStartRatio: 0.55)
 
 func buildHandPaths(cx: CGFloat, cy: CGFloat, R: CGFloat, g: HandGeometry) -> (outer: CGPath, cutout: CGPath, lume: CGPath, hub: CGPath) {
     let L = R * g.tipRatio
@@ -979,8 +899,8 @@ enum WeatherIconKind: String, CaseIterable {
 
 func renderWeatherIcon(spec: TargetSpec, kind: WeatherIconKind) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let w = max(14, Int(round(D * 0.072)))
-    let h = max(12, Int(round(D * 0.056)))
+    let w = max(16, Int(round(D * 0.088)))
+    let h = max(14, Int(round(D * 0.068)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(w) * ss)
     let sh = Int(CGFloat(h) * ss)
@@ -1130,7 +1050,7 @@ func renderBluetoothOffIcon(spec: TargetSpec) -> CGImage {
 // ============================================================================
 func renderRunIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let s = max(10, Int(round(D * 0.035)))
+    let s = max(14, Int(round(D * 0.053)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(s) * ss)
     let ctx = makeContext(width: sw, height: sw)
@@ -1258,8 +1178,8 @@ func renderHeartIcon(spec: TargetSpec) -> CGImage {
 
 func renderStepsIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let w = max(12, Int(round(D * 0.038)))
-    let h = max(14, Int(round(D * 0.044)))
+    let w = max(14, Int(round(D * 0.048)))
+    let h = max(16, Int(round(D * 0.056)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(w) * ss)
     let sh = Int(CGFloat(h) * ss)
@@ -1286,21 +1206,11 @@ func renderStepsIcon(spec: TargetSpec) -> CGImage {
     return downsample(ctx.makeImage()!, toWidth: w, height: h)
 }
 
-// ============================================================================
-// 3D. FAMOUS WATCHMAKER BRAND EMBLEMS (GARMIN, ROLEX, SEIKO, OMEGA, TUDOR)
-// ============================================================================
-enum BrandKind: String, CaseIterable {
-    case garmin = "brand_garmin"
-    case rolex  = "brand_rolex"
-    case seiko  = "brand_seiko"
-    case omega  = "brand_omega"
-    case tudor  = "brand_tudor"
-}
-
-func renderBrandEmblem(spec: TargetSpec, kind: BrandKind) -> CGImage {
+// Crisp miniature hourglass icon for Recovery Time (matching Garmin native Recovery icon)
+func renderRecoveryIcon(spec: TargetSpec) -> CGImage {
     let D = CGFloat(min(spec.width, spec.height))
-    let w = max(60, Int(round(D * 0.285)))
-    let h = max(16, Int(round(D * 0.070)))
+    let w = max(10, Int(round(D * 0.032)))
+    let h = max(13, Int(round(D * 0.042)))
     let ss: CGFloat = 4.0
     let sw = Int(CGFloat(w) * ss)
     let sh = Int(CGFloat(h) * ss)
@@ -1308,129 +1218,50 @@ func renderBrandEmblem(spec: TargetSpec, kind: BrandKind) -> CGImage {
     let fw = CGFloat(sw)
     let fh = CGFloat(sh)
 
-    let silver = rgba(186, 194, 204, 0.96)
-    let gold   = rgba(212, 184, 114, 0.96)
+    // Top & bottom metallic frame caps
+    ctx.setStrokeColor(rgba(168, 180, 194, 0.96))
+    ctx.setLineWidth(fw * 0.12)
+    ctx.setLineCap(.round)
+    ctx.move(to: CGPoint(x: fw * 0.16, y: fh * 0.10))
+    ctx.addLine(to: CGPoint(x: fw * 0.84, y: fh * 0.10))
+    ctx.move(to: CGPoint(x: fw * 0.16, y: fh * 0.90))
+    ctx.addLine(to: CGPoint(x: fw * 0.84, y: fh * 0.90))
+    ctx.strokePath()
 
-    switch kind {
-    case .garmin:
-        // Small metallic blue-silver Garmin delta triangle above crisp wide-tracked GARMIN
-        let tri = CGMutablePath()
-        let tx = fw * 0.50
-        tri.move(to: CGPoint(x: tx, y: fh * 0.04))
-        tri.addLine(to: CGPoint(x: tx + fh * 0.20, y: fh * 0.34))
-        tri.addLine(to: CGPoint(x: tx - fh * 0.20, y: fh * 0.34))
-        tri.closeSubpath()
-        ctx.saveGState()
-        ctx.addPath(tri)
-        ctx.clip()
-        fillLinearGradient(
-            ctx,
-            colors: [rgba(96, 182, 232), rgba(44, 126, 186)],
-            locations: [0.0, 1.0],
-            start: CGPoint(x: tx, y: fh * 0.04),
-            end: CGPoint(x: tx, y: fh * 0.34)
-        )
-        ctx.restoreGState()
-        drawCenteredText(
-            ctx, text: "GARMIN",
-            center: CGPoint(x: fw * 0.50, y: fh * 0.70),
-            fontSize: fh * 0.48,
-            color: silver,
-            fontName: "HelveticaNeue-Bold",
-            tracking: fh * 0.08
-        )
+    // Hourglass glass outline
+    let glass = CGMutablePath()
+    glass.move(to: CGPoint(x: fw * 0.24, y: fh * 0.12))
+    glass.addLine(to: CGPoint(x: fw * 0.76, y: fh * 0.12))
+    glass.addLine(to: CGPoint(x: fw * 0.54, y: fh * 0.50))
+    glass.addLine(to: CGPoint(x: fw * 0.76, y: fh * 0.88))
+    glass.addLine(to: CGPoint(x: fw * 0.24, y: fh * 0.88))
+    glass.addLine(to: CGPoint(x: fw * 0.46, y: fh * 0.50))
+    glass.closeSubpath()
 
-    case .rolex:
-        // Iconic 5-point crown above refined serif ROLEX
-        let cx = fw * 0.50
-        let baseY = fh * 0.42
-        let crown = CGMutablePath()
-        crown.move(to: CGPoint(x: cx - fh * 0.20, y: baseY))
-        crown.addLine(to: CGPoint(x: cx - fh * 0.27, y: fh * 0.14))
-        crown.addLine(to: CGPoint(x: cx - fh * 0.12, y: fh * 0.28))
-        crown.addLine(to: CGPoint(x: cx - fh * 0.13, y: fh * 0.09))
-        crown.addLine(to: CGPoint(x: cx - fh * 0.04, y: fh * 0.26))
-        crown.addLine(to: CGPoint(x: cx,            y: fh * 0.06))
-        crown.addLine(to: CGPoint(x: cx + fh * 0.04, y: fh * 0.26))
-        crown.addLine(to: CGPoint(x: cx + fh * 0.13, y: fh * 0.09))
-        crown.addLine(to: CGPoint(x: cx + fh * 0.12, y: fh * 0.28))
-        crown.addLine(to: CGPoint(x: cx + fh * 0.27, y: fh * 0.14))
-        crown.addLine(to: CGPoint(x: cx + fh * 0.20, y: baseY))
-        crown.closeSubpath()
-        ctx.setFillColor(gold)
-        ctx.addPath(crown)
-        ctx.fillPath()
-        // 5 tiny crown pearls
-        let pr = fh * 0.032
-        for pt in [
-            CGPoint(x: cx - fh * 0.27, y: fh * 0.13),
-            CGPoint(x: cx - fh * 0.13, y: fh * 0.08),
-            CGPoint(x: cx,            y: fh * 0.05),
-            CGPoint(x: cx + fh * 0.13, y: fh * 0.08),
-            CGPoint(x: cx + fh * 0.27, y: fh * 0.13)
-        ] {
-            ctx.fillEllipse(in: CGRect(x: pt.x - pr, y: pt.y - pr, width: pr * 2, height: pr * 2))
-        }
-        drawCenteredText(
-            ctx, text: "ROLEX",
-            center: CGPoint(x: fw * 0.50, y: fh * 0.74),
-            fontSize: fh * 0.48,
-            color: silver,
-            fontName: "TimesNewRomanPS-BoldMT",
-            tracking: fh * 0.10
-        )
+    ctx.setStrokeColor(rgba(154, 166, 180, 0.92))
+    ctx.setLineWidth(fw * 0.09)
+    ctx.setLineJoin(.round)
+    ctx.addPath(glass)
+    ctx.strokePath()
 
-    case .seiko:
-        // Classic bold flared-serif SEIKO wordmark
-        drawCenteredText(
-            ctx, text: "SEIKO",
-            center: CGPoint(x: fw * 0.50, y: fh * 0.52),
-            fontSize: fh * 0.62,
-            color: silver,
-            fontName: "Georgia-Bold",
-            tracking: fh * 0.12
-        )
+    // Cool cyan-silver sand in upper & lower bulbs
+    let upperSand = CGMutablePath()
+    upperSand.move(to: CGPoint(x: fw * 0.34, y: fh * 0.26))
+    upperSand.addLine(to: CGPoint(x: fw * 0.66, y: fh * 0.26))
+    upperSand.addLine(to: CGPoint(x: fw * 0.50, y: fh * 0.45))
+    upperSand.closeSubpath()
+    ctx.setFillColor(rgba(96, 198, 222, 0.95))
+    ctx.addPath(upperSand)
+    ctx.fillPath()
 
-    case .omega:
-        // Iconic Greek Omega symbol above OMEGA wordmark
-        drawCenteredText(
-            ctx, text: "Ω",
-            center: CGPoint(x: fw * 0.50, y: fh * 0.24),
-            fontSize: fh * 0.44,
-            color: silver,
-            fontName: "TimesNewRomanPS-BoldMT"
-        )
-        drawCenteredText(
-            ctx, text: "OMEGA",
-            center: CGPoint(x: fw * 0.50, y: fh * 0.72),
-            fontSize: fh * 0.46,
-            color: silver,
-            fontName: "HelveticaNeue-Medium",
-            tracking: fh * 0.12
-        )
-
-    case .tudor:
-        // Classic metallic shield above TUDOR wordmark
-        let cx = fw * 0.50
-        let shield = CGMutablePath()
-        shield.move(to: CGPoint(x: cx - fh * 0.16, y: fh * 0.06))
-        shield.addLine(to: CGPoint(x: cx + fh * 0.16, y: fh * 0.06))
-        shield.addLine(to: CGPoint(x: cx + fh * 0.15, y: fh * 0.26))
-        shield.addQuadCurve(to: CGPoint(x: cx, y: fh * 0.40), control: CGPoint(x: cx + fh * 0.12, y: fh * 0.36))
-        shield.addQuadCurve(to: CGPoint(x: cx - fh * 0.15, y: fh * 0.26), control: CGPoint(x: cx - fh * 0.12, y: fh * 0.36))
-        shield.closeSubpath()
-        ctx.setFillColor(silver)
-        ctx.addPath(shield)
-        ctx.fillPath()
-        drawCenteredText(
-            ctx, text: "TUDOR",
-            center: CGPoint(x: fw * 0.50, y: fh * 0.73),
-            fontSize: fh * 0.46,
-            color: silver,
-            fontName: "HelveticaNeue-Bold",
-            tracking: fh * 0.11
-        )
-    }
+    let lowerSand = CGMutablePath()
+    lowerSand.move(to: CGPoint(x: fw * 0.50, y: fh * 0.68))
+    lowerSand.addLine(to: CGPoint(x: fw * 0.68, y: fh * 0.84))
+    lowerSand.addLine(to: CGPoint(x: fw * 0.32, y: fh * 0.84))
+    lowerSand.closeSubpath()
+    ctx.setFillColor(rgba(96, 198, 222, 0.95))
+    ctx.addPath(lowerSand)
+    ctx.fillPath()
 
     return downsample(ctx.makeImage()!, toWidth: w, height: h)
 }
@@ -1461,11 +1292,7 @@ func writeDrawablesXML(spec: TargetSpec, includeLauncherIcon: Bool) {
     lines.append("    <bitmap id=\"IcBolt\" filename=\"ic_bolt.png\"\(ditheringAttr) />")
     lines.append("    <bitmap id=\"IcHeart\" filename=\"ic_heart.png\"\(ditheringAttr) />")
     lines.append("    <bitmap id=\"IcSteps\" filename=\"ic_steps.png\"\(ditheringAttr) />")
-    lines.append("    <bitmap id=\"BrandGarmin\" filename=\"brand_garmin.png\"\(ditheringAttr) />")
-    lines.append("    <bitmap id=\"BrandRolex\" filename=\"brand_rolex.png\"\(ditheringAttr) />")
-    lines.append("    <bitmap id=\"BrandSeiko\" filename=\"brand_seiko.png\"\(ditheringAttr) />")
-    lines.append("    <bitmap id=\"BrandOmega\" filename=\"brand_omega.png\"\(ditheringAttr) />")
-    lines.append("    <bitmap id=\"BrandTudor\" filename=\"brand_tudor.png\"\(ditheringAttr) />")
+    lines.append("    <bitmap id=\"IcRecov\" filename=\"ic_recov.png\"\(ditheringAttr) />")
     lines.append("</drawables>\n")
 
     let xml = lines.joined(separator: "\n")
@@ -1609,8 +1436,8 @@ func renderPreviewComposite(dial: CGImage, hrHand: CGImage, minHand: CGImage, hr
     ctx.setStrokeColor(rgba(255, 102, 0))
     ctx.setLineWidth(R * 0.015)
     ctx.setLineCap(.round)
-    ctx.move(to: CGPoint(x: cx - sin(secA) * R * 0.22, y: cy + cos(secA) * R * 0.22))
-    ctx.addLine(to: CGPoint(x: cx + sin(secA) * R * 0.88, y: cy - cos(secA) * R * 0.88))
+    ctx.move(to: CGPoint(x: cx - sin(secA) * R * 0.235, y: cy + cos(secA) * R * 0.235))
+    ctx.addLine(to: CGPoint(x: cx + sin(secA) * R * 0.955, y: cy - cos(secA) * R * 0.955))
     ctx.strokePath()
 
     ctx.setFillColor(rgba(130, 136, 146))
@@ -1647,19 +1474,25 @@ func buildCharset(extra: String) -> [Unicode.Scalar] {
 let fontSpecs: [FontSpec] = [
     FontSpec(
         id: "FontMicro", fileBase: "font_micro",
-        sizeRatio: 0.062, minPx: 9,
+        sizeRatio: 0.085, minPx: 12,
         latinFont: "HelveticaNeue-Medium", koreanFont: "AppleSDGothicNeo-Medium",
         charset: buildCharset(extra: "바디배터리회복시간일월화수목금토ボディ電池回復身体电量恢复서울도쿄오사카타이베이홍콩베이징상하이싱가포르쿠알라마닐라발리자카르타방콕하노이호치민델리두바이도하이스탄불카이로요하네스아테네베를린파리로마마드리드취리히프라하빈암스텔런던리스본상파울루뉴욕토론토시카고멕시코샌프란밴쿠버하와이괌시드니멜버른오클랜드")
     ),
     FontSpec(
         id: "FontSmall", fileBase: "font_small",
-        sizeRatio: 0.080, minPx: 11,
+        sizeRatio: 0.093, minPx: 13,
         latinFont: "HelveticaNeue-Medium", koreanFont: "AppleSDGothicNeo-Medium",
         charset: buildCharset(extra: "바디배터리회복시간일월화수목금토")
     ),
     FontSpec(
         id: "FontMedium", fileBase: "font_medium",
-        sizeRatio: 0.112, minPx: 13,
+        sizeRatio: 0.112, minPx: 14,
+        latinFont: "HelveticaNeue-Bold", koreanFont: "AppleSDGothicNeo-Bold",
+        charset: buildCharset(extra: "일월화수목금토日月火水木金土")
+    ),
+    FontSpec(
+        id: "FontLarge", fileBase: "font_large",
+        sizeRatio: 0.130, minPx: 16,
         latinFont: "HelveticaNeue-Bold", koreanFont: "AppleSDGothicNeo-Bold",
         charset: buildCharset(extra: "일월화수목금토日月火水木金土")
     )
@@ -1840,12 +1673,16 @@ var previewImages: (CGImage, CGImage, CGImage, CGImage, CGImage, CGImage)? = nil
 
 for spec in targets {
     let dial = renderDialBackground(spec: spec)
+    savePNG(dial, to: "\(spec.folder)/dial_bg.png")
+    for stale in ["dial_bg_tb.png", "dial_bg_tt.png", "dial_bg_nb.png", "dial_bg_nt.png"] {
+        try? FileManager.default.removeItem(atPath: "\(spec.folder)/\(stale)")
+    }
+
     let hrHand = renderHand(spec: spec, geo: hourGeo, isShadow: false)
     let minHand = renderHand(spec: spec, geo: minGeo, isShadow: false)
     let hrShadow = renderHand(spec: spec, geo: hourGeo, isShadow: true)
     let minShadow = renderHand(spec: spec, geo: minGeo, isShadow: true)
 
-    savePNG(dial, to: "\(spec.folder)/dial_bg.png")
     savePNG(hrHand, to: "\(spec.folder)/hand_hour.png")
     savePNG(minHand, to: "\(spec.folder)/hand_min.png")
     savePNG(hrShadow, to: "\(spec.folder)/hand_hour_shadow.png")
@@ -1863,8 +1700,9 @@ for spec in targets {
     savePNG(renderBoltIcon(spec: spec), to: "\(spec.folder)/ic_bolt.png")
     savePNG(renderHeartIcon(spec: spec), to: "\(spec.folder)/ic_heart.png")
     savePNG(renderStepsIcon(spec: spec), to: "\(spec.folder)/ic_steps.png")
-    for bk in BrandKind.allCases {
-        savePNG(renderBrandEmblem(spec: spec, kind: bk), to: "\(spec.folder)/\(bk.rawValue).png")
+    savePNG(renderRecoveryIcon(spec: spec), to: "\(spec.folder)/ic_recov.png")
+    for staleBrand in ["brand_garmin.png", "brand_rolex.png", "brand_seiko.png", "brand_omega.png", "brand_tudor.png"] {
+        try? FileManager.default.removeItem(atPath: "\(spec.folder)/\(staleBrand)")
     }
 
     let isBase = (spec.folder == "resources/drawables")
@@ -1875,7 +1713,7 @@ for spec in targets {
         previewImages = (dial, hrHand, minHand, hrShadow, minShadow, wx)
     }
 
-    print("  ✓ \(spec.folder) (\(spec.width)x\(spec.height)) — hands + 4 custom fonts generated")
+    print("  ✓ \(spec.folder) (\(spec.width)x\(spec.height)) — dial + lengthened hands + 4 custom fonts generated")
 }
 
 if let p = previewImages {

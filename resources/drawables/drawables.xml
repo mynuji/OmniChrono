@@ -15,9 +15,5 @@
     <bitmap id="IcBolt" filename="ic_bolt.png" dithering="none" />
     <bitmap id="IcHeart" filename="ic_heart.png" dithering="none" />
     <bitmap id="IcSteps" filename="ic_steps.png" dithering="none" />
-    <bitmap id="BrandGarmin" filename="brand_garmin.png" dithering="none" />
-    <bitmap id="BrandRolex" filename="brand_rolex.png" dithering="none" />
-    <bitmap id="BrandSeiko" filename="brand_seiko.png" dithering="none" />
-    <bitmap id="BrandOmega" filename="brand_omega.png" dithering="none" />
-    <bitmap id="BrandTudor" filename="brand_tudor.png" dithering="none" />
+    <bitmap id="IcRecov" filename="ic_recov.png" dithering="none" />
 </drawables>

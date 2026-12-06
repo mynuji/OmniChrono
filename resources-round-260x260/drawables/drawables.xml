@@ -14,9 +14,5 @@
     <bitmap id="IcBolt" filename="ic_bolt.png" />
     <bitmap id="IcHeart" filename="ic_heart.png" />
     <bitmap id="IcSteps" filename="ic_steps.png" />
-    <bitmap id="BrandGarmin" filename="brand_garmin.png" />
-    <bitmap id="BrandRolex" filename="brand_rolex.png" />
-    <bitmap id="BrandSeiko" filename="brand_seiko.png" />
-    <bitmap id="BrandOmega" filename="brand_omega.png" />
-    <bitmap id="BrandTudor" filename="brand_tudor.png" />
+    <bitmap id="IcRecov" filename="ic_recov.png" />
 </drawables>

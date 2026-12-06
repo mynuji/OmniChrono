@@ -8,11 +8,8 @@ class SettingsMenu extends WatchUi.Menu2 {
     public static const LANG_NAMES = [
         "System", "English", "한국어", "日本語", "中文", "Español", "Deutsch", "Français"
     ];
-    public static const BRAND_PRESETS = [
-        "", "GARMIN", "ROLEX", "SEIKO", "OMEGA", "TUDOR"
-    ];
     public static const ZONE_LABELS = [
-        "System / Off",
+        "",
         "Seoul (UTC+9)",
         "Tokyo (UTC+9)",
         "Osaka (UTC+9)",
@@ -71,13 +68,12 @@ class SettingsMenu extends WatchUi.Menu2 {
             showSecBool = showSec;
         }
 
-        // 1~6. 기본 설정
+        // 1~5. 기본 설정
         addItem(new WatchUi.MenuItem("Language", getLanguageName(), :language, null));
         addItem(new WatchUi.MenuItem("Time Format", getTimeFormatName(), :timeFormat, null));
         addItem(new WatchUi.MenuItem("Temperature Unit", getTempUnitName(), :tempUnit, null));
         addItem(new WatchUi.MenuItem("Second Hand Movement", getSecondModeName(), :secondMode, null));
         addItem(new WatchUi.ToggleMenuItem("Show Second Hand", null, :showSeconds, showSecBool, null));
-        addItem(new WatchUi.MenuItem("Watch Brand / Text", getBrandLabel(), :brandText, null));
 
         // 구분줄 — 여행 / 세계 시간
         addItem(new WatchUi.MenuItem("--- World Time ---", null, :divTravel, null));
@@ -116,22 +112,6 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (zoneId == 136) { return "UTC+9:30"; }
         if (zoneId == 137) { return "UTC+10:30"; }
         return "Off";
-    }
-
-    private function getBrandLabel() as String {
-        var v = Properties.getValue("BrandText");
-        if (v instanceof String) {
-            var hasNonSpace = false;
-            for (var i = 0; i < v.length(); i++) {
-                var ch = v.substring(i, i + 1);
-                if (ch != null && !ch.equals(" ") && !ch.equals("\t") && !ch.equals("\n") && !ch.equals("\r")) {
-                    hasNonSpace = true;
-                    break;
-                }
-            }
-            if (hasNonSpace) { return v; }
-        }
-        return "(None)";
     }
 
     private function getLanguageName() as String {
@@ -204,6 +184,13 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         Menu2InputDelegate.initialize();
     }
 
+    private function safeSetProp(key as String, value as Application.PropertyValueType) as Void {
+        try {
+            Properties.setValue(key, value);
+        } catch (ex) {
+        }
+    }
+
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         if (id == :dualZone) {
@@ -224,35 +211,22 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
                     next = 0; // Off로 순환
                 }
             }
-            Properties.setValue("DualZone", next);
+            safeSetProp("DualZone", next);
             item.setSubLabel(SettingsMenu.formatZoneMenuLabel(next));
-        } else if (id == :brandText) {
-            var cur = Properties.getValue("BrandText");
-            var curStr = (cur instanceof String) ? cur.toUpper() : "";
-            var nextIdx = 1;
-            for (var i = 0; i < SettingsMenu.BRAND_PRESETS.size(); i++) {
-                if (SettingsMenu.BRAND_PRESETS[i].equals(curStr)) {
-                    nextIdx = (i + 1) % SettingsMenu.BRAND_PRESETS.size();
-                    break;
-                }
-            }
-            var nextBrand = SettingsMenu.BRAND_PRESETS[nextIdx];
-            Properties.setValue("BrandText", nextBrand);
-            item.setSubLabel((nextBrand.length() == 0) ? "(None)" : nextBrand);
         } else if (id == :language) {
             var cur = Properties.getValue("Language");
             var idx = (cur instanceof Number) ? ((cur + 1) % SettingsMenu.LANG_NAMES.size()) : 1;
-            Properties.setValue("Language", idx);
+            safeSetProp("Language", idx);
             item.setSubLabel(SettingsMenu.LANG_NAMES[idx]);
         } else if (id == :timeFormat) {
             var cur = Properties.getValue("TimeFormat");
             var next = (cur instanceof Number && cur == 0) ? 1 : 0;
-            Properties.setValue("TimeFormat", next);
+            safeSetProp("TimeFormat", next);
             item.setSubLabel((next == 1) ? "12-Hour (12h)" : "24-Hour (24h)");
         } else if (id == :tempUnit) {
             var cur = Properties.getValue("TempUnit");
             var next = (cur instanceof Number && cur == 0) ? 1 : 0;
-            Properties.setValue("TempUnit", next);
+            safeSetProp("TempUnit", next);
             item.setSubLabel((next == 1) ? "Fahrenheit (°F)" : "Celsius (°C)");
         } else if (id == :weeklyGoal) {
             var cur = Properties.getValue("WeeklyGoalKm");
@@ -262,7 +236,7 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
                     if (GOALS[i] > cur) { nextIdx = i; break; }
                 }
             }
-            Properties.setValue("WeeklyGoalKm", GOALS[nextIdx]);
+            safeSetProp("WeeklyGoalKm", GOALS[nextIdx]);
             item.setSubLabel(GOALS[nextIdx].format("%d") + " km");
         } else if (id == :stepGoal) {
             var cur = Properties.getValue("StepGoal");
@@ -272,12 +246,12 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
                     if (STEP_GOALS[i] > cur) { nextIdx = i; break; }
                 }
             }
-            Properties.setValue("StepGoal", STEP_GOALS[nextIdx]);
+            safeSetProp("StepGoal", STEP_GOALS[nextIdx]);
             item.setSubLabel(STEP_GOALS[nextIdx].format("%d"));
         } else if (id == :secondMode) {
             var cur = Properties.getValue("SecondMode");
             var next = (cur instanceof Number && cur == 0) ? 1 : 0;
-            Properties.setValue("SecondMode", next);
+            safeSetProp("SecondMode", next);
             item.setSubLabel((next == 1) ? "Smooth Sweep (8Hz)" : "1 sec (Tick)");
         } else if (id == :accentColor) {
             var cur = Properties.getValue("AccentColor");
@@ -287,15 +261,18 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
                     if (COLORS[i] == cur) { idx = (i + 1) % COLORS.size(); break; }
                 }
             }
-            Properties.setValue("AccentColor", COLORS[idx]);
+            safeSetProp("AccentColor", COLORS[idx]);
             item.setSubLabel(NAMES[idx]);
         } else if (id == :showSeconds && item instanceof WatchUi.ToggleMenuItem) {
-            Properties.setValue("ShowSecondHand", item.isEnabled() ? 1 : 0);
+            safeSetProp("ShowSecondHand", item.isEnabled() ? 1 : 0);
         }
     }
 
     function onBack() as Void {
-        Application.getApp().onSettingsChanged();
+        var app = Application.getApp();
+        if (app != null && (app has :onSettingsChanged)) {
+            app.onSettingsChanged();
+        }
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
     }
 }

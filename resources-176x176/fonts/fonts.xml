@@ -2,4 +2,5 @@
     <font id="FontMicro" filename="font_micro.fnt" />
     <font id="FontSmall" filename="font_small.fnt" />
     <font id="FontMedium" filename="font_medium.fnt" />
+    <font id="FontLarge" filename="font_large.fnt" />
 </fonts>

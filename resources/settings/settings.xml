@@ -36,9 +36,6 @@
                 <listEntry value="0">@Strings.ShowSecondsOff</listEntry>
             </settingConfig>
         </setting>
-        <setting propertyKey="@Properties.BrandText" title="@Strings.BrandTextTitle">
-            <settingConfig type="alphaNumeric" maxLength="16"/>
-        </setting>
     </group>
 
     <group id="GroupTravel" title="@Strings.GroupTravelTitle">
