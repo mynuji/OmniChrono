@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+._*
+
+# Garmin Connect IQ build artifacts & packages
+bin/
+gen/
+mir/
+internal-mir/
+*.prg
+*.prg.debug.xml
+*.iq
+*-settings.json
+
+# Developer signing keys & secrets (NEVER commit)
+*.der
+*.pem
+*.key
+*.p12
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+*.iml

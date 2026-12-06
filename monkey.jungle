@@ -1,0 +1,6 @@
+project.manifest = manifest.xml
+
+# Map 176x176 monochrome Instinct devices to compact 176x176 assets
+instinct3solar45mm.resourcePath = $(instinct3solar45mm.resourcePath);resources-176x176
+instincte40mm.resourcePath = $(instincte40mm.resourcePath);resources-176x176
+instincte45mm.resourcePath = $(instincte45mm.resourcePath);resources-176x176

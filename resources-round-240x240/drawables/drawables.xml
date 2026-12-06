@@ -1,0 +1,22 @@
+<drawables>
+    <bitmap id="DialBg" filename="dial_bg.png" />
+    <bitmap id="HandHour" filename="hand_hour.png" />
+    <bitmap id="HandMin" filename="hand_min.png" />
+    <bitmap id="HandHourShadow" filename="hand_hour_shadow.png" />
+    <bitmap id="HandMinShadow" filename="hand_min_shadow.png" />
+    <bitmap id="WxSun" filename="wx_sun.png" />
+    <bitmap id="WxPartly" filename="wx_partly.png" />
+    <bitmap id="WxCloud" filename="wx_cloud.png" />
+    <bitmap id="WxRain" filename="wx_rain.png" />
+    <bitmap id="WxSnow" filename="wx_snow.png" />
+    <bitmap id="BtOff" filename="bt_off.png" />
+    <bitmap id="IcRun" filename="ic_run.png" />
+    <bitmap id="IcBolt" filename="ic_bolt.png" />
+    <bitmap id="IcHeart" filename="ic_heart.png" />
+    <bitmap id="IcSteps" filename="ic_steps.png" />
+    <bitmap id="BrandGarmin" filename="brand_garmin.png" />
+    <bitmap id="BrandRolex" filename="brand_rolex.png" />
+    <bitmap id="BrandSeiko" filename="brand_seiko.png" />
+    <bitmap id="BrandOmega" filename="brand_omega.png" />
+    <bitmap id="BrandTudor" filename="brand_tudor.png" />
+</drawables>

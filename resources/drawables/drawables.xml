@@ -1,0 +1,23 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" />
+    <bitmap id="DialBg" filename="dial_bg.png" dithering="none" />
+    <bitmap id="HandHour" filename="hand_hour.png" dithering="none" automaticPalette="false" />
+    <bitmap id="HandMin" filename="hand_min.png" dithering="none" automaticPalette="false" />
+    <bitmap id="HandHourShadow" filename="hand_hour_shadow.png" dithering="none" automaticPalette="false" />
+    <bitmap id="HandMinShadow" filename="hand_min_shadow.png" dithering="none" automaticPalette="false" />
+    <bitmap id="WxSun" filename="wx_sun.png" dithering="none" />
+    <bitmap id="WxPartly" filename="wx_partly.png" dithering="none" />
+    <bitmap id="WxCloud" filename="wx_cloud.png" dithering="none" />
+    <bitmap id="WxRain" filename="wx_rain.png" dithering="none" />
+    <bitmap id="WxSnow" filename="wx_snow.png" dithering="none" />
+    <bitmap id="BtOff" filename="bt_off.png" dithering="none" />
+    <bitmap id="IcRun" filename="ic_run.png" dithering="none" />
+    <bitmap id="IcBolt" filename="ic_bolt.png" dithering="none" />
+    <bitmap id="IcHeart" filename="ic_heart.png" dithering="none" />
+    <bitmap id="IcSteps" filename="ic_steps.png" dithering="none" />
+    <bitmap id="BrandGarmin" filename="brand_garmin.png" dithering="none" />
+    <bitmap id="BrandRolex" filename="brand_rolex.png" dithering="none" />
+    <bitmap id="BrandSeiko" filename="brand_seiko.png" dithering="none" />
+    <bitmap id="BrandOmega" filename="brand_omega.png" dithering="none" />
+    <bitmap id="BrandTudor" filename="brand_tudor.png" dithering="none" />
+</drawables>

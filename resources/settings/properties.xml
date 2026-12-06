@@ -1,0 +1,12 @@
+<properties>
+    <property id="BrandText" type="string"></property>
+    <property id="DualZone" type="number">0</property>    <!-- 0=Off, 1..45=World Cities, 101..127/130..137=UTC Offsets -->
+    <property id="Language" type="number">0</property>    <!-- 0=System, 1=EN, 2=KO, 3=JA, 4=ZH, 5=ES, 6=DE, 7=FR -->
+    <property id="TimeFormat" type="number">0</property>  <!-- 0=24h, 1=12h -->
+    <property id="TempUnit" type="number">0</property>    <!-- 0=Celsius, 1=Fahrenheit -->
+    <property id="SecondMode" type="number">1</property>  <!-- 0=1s tick, 1=Smooth sweep (8Hz, default) -->
+    <property id="ShowSecondHand" type="number">1</property> <!-- 1=On, 0=Off -->
+    <property id="AccentColor" type="number">16737792</property> <!-- 0xFF6600 (Orange) -->
+    <property id="WeeklyGoalKm" type="number">40</property>
+    <property id="StepGoal" type="number">10000</property>
+</properties>
