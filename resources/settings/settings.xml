@@ -148,6 +148,6 @@
         <settingConfig type="alphaNumeric" readonly="true" />
     </setting>
     <setting propertyKey="@Properties.DevWebsite" title="@Strings.DevWebsiteTitle" prompt="@Strings.DevWebsitePrompt">
-        <settingConfig type="alphaNumeric" />
+        <settingConfig type="alphaNumeric" readonly="true" />
     </setting>
 </settings>

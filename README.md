@@ -164,6 +164,7 @@ OmniChrono/
 
 ### Changelog
 
+- **v1.0.8**: Made the GitHub URL (`DevWebsite`) setting read-only (`readonly="true"`) in Connect IQ app settings.
 - **v1.0.7**: Replaced read-only divider rows with clean category prefixes (`[General]`, `[World Time]`, `[Style/Goals]`, `[About]`) in Connect IQ app settings for a cleaner native layout.
 - **v1.0.6**: Added read-only visual section headers (`General`, `World Time & Travel`, `Style & Goals`, `About / Developer`) to the flattened Connect IQ app settings screen for improved readability.
 - **v1.0.5**: Flattened Connect IQ app settings (`settings.xml`) to avoid `<group>` navigation state resets on mobile/simulator, added on-device settings submenus with focus restoration, unified Runner Cyan color value (`0x00BFFF`), and auto-synced About metadata on app startup.
