@@ -10,55 +10,67 @@ class SettingsMenu extends WatchUi.Menu2 {
     ];
     public static const ZONE_LABELS = [
         "",
-        "Seoul (UTC+9)",
-        "Tokyo (UTC+9)",
-        "Osaka (UTC+9)",
-        "Taipei (UTC+8)",
-        "Hong Kong (UTC+8)",
-        "Beijing (UTC+8)",
-        "Shanghai (UTC+8)",
-        "Singapore (UTC+8)",
-        "Kuala Lumpur (UTC+8)",
-        "Manila (UTC+8)",
-        "Bali (UTC+8)",
-        "Jakarta (UTC+7)",
-        "Bangkok (UTC+7)",
-        "Hanoi (UTC+7)",
-        "Ho Chi Minh (UTC+7)",
-        "Delhi (UTC+5:30)",
-        "Dubai (UTC+4)",
-        "Doha (UTC+3)",
-        "Istanbul (UTC+3)",
-        "Cairo (UTC+2)",
-        "Johannesburg (UTC+2)",
-        "Athens (UTC+2)",
-        "Berlin (UTC+1)",
-        "Paris (UTC+1)",
-        "Rome (UTC+1)",
-        "Madrid (UTC+1)",
-        "Zurich (UTC+1)",
-        "Prague (UTC+1)",
-        "Vienna (UTC+1)",
-        "Amsterdam (UTC+1)",
-        "London (UTC+0)",
-        "Lisbon (UTC+0)",
-        "Sao Paulo (UTC-3)",
-        "New York (UTC-5)",
-        "Toronto (UTC-5)",
-        "Chicago (UTC-6)",
-        "Mexico City (UTC-6)",
-        "LA (UTC-8)",
-        "San Francisco (UTC-8)",
-        "Vancouver (UTC-8)",
-        "Hawaii (UTC-10)",
-        "Guam/Saipan (UTC+10)",
-        "Sydney (UTC+10)",
-        "Melbourne (UTC+10)",
-        "Auckland (UTC+12)"
+        "GMT+9 (Seoul)",
+        "GMT+9 (Tokyo)",
+        "GMT+9 (Osaka)",
+        "GMT+8 (Taipei)",
+        "GMT+8 (Hong Kong)",
+        "GMT+8 (Beijing)",
+        "GMT+8 (Shanghai)",
+        "GMT+8 (Singapore)",
+        "GMT+8 (Kuala Lumpur)",
+        "GMT+8 (Manila)",
+        "GMT+8 (Bali)",
+        "GMT+7 (Jakarta)",
+        "GMT+7 (Bangkok)",
+        "GMT+7 (Hanoi)",
+        "GMT+7 (Ho Chi Minh)",
+        "GMT+5:30 (Delhi)",
+        "GMT+4 (Dubai)",
+        "GMT+3 (Doha)",
+        "GMT+3 (Istanbul)",
+        "GMT+2 (Cairo)",
+        "GMT+2 (Johannesburg)",
+        "GMT+2 (Athens)",
+        "GMT+1 (Berlin)",
+        "GMT+1 (Paris)",
+        "GMT+1 (Rome)",
+        "GMT+1 (Madrid)",
+        "GMT+1 (Zurich)",
+        "GMT+1 (Prague)",
+        "GMT+1 (Vienna)",
+        "GMT+1 (Amsterdam)",
+        "GMT+0 (London)",
+        "GMT+0 (Lisbon)",
+        "GMT-3 (Sao Paulo)",
+        "GMT-5 (New York)",
+        "GMT-5 (Toronto)",
+        "GMT-6 (Chicago)",
+        "GMT-6 (Mexico City)",
+        "GMT-8 (Los Angeles)",
+        "GMT-8 (San Francisco)",
+        "GMT-8 (Vancouver)",
+        "GMT-10 (Honolulu)",
+        "GMT+10 (Guam)",
+        "GMT+10 (Sydney)",
+        "GMT+10 (Melbourne)",
+        "GMT+12 (Auckland)"
+    ];
+    public static const UTC_REGION_LABELS = [
+        "Baker Island", "Pago Pago", "Honolulu", "Anchorage", "Los Angeles",
+        "Phoenix", "Guatemala City", "Bogota", "Caracas", "Buenos Aires",
+        "Fernando de Noronha", "Praia", "Accra", "Algiers", "Cairo",
+        "Riyadh", "Dubai", "Karachi", "Dhaka", "Bangkok",
+        "Singapore", "Tokyo", "Port Moresby", "Noumea", "Suva",
+        "Apia", "Kiritimati"
+    ];
+    public static const FRAC_ZONE_LABELS = [
+        "GMT-3:30 (St. John's)", "GMT+3:30 (Tehran)", "GMT+4:30 (Kabul)", "GMT+5:30 (Delhi)",
+        "GMT+5:45 (Kathmandu)", "GMT+6:30 (Yangon)", "GMT+9:30 (Darwin)", "GMT+10:30 (Lord Howe)"
     ];
 
     function initialize() {
-        Menu2.initialize({ :title => "Chrono Settings" });
+        Menu2.initialize({ :title => "OmniChrono Settings" });
 
         var showSec = Properties.getValue("ShowSecondHand");
         var showSecBool = true;
@@ -101,16 +113,10 @@ class SettingsMenu extends WatchUi.Menu2 {
         }
         if (zoneId >= 101 && zoneId <= 127) {
             var hr = zoneId - 113;
-            return "UTC" + ((hr >= 0) ? "+" : "") + hr.format("%d");
+            var regionName = UTC_REGION_LABELS[hr + 12];
+            return "GMT" + ((hr >= 0) ? "+" : "") + hr.format("%d") + " (" + regionName + ")";
         }
-        if (zoneId == 130) { return "UTC-3:30"; }
-        if (zoneId == 131) { return "UTC+3:30"; }
-        if (zoneId == 132) { return "UTC+4:30"; }
-        if (zoneId == 133) { return "UTC+5:30"; }
-        if (zoneId == 134) { return "UTC+5:45"; }
-        if (zoneId == 135) { return "UTC+6:30"; }
-        if (zoneId == 136) { return "UTC+9:30"; }
-        if (zoneId == 137) { return "UTC+10:30"; }
+        if (zoneId >= 130 && zoneId <= 137) { return FRAC_ZONE_LABELS[zoneId - 130]; }
         return "Off";
     }
 

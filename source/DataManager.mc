@@ -65,7 +65,7 @@ class DataManager {
     ];
     // 30분/45분 단위 특수 UTC 오프셋 (zoneId 130..137)
     private const FRAC_UTC_MIN    = [ -210, 210, 270, 330, 345, 390, 570, 630 ];
-    private const FRAC_UTC_LABELS = [ "UTC-3:30", "UTC+3:30", "UTC+4:30", "UTC+5:30", "UTC+5:45", "UTC+6:30", "UTC+9:30", "UTC+10:30" ];
+    private const FRAC_ZONE_LABELS = [ "YYT", "THR", "KBL", "DEL", "KTM", "RGN", "DRW", "LDH" ];
 
     // 사용자 설정 캐시
     private var _languagePref as Number = 0; // 0=System
@@ -304,7 +304,7 @@ class DataManager {
         if (zoneId >= 1 && zoneId < ZONE_OFFSET_MIN.size()) {
             var baseOffsetSec = ZONE_OFFSET_MIN[zoneId] * 60;
             var stdLocal = Gregorian.utcInfo(new Time.Moment(moment.value() + baseOffsetSec), Time.FORMAT_SHORT);
-            var offsetSec = baseOffsetSec + computeDstOffsetSec(ZONE_DST_RULE[zoneId], stdLocal);
+            var offsetSec = baseOffsetSec + computeDstOffsetSec(ZONE_DST_RULE[zoneId], stdLocal, ZONE_OFFSET_MIN[zoneId]);
             var shifted = new Time.Moment(moment.value() + offsetSec);
             return Gregorian.utcInfo(shifted, Time.FORMAT_SHORT);
         }
@@ -333,15 +333,15 @@ class DataManager {
         }
         if (zoneId >= 101 && zoneId <= 127) {
             var offsetHr = zoneId - 113;
-            return "UTC" + ((offsetHr >= 0) ? "+" : "") + offsetHr.format("%d");
+            return "GMT" + ((offsetHr >= 0) ? "+" : "") + offsetHr.format("%d");
         }
-        if (zoneId >= 130 && zoneId < (130 + FRAC_UTC_LABELS.size())) {
-            return FRAC_UTC_LABELS[zoneId - 130];
+        if (zoneId >= 130 && zoneId < (130 + FRAC_ZONE_LABELS.size())) {
+            return FRAC_ZONE_LABELS[zoneId - 130];
         }
         return "";
     }
 
-    private function computeDstOffsetSec(rule as Number, localStd as Gregorian.Info) as Number {
+    private function computeDstOffsetSec(rule as Number, localStd as Gregorian.Info, baseOffsetMin as Number) as Number {
         if (rule == 0) {
             return 0;
         }
@@ -349,28 +349,29 @@ class DataManager {
         var day = localStd.day;
         var dow = (localStd.day_of_week instanceof Number) ? (localStd.day_of_week as Number) : 1;
         var hr  = localStd.hour;
-        var prevSun = day - (dow - 1);
+        var weekSunday = day - (dow - 1);
 
         if (rule == 1) {
-            // EU / UK: 3월 마지막 일요일 01:00 ~ 10월 마지막 일요일 01:00
+            // EU / UK transitions happen at 01:00 UTC; convert that to standard local time.
+            var transitionHour = (baseOffsetMin / 60) + 1;
             if (mon > 3 && mon < 10) { return 3600; }
-            if (mon == 3 && (prevSun > 25 || (prevSun == 25 && (dow > 1 || hr >= 1)))) { return 3600; }
-            if (mon == 10 && (prevSun < 25 || (prevSun == 25 && dow == 1 && hr < 1))) { return 3600; }
+            if (mon == 3 && weekSunday >= 25 && (dow > 1 || hr >= transitionHour)) { return 3600; }
+            if (mon == 10 && (weekSunday < 25 || (weekSunday >= 25 && dow == 1 && hr < transitionHour))) { return 3600; }
         } else if (rule == 2) {
-            // US / Canada: 3월 둘째 일요일 02:00 ~ 11월 첫째 일요일 02:00
+            // US / Canada: second Sunday in March at 02:00 standard, first Sunday in November at 01:00 standard.
             if (mon > 3 && mon < 11) { return 3600; }
-            if (mon == 3 && (prevSun > 8 || (prevSun == 8 && (dow > 1 || hr >= 2)))) { return 3600; }
-            if (mon == 11 && (prevSun < 1 || (prevSun == 1 && dow == 1 && hr < 2))) { return 3600; }
+            if (mon == 3 && (weekSunday > 14 || (weekSunday >= 8 && (dow > 1 || hr >= 2)))) { return 3600; }
+            if (mon == 11 && (weekSunday < 1 || (weekSunday <= 7 && dow == 1 && hr < 1))) { return 3600; }
         } else if (rule == 3) {
-            // Australia (Sydney/Melbourne): 10월 첫째 일요일 02:00 ~ 4월 첫째 일요일 02:00
+            // Australia (Sydney/Melbourne): first Sunday in October at 02:00 standard; first Sunday in April ends at 02:00 standard.
             if (mon > 10 || mon < 4) { return 3600; }
-            if (mon == 10 && (prevSun > 1 || (prevSun == 1 && (dow > 1 || hr >= 2)))) { return 3600; }
-            if (mon == 4 && (prevSun < 1 || (prevSun == 1 && dow == 1 && hr < 2))) { return 3600; }
+            if (mon == 10 && (weekSunday > 7 || (weekSunday >= 1 && (dow > 1 || hr >= 2)))) { return 3600; }
+            if (mon == 4 && (weekSunday < 1 || (weekSunday <= 7 && dow == 1 && hr < 2))) { return 3600; }
         } else if (rule == 4) {
-            // New Zealand (Auckland): 9월 마지막 일요일 02:00 ~ 4월 첫째 일요일 02:00
+            // New Zealand (Auckland): last Sunday in September and first Sunday in April, both at 02:00 standard.
             if (mon > 9 || mon < 4) { return 3600; }
-            if (mon == 9 && (prevSun > 24 || (prevSun == 24 && (dow > 1 || hr >= 2)))) { return 3600; }
-            if (mon == 4 && (prevSun < 1 || (prevSun == 1 && dow == 1 && hr < 2))) { return 3600; }
+            if (mon == 9 && weekSunday >= 25 && (dow > 1 || hr >= 2)) { return 3600; }
+            if (mon == 4 && (weekSunday < 1 || (weekSunday <= 7 && dow == 1 && hr < 2))) { return 3600; }
         }
         return 0;
     }
@@ -580,7 +581,8 @@ class DataManager {
     // 최근 심박수 이력 (3시 서브다이얼 그래프용, 180초 캐싱 — 시계 역행 시 즉시 갱신)
     function getHeartRateHistoryPoints(maxPoints as Number) as Array<Number> {
         var nowSec = getFrameSec();
-        if (_lastHrRefreshSec >= 0 && nowSec >= _lastHrRefreshSec && (nowSec - _lastHrRefreshSec) < 180 && _cachedHrHistory.size() > 0) {
+        var historyTtl = (_cachedHrHistory.size() > 0) ? 180 : 5;
+        if (_lastHrRefreshSec >= 0 && nowSec >= _lastHrRefreshSec && (nowSec - _lastHrRefreshSec) < historyTtl) {
             return _cachedHrHistory;
         }
 

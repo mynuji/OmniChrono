@@ -1,14 +1,12 @@
-# Runner Chrono 970
+# OmniChrono - Analog Watch Face
 
 <p align="center">
-  <img src="docs/screenshots/fr970_device_frame.jpg" alt="Runner Chrono 970 on Forerunner 970" height="320" />
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/preview_454.png" alt="Runner Chrono 970 454x454 Dial Detail" height="320" />
+  <img src="docs/screenshots/omnichrono_banner.png" alt="OmniChrono - Analog Watch Face" width="100%" />
 </p>
 
 <p align="center">
-  <strong>Luxury Tactical Runner Chronograph Watch Face for Garmin Connect IQ</strong><br/>
-  Garmin Connect IQ용 럭셔리 택티컬 러너 크로노그래프 워치페이스<br/>
+  <strong>Mechanical Chronograph Style with Running, Health, Weather &amp; World Time</strong><br/>
+  러닝·건강·날씨·세계 시간을 담은 아날로그 크로노그래프 워치페이스<br/>
   <sub>API Level 4.2.0+ · Forerunner 970 (454×454 AMOLED) &amp; 72 Garmin Devices across 12 Resolution Packs</sub>
 </p>
 
@@ -23,14 +21,13 @@
 ---
 
 <a id="screenshots"></a>
-## Screenshots — Multi-Language & Dynamic Gauge States
+## Screenshots — Multi-Language & World Time
 
-Actual Garmin Connect IQ Simulator captures on **Forerunner 970 (454×454 AMOLED)** showing automatic localization (`KO / EN / ZH / ES` + `JA / DE / FR`), Dual Time city formatting, and real-time **Body Battery 3-zone color states** (Cyan `≥50` · Amber `26–49` · Red `≤25`):
+Garmin Connect IQ watch-face captures at **454×454** showing localized layouts, dual time, and live health gauges:
 
-| 한국어 (Korean · Low BB Red) | English (Mid BB Amber) | 中文 (Chinese · High BB Cyan) | Español (Spanish · Low BB Red) |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/screen_ko.jpg" alt="Korean Watch Face" width="190" /> | <img src="docs/screenshots/screen_en.jpg" alt="English Watch Face" width="190" /> | <img src="docs/screenshots/screen_zh.jpg" alt="Chinese Watch Face" width="190" /> | <img src="docs/screenshots/screen_es.jpg" alt="Spanish Watch Face" width="190" /> |
-| `12.7 월` · `회복 5h`<br/>`베이징 00:28` · BB `12` (Red) | `MON 07 DEC` · `⏳ 5h`<br/>`BJS 00:27` · BB `28` (Amber) | `12.7 月` · `恢复 5h`<br/>BB `57` (Cyan) · `↓07:57` | `LUN 07 DIC` · `⏳ 5h`<br/>`BJS 00:39` · BB `5` (Red) |
+| 한국어 (Korean) | English | World Time (English) | 세계 시간 (한국어) | 中文 (Chinese) |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/watchface_ko.png" alt="Korean Watch Face" width="170" /> | <img src="docs/screenshots/watchface_en.png" alt="English Watch Face" width="170" /> | <img src="docs/screenshots/worldtime_en.png" alt="World Time English" width="170" /> | <img src="docs/screenshots/worldtime_ko.png" alt="World Time Korean" width="170" /> | <img src="docs/screenshots/watchface_cn.png" alt="Chinese Watch Face" width="170" /> |
 
 > Connect IQ Store 등록용 영문/한글 소개 문구와 스크린샷 가이드는 [docs/STORE_GUIDE.md](docs/STORE_GUIDE.md)에서 확인할 수 있습니다.
 
@@ -41,7 +38,7 @@ Actual Garmin Connect IQ Simulator captures on **Forerunner 970 (454×454 AMOLED
 
 ### Overview
 
-**Runner Chrono 970** blends the tactile depth of a Swiss mechanical tri-compax chronograph with essential training and health telemetry for runners. Designed natively around the **Forerunner 970 (454×454 AMOLED)** and automatically scaled across **12 resolution packs (72 Garmin watches)**, it uses a **4× supersampled hybrid rendering architecture** so metallic bevels, guilloché textures, and skeleton hands remain razor-sharp while keeping battery drain minimal.
+**OmniChrono - Analog Watch Face** blends the tactile depth of a Swiss mechanical tri-compax chronograph with essential training and health telemetry for runners. Designed around the **Forerunner 970 (454×454 AMOLED)** and scaled across **12 resolution packs (72 Garmin watches)**, it uses a **4× supersampled hybrid rendering architecture** for detailed metallic bevels, guilloché textures, and skeleton hands.
 
 ### Dial Layout & Features
 
@@ -72,7 +69,7 @@ Actual Garmin Connect IQ Simulator captures on **Forerunner 970 (454×454 AMOLED
 
 ### Customization (Garmin Connect Mobile & On-Watch)
 
-- **General**: UI Language (`System`, `EN`, `KO`, `JA`, `ZH`, `ES`, `DE`, `FR`), `24h` / `12h` format, `°C` / `°F`, Second Hand Movement (`8Hz Sweep` / `1s Tick`), Show/Hide Second Hand.
+- **General**: UI Language (`System`, `EN`, `KO`, `JA`, `ZH`, `ES`, `DE`, `FR`), `24h` / `12h` format, `°C` / `°F`, Second Hand Movement (`8Hz Sweep` default / `1s Tick`), Show/Hide Second Hand.
 - **World Time & Travel**: 81 Dual Time regions (45 DST-aware cities + full UTC offset range + Off).
 - **Style & Goals**: 4 Accent Colors (Tactical Orange, Runner Cyan, Neon Green, Racing Red), Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`).
 - **About / Developer**: Developer info, version, and copyable GitHub project link.
@@ -84,7 +81,7 @@ Actual Garmin Connect IQ Simulator captures on **Forerunner 970 (454×454 AMOLED
 
 ### 개요
 
-**Runner Chrono 970**은 고급 스위스 기계식 크로노그래프의 깊이감과 러너에게 꼭 필요한 핵심 트레이닝·건강 데이터를 하나로 통합한 Garmin Connect IQ 워치페이스입니다. **Forerunner 970 (454×454 AMOLED)**을 중심으로 설계되었으며 **12개 해상도 팩(72개 가민 기종)**에 자동 대응합니다. **4× 슈퍼샘플링 하이브리드 렌더링**을 적용해 메탈릭 베젤, 기요셰 패턴, 스켈레톤 바늘의 선명도를 극대화하면서도 배터리 소모를 최소화했습니다.
+**OmniChrono - Analog Watch Face**는 스위스 기계식 크로노그래프의 입체감과 러닝·건강 핵심 데이터를 하나로 통합한 Garmin Connect IQ 워치페이스입니다. **Forerunner 970 (454×454 AMOLED)**을 중심으로 설계되었으며 **12개 해상도 팩(72개 가민 기종)**에 대응합니다. **4× 슈퍼샘플링 하이브리드 렌더링**으로 메탈릭 베젤, 기요셰 패턴, 스켈레톤 바늘을 선명하게 표현합니다.
 
 ### 다이얼 구성 및 주요 기능
 
@@ -109,7 +106,7 @@ Actual Garmin Connect IQ Simulator captures on **Forerunner 970 (454×454 AMOLED
 ### 성능 · 배터리 · AMOLED AOD · 보안 최적화
 
 - **멀티 티어 TTL 캐싱 & 8Hz 제로 할당**: 프레임당 `Time.now()` 1회 호출, 센서별 최적 갱신 주기(활동 1초 · 배터리 5초 · 바디배터리/언어 60초 · 심박 이력 180초 · 날씨/일출일몰/VO2 600초) 적용 및 심박 폴리곤·문자열·아이콘 회전 변환 캐싱.
-- **저배터리 자동 절전**: 배터리 **15% 이하** 시 8Hz 스윕 모드를 자동으로 1Hz로 낮춰 배터리를 보호하고, 충전 시 자동 복원합니다.
+- **초침 절전 설정**: 기본값은 `8Hz 부드러운 스윕`이며, `1초 틱`과 초침 숨김을 선택할 수 있습니다. 배터리 **15% 이하**에서는 스윕이 자동으로 1Hz로 낮아지고 충전 시 복원됩니다.
 - **AMOLED 번인 방지 AOD**: 절전 모드 진입 시 1px 아웃라인(점등 면적 1.2% 미만) + 매분 **8단계 ±3px 비중첩 픽셀 시프트**를 적용합니다. MIP 디스플레이 기기는 초침만 숨긴 채 전체 다이얼을 유지합니다.
 - **프라이버시 & 안정성**: 오프라인 일출/일몰 계산용 마지막 위치는 `0.1°`(약 11 km) 단위로 거칠게 양자화해 저장하며, 모든 설정·센서 입력에 범위 검증과 예외 처리를 적용했습니다.
 
@@ -122,7 +119,7 @@ Actual Garmin Connect IQ Simulator captures on **Forerunner 970 (454×454 AMOLED
 - **12 Resolution Packs**: Round (`454`, `416`, `390`, `360`, `280`, `260`, `240`, `218`), Rectangle (`448×486`, `320×360`), Instinct (`176×176`).
 
 ```text
-RunnerChrono970/
+OmniChrono/
 ├── manifest.xml                 # 72 supported devices, permissions, languages
 ├── monkey.jungle                # Resource & source configuration
 ├── source/
@@ -133,7 +130,7 @@ RunnerChrono970/
 │   └── SettingsMenu.mc          # On-watch Menu2 customization UI
 ├── resources*/                  # 12 resolution asset packs + custom BMFonts + localization
 ├── docs/
-│   ├── preview_454.png          # 454×454 watch face showcase render
+│   ├── omnichrono_banner.png    # 1440×720 store hero image
 │   ├── STORE_GUIDE.md           # Connect IQ Store listing & visual guide (EN/KO)
 │   └── screenshots/             # Real Forerunner 970 simulator captures (device frame & EN/KO/ZH/ES)
 └── tools/
@@ -176,7 +173,7 @@ RunnerChrono970/
 
 ### English
 
-**Runner Chrono 970** is developed and maintained with care for fellow runners and Garmin enthusiasts, completely free to use.
+**OmniChrono - Analog Watch Face** is developed and maintained with care for fellow runners and Garmin enthusiasts, completely free to use.
 If you enjoy wearing this watch face on your daily runs, please consider buying me a cup of coffee — **any support starting from \$1 USD** is deeply appreciated and helps keep updates and new device support coming!
 
 - **PayPal Email**: `myjunu@gmail.com`
@@ -188,7 +185,7 @@ If you enjoy wearing this watch face on your daily runs, please consider buying 
 
 ### 한국어
 
-**Runner Chrono 970**은 러너와 가민 사용자분들을 위해 정성껏 만들고 무료로 공유하는 워치페이스입니다.
+**OmniChrono - Analog Watch Face**는 러너와 가민 사용자분들을 위해 정성껏 만들고 무료로 공유하는 워치페이스입니다.
 매일의 러닝과 일상에서 이 워치페이스가 마음에 드셨다면, **1달러부터 부담 없이 따뜻한 커피 한 잔**을 선물해 주세요! 보내주신 응원은 지속적인 기능 개선과 최신 가민 기기 지원에 큰 힘이 됩니다.
 
 - **PayPal 주소**: `myjunu@gmail.com`

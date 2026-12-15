@@ -1036,30 +1036,39 @@ class RunnerChronoView extends WatchUi.WatchFace {
         }
         var scaleY = _sub6Y + (_subR * 0.16f).toNumber();
         dc.setColor(0x767E8A, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(_sub6X - (_subR * 0.56f).toNumber(), scaleY, _fontMicro, "0", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.drawText(_sub6X + (_subR * 0.50f).toNumber(), scaleY, _fontMicro, _cachedGoalStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // 발바닥 아이콘 + 천단위 콤마 걸음 수 (값 변경 시에만 문자열 재포맷)
+        // 발바닥 아이콘은 상단 중앙, 걸음 수는 아래 중앙에 분리 표시
         if (_cachedStepsVal != steps) {
             _cachedStepsVal = steps;
             _cachedStepStr = formatWithCommas(steps);
         }
         var stepStr = _cachedStepStr;
-        var stepW = dc.getTextWidthInPixels(stepStr, _fontMedium);
-        var stepY = _sub6Y - (_subR * 0.31f).toNumber();
+        var stepFont = _fontMedium;
+        var iconY = _sub6Y - (_subR * 0.58f).toNumber();
+        var stepY = _sub6Y - (_subR * 0.20f).toNumber();
         var stepsIcon = _icSteps;
+        var maxTextW = (_subR * 1.50f).toNumber();
+        var stepW = dc.getTextWidthInPixels(stepStr, stepFont);
+
+        if (stepW > maxTextW) {
+            stepFont = _fontSmall;
+            stepW = dc.getTextWidthInPixels(stepStr, stepFont);
+        }
+        if (stepW > maxTextW) {
+            stepFont = _fontMicro;
+            stepW = dc.getTextWidthInPixels(stepStr, stepFont);
+        }
+        if (stepW > maxTextW) {
+            stepFont = Graphics.FONT_XTINY;
+        }
 
         dc.setColor(0xAEB6C2, Graphics.COLOR_TRANSPARENT);
         if (stepsIcon != null) {
-            var sw = stepsIcon.getWidth();
             var sh = stepsIcon.getHeight();
-            var gap = 4;
-            var startX = _sub6X - ((sw + gap + stepW) / 2);
-            dc.drawBitmap(startX, stepY - (sh / 2), stepsIcon);
-            dc.drawText(startX + sw + gap, stepY, _fontMedium, stepStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        } else {
-            dc.drawText(_sub6X, stepY, _fontMedium, stepStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawBitmap(_sub6X - (stepsIcon.getWidth() / 2), iconY - (sh / 2), stepsIcon);
         }
+        dc.drawText(_sub6X, stepY, stepFont, stepStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // 다가오는 일출(↑) / 일몰(↓) 자동 전환 + 작고 깔끔한 _fontMicro 시간 표시
         var sunTime = weather[:sunTime] as String;
@@ -1177,11 +1186,16 @@ class RunnerChronoView extends WatchUi.WatchFace {
 
         // Row 1: 지역명 (한글: "뉴욕", 기타: "NYC")
         var row1Y = dy - (_r * 0.038f).toNumber();
+        var cityFont = _fontMicro;
+        var maxCityLabelWidth = (_r * 0.78f).toNumber();
+        if (dc.getTextWidthInPixels(cityName, cityFont) > maxCityLabelWidth) {
+            cityFont = Graphics.FONT_XTINY;
+        }
         dc.setColor(0x8A94A0, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             dx,
             row1Y,
-            _fontMicro,
+            cityFont,
             cityName,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );

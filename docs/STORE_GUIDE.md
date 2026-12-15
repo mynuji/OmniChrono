@@ -1,4 +1,4 @@
-# Runner Chrono 970 — Store & Visual Presentation Guide
+# OmniChrono - Analog Watch Face — Store & Visual Presentation Guide
 
 Garmin Connect IQ Store 등록, 제품 소개 페이지, 사용자 안내에 바로 활용할 수 있는 **영문/한글 소개 자료 및 스크린샷 구성 가이드**입니다.
 
@@ -13,33 +13,37 @@ Connect IQ Store는 최대 5장의 스크린샷 업로드를 지원합니다. �
 
 | 순서 | 파일 | 추천 캡션 (EN / KO) | 강조 포인트 |
 | :---: | --- | --- | --- |
-| **1 (대표)** | [fr970_device_frame.jpg](screenshots/fr970_device_frame.jpg) | **Runner Chrono 970 on Forerunner 970** / Forerunner 970 실기 장착 화면 | 메탈릭 베젤·스켈레톤 바늘·크로노그래프 전체 밸런스 |
-| **2** | [preview_454.png](preview_454.png) | **Active Training Overview (Full Gauges)** / 주간 목표·바디배터리·VO2 MAX·걸음수 풀 게이지 | 2배 굵은 상단 주간 아크, 곡선 텍스트·아이콘, 4개 대칭 게이지 |
-| **3** | [screen_en.jpg](screenshots/screen_en.jpg) | **English Mode & Dual Time (81 Regions)** / 영문 모드 & 전 세계 81개 지역 듀얼 타임 | 영문 날짜(`MON 07 DEC`), 모래시계 회복 아이콘, 앰버 바디배터리 |
-| **4** | [screen_ko.jpg](screenshots/screen_ko.jpg) | **Korean Mode & Low Energy Alert** / 한글 모드 & 바디배터리 구간별 컬러 | 한글 날짜(`12.7 월`), `회복 5h`, 한글 도시명(`베이징`), 저에너지 레드 |
-| **5** | [screen_zh.jpg](screenshots/screen_zh.jpg) / [screen_es.jpg](screenshots/screen_es.jpg) | **7 UI Languages Built-In** / 7개 언어 내장 (EN·KO·JA·ZH·ES·DE·FR) | 글로벌 다국어 로컬라이징 & 바디배터리 시안/레드 구간 비교 |
+| **1 (대표)** | [watchface_en.png](screenshots/watchface_en.png) | **OmniChrono - Analog Watch Face** | 영문 다이얼과 핵심 데이터 |
+| **2** | [watchface_ko.png](screenshots/watchface_ko.png) | **한국어 워치페이스** | 한글 날짜와 현지화 정보 |
+| **3** | [watchface_cn.png](screenshots/watchface_cn.png) | **中文表盘** | 중국어 현지화 화면 |
+| **4** | [watchface_de.png](screenshots/watchface_de.png) | **Deutsch Watch Face** | 독일어 현지화 화면 |
+| **5** | [watchface_es.png](screenshots/watchface_es.png) | **Español Watch Face** | 스페인어 현지화 화면 |
 
 <p align="center">
-  <img src="screenshots/fr970_device_frame.jpg" alt="Device Frame" height="240" />
-  <img src="screenshots/screen_en.jpg" alt="English" height="240" />
-  <img src="screenshots/screen_ko.jpg" alt="Korean" height="240" />
-  <img src="screenshots/screen_zh.jpg" alt="Chinese" height="240" />
-  <img src="screenshots/screen_es.jpg" alt="Spanish" height="240" />
+   <img src="screenshots/watchface_en.png" alt="OmniChrono English Watch Face" height="240" />
+   <img src="screenshots/watchface_ko.png" alt="OmniChrono Korean Watch Face" height="240" />
+   <img src="screenshots/watchface_cn.png" alt="OmniChrono Chinese Watch Face" height="240" />
+   <img src="screenshots/watchface_de.png" alt="OmniChrono German Watch Face" height="240" />
+   <img src="screenshots/watchface_es.png" alt="OmniChrono Spanish Watch Face" height="240" />
 </p>
+
+### Optional Hero Image
+
+[omnichrono_banner.png](screenshots/omnichrono_banner.png) is the 1440×720 promotional banner for the Connect IQ Store. Upload it in the optional **Hero Image** field, separately from the five watch-face screenshots.
 
 ---
 
 ## 2. Connect IQ Store 등록용 영문 설명 (복사해서 바로 사용)
 
 ### Short Title
-`Runner Chrono 970`
+`OmniChrono - Analog Watch Face`
 
 ### Store Description (English)
 
 ```text
-Runner Chrono 970 — Luxury Tactical Runner Chronograph
+OmniChrono - Analog Watch Face — Mechanical Chronograph Style for Runners
 
-Runner Chrono 970 combines the depth of a Swiss tri-compax mechanical chronograph with essential training and health metrics designed for runners. Built around a 4x supersampled brushed-steel dial and 3D skeleton hands with separated drop shadows, it delivers crisp readability with minimal battery impact across 72 Garmin watches.
+OmniChrono - Analog Watch Face combines a mechanical chronograph-inspired design with running, health, weather and world-time information. Its detailed dial and skeleton hands are designed for clear reading across 72 supported Garmin watches.
 
 KEY FEATURES
 • 12 o'clock Weekly Running Arch: Bold progress arc (turns emerald green at 100%+), dashed remaining track, curved distance readout, and an arc-aligned running icon.
@@ -55,12 +59,11 @@ TOUCH & HOLD GESTURES
 • Long-press anywhere else: Temporarily hide hands for 4 seconds to inspect data underneath.
 
 BATTERY & AMOLED AOD OPTIMIZATION
-• Choose between 8Hz Smooth Sweep, 1s Tick, or Second Hand Off.
-• Automatic low-battery throttling (8Hz → 1Hz at ≤15% battery).
+• 8Hz Smooth Sweep is the default; 1s Tick and Second Hand Off are also available. Smooth Sweep automatically drops to 1Hz at 15% battery or lower.
 • AMOLED burn-in protected Always-On Display (<1.2% lit pixels with 8-step ±3px pixel shift).
 • Built-in 7 UI languages: English, Korean, Japanese, Chinese, Spanish, German, French.
 
-User guide & updates: https://github.com/mynuji/RunnerChrono970
+User guide & updates: https://github.com/mynuji/OmniChrono
 ```
 
 ---
@@ -68,9 +71,9 @@ User guide & updates: https://github.com/mynuji/RunnerChrono970
 ## 3. Connect IQ Store / 블로그 / 커뮤니티용 한글 소개 문구
 
 ```text
-Runner Chrono 970 — 러너를 위한 럭셔리 택티컬 크로노그래프 워치페이스
+OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크로노그래프
 
-스위스 기계식 3서브다이얼 크로노그래프의 입체감과 러닝·건강 핵심 데이터를 하나로 통합한 가민 워치페이스입니다. 4배 슈퍼샘플링 기요셰 다이얼과 분리 그림자가 적용된 3D 메탈릭 스켈레톤 바늘을 통해 Forerunner 970을 비롯한 72개 가민 기종에서 선명한 시인성과 뛰어난 배터리 효율을 제공합니다.
+기계식 크로노그래프 스타일의 다이얼에 러닝·건강·날씨·세계 시간 정보를 담은 가민 워치페이스입니다. Forerunner 970을 비롯한 72개 지원 기기와 12개 해상도 팩에 맞춰 표시됩니다.
 
 주요 기능
 • 12시 주간 러닝 목표 아크: 두툼한 진행 아크(100% 달성 시 녹색 전환), 미달성 점선 트랙, 곡선 거리 텍스트 및 아크 방향 러닝 아이콘
@@ -86,11 +89,11 @@ Runner Chrono 970 — 러너를 위한 럭셔리 택티컬 크로노그래프 �
 • 그 외 영역 길게 누르기 → 바늘 4초 일시 숨김 (다시 길게 누르면 즉시 복귀)
 
 배터리 & AMOLED 번인 방지
-• 초침 8Hz 부드러운 스윕 / 1초 틱 / 숨김 선택 가능 (배터리 15% 이하 시 8Hz→1Hz 자동 절전)
+• 기본 초침은 8Hz 부드러운 스윕이며, 1초 틱과 초침 숨김도 선택할 수 있습니다. 배터리 15% 이하에서는 스윕이 1Hz로 자동 전환됩니다.
 • AMOLED AOD 8단계 ±3px 픽셀 시프트 & 1px 아웃라인(점등 면적 1.2% 미만)
 • 7개 언어 내장: 한국어, 영어, 일본어, 중국어, 스페인어, 독일어, 프랑스어
 
-상세 가이드 및 업데이트: https://github.com/mynuji/RunnerChrono970
+상세 가이드 및 업데이트: https://github.com/mynuji/OmniChrono
 ```
 
 ---

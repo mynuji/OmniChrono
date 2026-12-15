@@ -6,7 +6,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 // ============================================================================
-// RunnerChrono970 High-Precision Asset Generator
+// OmniChrono High-Precision Asset Generator
 // Renders 4x supersampled photorealistic watch dial, skeleton metallic hands,
 // soft drop-shadow layers, and weather icons for all Connect IQ resolutions.
 // ============================================================================
@@ -1861,7 +1861,7 @@ func generateFontsForTarget(spec: TargetSpec) {
 // MAIN EXECUTION
 // ============================================================================
 let cwd = FileManager.default.currentDirectoryPath
-print("Generating RunnerChrono970 assets in: \(cwd)")
+print("Generating OmniChrono assets in: \(cwd)")
 
 var previewAssets: PreviewAssets? = nil
 
