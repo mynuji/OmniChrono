@@ -164,6 +164,7 @@ OmniChrono/
 
 ### Changelog
 
+- **v1.0.7**: Replaced read-only divider rows with clean category prefixes (`[General]`, `[World Time]`, `[Style/Goals]`, `[About]`) in Connect IQ app settings for a cleaner native layout.
 - **v1.0.6**: Added read-only visual section headers (`General`, `World Time & Travel`, `Style & Goals`, `About / Developer`) to the flattened Connect IQ app settings screen for improved readability.
 - **v1.0.5**: Flattened Connect IQ app settings (`settings.xml`) to avoid `<group>` navigation state resets on mobile/simulator, added on-device settings submenus with focus restoration, unified Runner Cyan color value (`0x00BFFF`), and auto-synced About metadata on app startup.
 - **v1.0.4**: Initial release — hybrid 4× supersampled chronograph dial, 3 interactive subdials (Body Battery, HR/VO2 MAX, Steps/Sun), bold weekly running goal arch with tangent-rotated icon, 81-zone World Dual Time, Touch & Hold shortcuts + 4s hand-hide, AMOLED burn-in protected AOD, and 72-device multi-resolution support.

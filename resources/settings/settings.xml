@@ -1,8 +1,5 @@
 <settings>
     <!-- General / 기본 설정 -->
-    <setting propertyKey="@Properties.SecGeneral" title="@Strings.GroupGeneralTitle">
-        <settingConfig type="alphaNumeric" readonly="true" />
-    </setting>
     <setting propertyKey="@Properties.Language" title="@Strings.LanguageTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.LangSystem</listEntry>
@@ -41,9 +38,6 @@
     </setting>
 
     <!-- World Time / 여행 · 세계 시간 -->
-    <setting propertyKey="@Properties.SecTravel" title="@Strings.GroupTravelTitle">
-        <settingConfig type="alphaNumeric" readonly="true" />
-    </setting>
     <setting propertyKey="@Properties.DualZone" title="@Strings.DualZoneTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ZoneOff</listEntry>
@@ -131,9 +125,6 @@
     </setting>
 
     <!-- Style & Goals / 스타일 및 목표 -->
-    <setting propertyKey="@Properties.SecGoals" title="@Strings.GroupGoalsTitle">
-        <settingConfig type="alphaNumeric" readonly="true" />
-    </setting>
     <setting propertyKey="@Properties.AccentColor" title="@Strings.AccentColorTitle">
         <settingConfig type="list">
             <listEntry value="16737792">@Strings.ColorOrange</listEntry>
@@ -150,9 +141,6 @@
     </setting>
 
     <!-- About / Developer / 만든 사람 · 정보 -->
-    <setting propertyKey="@Properties.SecAbout" title="@Strings.GroupAboutTitle" prompt="@Strings.GroupAboutDesc">
-        <settingConfig type="alphaNumeric" readonly="true" />
-    </setting>
     <setting propertyKey="@Properties.DevName" title="@Strings.DevNameTitle">
         <settingConfig type="alphaNumeric" readonly="true" />
     </setting>
