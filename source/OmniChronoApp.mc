@@ -6,7 +6,7 @@ import Toybox.WatchUi;
 class OmniChronoApp extends Application.AppBase {
 
     private static const DEV_NAME    = "myjunu@naver.com";
-    private static const APP_VERSION = "1.0.4";
+    private static const APP_VERSION = "1.0.5";
     private static const DEV_WEBSITE = "https://github.com/mynuji/OmniChrono";
 
     private var _view as OmniChronoView?;

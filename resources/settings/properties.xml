@@ -9,6 +9,6 @@
     <property id="WeeklyGoalKm" type="number">40</property>
     <property id="StepGoal" type="number">10000</property>
     <property id="DevName" type="string">myjunu@naver.com</property>
-    <property id="AppVersion" type="string">1.0.4</property>
+    <property id="AppVersion" type="string">1.0.5</property>
     <property id="DevWebsite" type="string">https://github.com/mynuji/OmniChrono</property>
 </properties>

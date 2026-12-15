@@ -1,157 +1,153 @@
 <settings>
-    <group id="GroupGeneral" title="@Strings.GroupGeneralTitle">
-        <setting propertyKey="@Properties.Language" title="@Strings.LanguageTitle">
-            <settingConfig type="list">
-                <listEntry value="0">@Strings.LangSystem</listEntry>
-                <listEntry value="1">@Strings.LangEnglish</listEntry>
-                <listEntry value="2">@Strings.LangKorean</listEntry>
-                <listEntry value="3">@Strings.LangJapanese</listEntry>
-                <listEntry value="4">@Strings.LangChinese</listEntry>
-                <listEntry value="5">@Strings.LangSpanish</listEntry>
-                <listEntry value="6">@Strings.LangGerman</listEntry>
-                <listEntry value="7">@Strings.LangFrench</listEntry>
-            </settingConfig>
-        </setting>
-        <setting propertyKey="@Properties.TimeFormat" title="@Strings.TimeFormatTitle">
-            <settingConfig type="list">
-                <listEntry value="0">@Strings.TimeFormat24</listEntry>
-                <listEntry value="1">@Strings.TimeFormat12</listEntry>
-            </settingConfig>
-        </setting>
-        <setting propertyKey="@Properties.TempUnit" title="@Strings.TempUnitTitle">
-            <settingConfig type="list">
-                <listEntry value="0">@Strings.TempCelsius</listEntry>
-                <listEntry value="1">@Strings.TempFahrenheit</listEntry>
-            </settingConfig>
-        </setting>
-        <setting propertyKey="@Properties.SecondMode" title="@Strings.SecondModeTitle">
-            <settingConfig type="list">
-                <listEntry value="0">@Strings.SecondMode1s</listEntry>
-                <listEntry value="1">@Strings.SecondModeSweep</listEntry>
-            </settingConfig>
-        </setting>
-        <setting propertyKey="@Properties.ShowSecondHand" title="@Strings.ShowSecondsTitle">
-            <settingConfig type="list">
-                <listEntry value="1">@Strings.ShowSecondsOn</listEntry>
-                <listEntry value="0">@Strings.ShowSecondsOff</listEntry>
-            </settingConfig>
-        </setting>
-    </group>
+    <!-- General / 기본 설정 -->
+    <setting propertyKey="@Properties.Language" title="@Strings.LanguageTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LangSystem</listEntry>
+            <listEntry value="1">@Strings.LangEnglish</listEntry>
+            <listEntry value="2">@Strings.LangKorean</listEntry>
+            <listEntry value="3">@Strings.LangJapanese</listEntry>
+            <listEntry value="4">@Strings.LangChinese</listEntry>
+            <listEntry value="5">@Strings.LangSpanish</listEntry>
+            <listEntry value="6">@Strings.LangGerman</listEntry>
+            <listEntry value="7">@Strings.LangFrench</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.TimeFormat" title="@Strings.TimeFormatTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.TimeFormat24</listEntry>
+            <listEntry value="1">@Strings.TimeFormat12</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.TempUnit" title="@Strings.TempUnitTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.TempCelsius</listEntry>
+            <listEntry value="1">@Strings.TempFahrenheit</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.SecondMode" title="@Strings.SecondModeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SecondMode1s</listEntry>
+            <listEntry value="1">@Strings.SecondModeSweep</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ShowSecondHand" title="@Strings.ShowSecondsTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.ShowSecondsOn</listEntry>
+            <listEntry value="0">@Strings.ShowSecondsOff</listEntry>
+        </settingConfig>
+    </setting>
 
-    <group id="GroupTravel" title="@Strings.GroupTravelTitle">
-        <setting propertyKey="@Properties.DualZone" title="@Strings.DualZoneTitle">
-            <settingConfig type="list">
-                <listEntry value="0">@Strings.ZoneOff</listEntry>
-                <listEntry value="1">@Strings.ZoneSeoul</listEntry>
-                <listEntry value="2">@Strings.ZoneTokyo</listEntry>
-                <listEntry value="3">@Strings.ZoneOsaka</listEntry>
-                <listEntry value="4">@Strings.ZoneTaipei</listEntry>
-                <listEntry value="5">@Strings.ZoneHongKong</listEntry>
-                <listEntry value="6">@Strings.ZoneBeijing</listEntry>
-                <listEntry value="7">@Strings.ZoneShanghai</listEntry>
-                <listEntry value="8">@Strings.ZoneSingapore</listEntry>
-                <listEntry value="9">@Strings.ZoneKualaLumpur</listEntry>
-                <listEntry value="10">@Strings.ZoneManila</listEntry>
-                <listEntry value="11">@Strings.ZoneBali</listEntry>
-                <listEntry value="12">@Strings.ZoneJakarta</listEntry>
-                <listEntry value="13">@Strings.ZoneBangkok</listEntry>
-                <listEntry value="14">@Strings.ZoneHanoi</listEntry>
-                <listEntry value="15">@Strings.ZoneHoChiMinh</listEntry>
-                <listEntry value="16">@Strings.ZoneDelhi</listEntry>
-                <listEntry value="17">@Strings.ZoneDubai</listEntry>
-                <listEntry value="18">@Strings.ZoneDoha</listEntry>
-                <listEntry value="19">@Strings.ZoneIstanbul</listEntry>
-                <listEntry value="20">@Strings.ZoneCairo</listEntry>
-                <listEntry value="21">@Strings.ZoneJohannesburg</listEntry>
-                <listEntry value="22">@Strings.ZoneAthens</listEntry>
-                <listEntry value="23">@Strings.ZoneBerlin</listEntry>
-                <listEntry value="24">@Strings.ZoneParis</listEntry>
-                <listEntry value="25">@Strings.ZoneRome</listEntry>
-                <listEntry value="26">@Strings.ZoneMadrid</listEntry>
-                <listEntry value="27">@Strings.ZoneZurich</listEntry>
-                <listEntry value="28">@Strings.ZonePrague</listEntry>
-                <listEntry value="29">@Strings.ZoneVienna</listEntry>
-                <listEntry value="30">@Strings.ZoneAmsterdam</listEntry>
-                <listEntry value="31">@Strings.ZoneLondon</listEntry>
-                <listEntry value="32">@Strings.ZoneLisbon</listEntry>
-                <listEntry value="33">@Strings.ZoneSaoPaulo</listEntry>
-                <listEntry value="34">@Strings.ZoneNewYork</listEntry>
-                <listEntry value="35">@Strings.ZoneToronto</listEntry>
-                <listEntry value="36">@Strings.ZoneChicago</listEntry>
-                <listEntry value="37">@Strings.ZoneMexicoCity</listEntry>
-                <listEntry value="38">@Strings.ZoneLosAngeles</listEntry>
-                <listEntry value="39">@Strings.ZoneSanFrancisco</listEntry>
-                <listEntry value="40">@Strings.ZoneVancouver</listEntry>
-                <listEntry value="41">@Strings.ZoneHawaii</listEntry>
-                <listEntry value="42">@Strings.ZoneGuam</listEntry>
-                <listEntry value="43">@Strings.ZoneSydney</listEntry>
-                <listEntry value="44">@Strings.ZoneMelbourne</listEntry>
-                <listEntry value="45">@Strings.ZoneAuckland</listEntry>
-                <listEntry value="101">@Strings.ZoneUtcM12</listEntry>
-                <listEntry value="102">@Strings.ZoneUtcM11</listEntry>
-                <listEntry value="103">@Strings.ZoneUtcM10</listEntry>
-                <listEntry value="104">@Strings.ZoneUtcM9</listEntry>
-                <listEntry value="105">@Strings.ZoneUtcM8</listEntry>
-                <listEntry value="106">@Strings.ZoneUtcM7</listEntry>
-                <listEntry value="107">@Strings.ZoneUtcM6</listEntry>
-                <listEntry value="108">@Strings.ZoneUtcM5</listEntry>
-                <listEntry value="109">@Strings.ZoneUtcM4</listEntry>
-                <listEntry value="130">@Strings.ZoneUtcM330</listEntry>
-                <listEntry value="110">@Strings.ZoneUtcM3</listEntry>
-                <listEntry value="111">@Strings.ZoneUtcM2</listEntry>
-                <listEntry value="112">@Strings.ZoneUtcM1</listEntry>
-                <listEntry value="113">@Strings.ZoneUtc0</listEntry>
-                <listEntry value="114">@Strings.ZoneUtcP1</listEntry>
-                <listEntry value="115">@Strings.ZoneUtcP2</listEntry>
-                <listEntry value="116">@Strings.ZoneUtcP3</listEntry>
-                <listEntry value="131">@Strings.ZoneUtcP330</listEntry>
-                <listEntry value="117">@Strings.ZoneUtcP4</listEntry>
-                <listEntry value="132">@Strings.ZoneUtcP430</listEntry>
-                <listEntry value="118">@Strings.ZoneUtcP5</listEntry>
-                <listEntry value="133">@Strings.ZoneUtcP530</listEntry>
-                <listEntry value="134">@Strings.ZoneUtcP545</listEntry>
-                <listEntry value="119">@Strings.ZoneUtcP6</listEntry>
-                <listEntry value="135">@Strings.ZoneUtcP630</listEntry>
-                <listEntry value="120">@Strings.ZoneUtcP7</listEntry>
-                <listEntry value="121">@Strings.ZoneUtcP8</listEntry>
-                <listEntry value="122">@Strings.ZoneUtcP9</listEntry>
-                <listEntry value="136">@Strings.ZoneUtcP930</listEntry>
-                <listEntry value="123">@Strings.ZoneUtcP10</listEntry>
-                <listEntry value="137">@Strings.ZoneUtcP1030</listEntry>
-                <listEntry value="124">@Strings.ZoneUtcP11</listEntry>
-                <listEntry value="125">@Strings.ZoneUtcP12</listEntry>
-                <listEntry value="126">@Strings.ZoneUtcP13</listEntry>
-                <listEntry value="127">@Strings.ZoneUtcP14</listEntry>
-            </settingConfig>
-        </setting>
-    </group>
+    <!-- World Time / 여행 · 세계 시간 -->
+    <setting propertyKey="@Properties.DualZone" title="@Strings.DualZoneTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ZoneOff</listEntry>
+            <listEntry value="1">@Strings.ZoneSeoul</listEntry>
+            <listEntry value="2">@Strings.ZoneTokyo</listEntry>
+            <listEntry value="3">@Strings.ZoneOsaka</listEntry>
+            <listEntry value="4">@Strings.ZoneTaipei</listEntry>
+            <listEntry value="5">@Strings.ZoneHongKong</listEntry>
+            <listEntry value="6">@Strings.ZoneBeijing</listEntry>
+            <listEntry value="7">@Strings.ZoneShanghai</listEntry>
+            <listEntry value="8">@Strings.ZoneSingapore</listEntry>
+            <listEntry value="9">@Strings.ZoneKualaLumpur</listEntry>
+            <listEntry value="10">@Strings.ZoneManila</listEntry>
+            <listEntry value="11">@Strings.ZoneBali</listEntry>
+            <listEntry value="12">@Strings.ZoneJakarta</listEntry>
+            <listEntry value="13">@Strings.ZoneBangkok</listEntry>
+            <listEntry value="14">@Strings.ZoneHanoi</listEntry>
+            <listEntry value="15">@Strings.ZoneHoChiMinh</listEntry>
+            <listEntry value="16">@Strings.ZoneDelhi</listEntry>
+            <listEntry value="17">@Strings.ZoneDubai</listEntry>
+            <listEntry value="18">@Strings.ZoneDoha</listEntry>
+            <listEntry value="19">@Strings.ZoneIstanbul</listEntry>
+            <listEntry value="20">@Strings.ZoneCairo</listEntry>
+            <listEntry value="21">@Strings.ZoneJohannesburg</listEntry>
+            <listEntry value="22">@Strings.ZoneAthens</listEntry>
+            <listEntry value="23">@Strings.ZoneBerlin</listEntry>
+            <listEntry value="24">@Strings.ZoneParis</listEntry>
+            <listEntry value="25">@Strings.ZoneRome</listEntry>
+            <listEntry value="26">@Strings.ZoneMadrid</listEntry>
+            <listEntry value="27">@Strings.ZoneZurich</listEntry>
+            <listEntry value="28">@Strings.ZonePrague</listEntry>
+            <listEntry value="29">@Strings.ZoneVienna</listEntry>
+            <listEntry value="30">@Strings.ZoneAmsterdam</listEntry>
+            <listEntry value="31">@Strings.ZoneLondon</listEntry>
+            <listEntry value="32">@Strings.ZoneLisbon</listEntry>
+            <listEntry value="33">@Strings.ZoneSaoPaulo</listEntry>
+            <listEntry value="34">@Strings.ZoneNewYork</listEntry>
+            <listEntry value="35">@Strings.ZoneToronto</listEntry>
+            <listEntry value="36">@Strings.ZoneChicago</listEntry>
+            <listEntry value="37">@Strings.ZoneMexicoCity</listEntry>
+            <listEntry value="38">@Strings.ZoneLosAngeles</listEntry>
+            <listEntry value="39">@Strings.ZoneSanFrancisco</listEntry>
+            <listEntry value="40">@Strings.ZoneVancouver</listEntry>
+            <listEntry value="41">@Strings.ZoneHawaii</listEntry>
+            <listEntry value="42">@Strings.ZoneGuam</listEntry>
+            <listEntry value="43">@Strings.ZoneSydney</listEntry>
+            <listEntry value="44">@Strings.ZoneMelbourne</listEntry>
+            <listEntry value="45">@Strings.ZoneAuckland</listEntry>
+            <listEntry value="101">@Strings.ZoneUtcM12</listEntry>
+            <listEntry value="102">@Strings.ZoneUtcM11</listEntry>
+            <listEntry value="103">@Strings.ZoneUtcM10</listEntry>
+            <listEntry value="104">@Strings.ZoneUtcM9</listEntry>
+            <listEntry value="105">@Strings.ZoneUtcM8</listEntry>
+            <listEntry value="106">@Strings.ZoneUtcM7</listEntry>
+            <listEntry value="107">@Strings.ZoneUtcM6</listEntry>
+            <listEntry value="108">@Strings.ZoneUtcM5</listEntry>
+            <listEntry value="109">@Strings.ZoneUtcM4</listEntry>
+            <listEntry value="130">@Strings.ZoneUtcM330</listEntry>
+            <listEntry value="110">@Strings.ZoneUtcM3</listEntry>
+            <listEntry value="111">@Strings.ZoneUtcM2</listEntry>
+            <listEntry value="112">@Strings.ZoneUtcM1</listEntry>
+            <listEntry value="113">@Strings.ZoneUtc0</listEntry>
+            <listEntry value="114">@Strings.ZoneUtcP1</listEntry>
+            <listEntry value="115">@Strings.ZoneUtcP2</listEntry>
+            <listEntry value="116">@Strings.ZoneUtcP3</listEntry>
+            <listEntry value="131">@Strings.ZoneUtcP330</listEntry>
+            <listEntry value="117">@Strings.ZoneUtcP4</listEntry>
+            <listEntry value="132">@Strings.ZoneUtcP430</listEntry>
+            <listEntry value="118">@Strings.ZoneUtcP5</listEntry>
+            <listEntry value="133">@Strings.ZoneUtcP530</listEntry>
+            <listEntry value="134">@Strings.ZoneUtcP545</listEntry>
+            <listEntry value="119">@Strings.ZoneUtcP6</listEntry>
+            <listEntry value="135">@Strings.ZoneUtcP630</listEntry>
+            <listEntry value="120">@Strings.ZoneUtcP7</listEntry>
+            <listEntry value="121">@Strings.ZoneUtcP8</listEntry>
+            <listEntry value="122">@Strings.ZoneUtcP9</listEntry>
+            <listEntry value="136">@Strings.ZoneUtcP930</listEntry>
+            <listEntry value="123">@Strings.ZoneUtcP10</listEntry>
+            <listEntry value="137">@Strings.ZoneUtcP1030</listEntry>
+            <listEntry value="124">@Strings.ZoneUtcP11</listEntry>
+            <listEntry value="125">@Strings.ZoneUtcP12</listEntry>
+            <listEntry value="126">@Strings.ZoneUtcP13</listEntry>
+            <listEntry value="127">@Strings.ZoneUtcP14</listEntry>
+        </settingConfig>
+    </setting>
 
-    <group id="GroupGoals" title="@Strings.GroupGoalsTitle">
-        <setting propertyKey="@Properties.AccentColor" title="@Strings.AccentColorTitle">
-            <settingConfig type="list">
-                <listEntry value="16737792">@Strings.ColorOrange</listEntry>
-                <listEntry value="49151">@Strings.ColorCyan</listEntry>
-                <listEntry value="65382">@Strings.ColorGreen</listEntry>
-                <listEntry value="16724787">@Strings.ColorRed</listEntry>
-            </settingConfig>
-        </setting>
-        <setting propertyKey="@Properties.WeeklyGoalKm" title="@Strings.WeeklyGoalTitle">
-            <settingConfig type="numeric" min="5" max="200"/>
-        </setting>
-        <setting propertyKey="@Properties.StepGoal" title="@Strings.StepGoalTitle">
-            <settingConfig type="numeric" min="1000" max="50000"/>
-        </setting>
-    </group>
+    <!-- Style & Goals / 스타일 및 목표 -->
+    <setting propertyKey="@Properties.AccentColor" title="@Strings.AccentColorTitle">
+        <settingConfig type="list">
+            <listEntry value="16737792">@Strings.ColorOrange</listEntry>
+            <listEntry value="49151">@Strings.ColorCyan</listEntry>
+            <listEntry value="65382">@Strings.ColorGreen</listEntry>
+            <listEntry value="16724787">@Strings.ColorRed</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.WeeklyGoalKm" title="@Strings.WeeklyGoalTitle">
+        <settingConfig type="numeric" min="5" max="200"/>
+    </setting>
+    <setting propertyKey="@Properties.StepGoal" title="@Strings.StepGoalTitle">
+        <settingConfig type="numeric" min="1000" max="50000"/>
+    </setting>
 
-    <group id="GroupAbout" title="@Strings.GroupAboutTitle" description="@Strings.GroupAboutDesc">
-        <setting propertyKey="@Properties.DevName" title="@Strings.DevNameTitle">
-            <settingConfig type="alphaNumeric" readonly="true" />
-        </setting>
-        <setting propertyKey="@Properties.AppVersion" title="@Strings.AppVersionTitle">
-            <settingConfig type="alphaNumeric" readonly="true" />
-        </setting>
-        <setting propertyKey="@Properties.DevWebsite" title="@Strings.DevWebsiteTitle" prompt="@Strings.DevWebsitePrompt">
-            <settingConfig type="alphaNumeric" />
-        </setting>
-    </group>
+    <!-- About / Developer / 만든 사람 · 정보 -->
+    <setting propertyKey="@Properties.DevName" title="@Strings.DevNameTitle">
+        <settingConfig type="alphaNumeric" readonly="true" />
+    </setting>
+    <setting propertyKey="@Properties.AppVersion" title="@Strings.AppVersionTitle">
+        <settingConfig type="alphaNumeric" readonly="true" />
+    </setting>
+    <setting propertyKey="@Properties.DevWebsite" title="@Strings.DevWebsiteTitle" prompt="@Strings.DevWebsitePrompt">
+        <settingConfig type="alphaNumeric" />
+    </setting>
 </settings>
