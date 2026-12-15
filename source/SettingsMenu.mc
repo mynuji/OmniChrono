@@ -195,6 +195,11 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             Properties.setValue(key, value);
         } catch (ex) {
         }
+
+        var app = Application.getApp();
+        if (app != null && (app has :onSettingsChanged)) {
+            app.onSettingsChanged();
+        }
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
@@ -270,7 +275,9 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             safeSetProp("AccentColor", COLORS[idx]);
             item.setSubLabel(NAMES[idx]);
         } else if (id == :showSeconds && item instanceof WatchUi.ToggleMenuItem) {
-            safeSetProp("ShowSecondHand", item.isEnabled() ? 1 : 0);
+            var enabled = item.isEnabled();
+            safeSetProp("ShowSecondHand", enabled ? 1 : 0);
+            item.setEnabled(enabled);
         }
     }
 

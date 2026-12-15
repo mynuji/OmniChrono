@@ -9,7 +9,7 @@ import Toybox.Time.Gregorian;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-class RunnerChronoView extends WatchUi.WatchFace {
+class OmniChronoView extends WatchUi.WatchFace {
 
     // generate_assets.swift와 동일한 바늘 회전축(pivot) 세로 비율
     private const HOUR_PIVOT_RATIO_Y = 0.8589744f;

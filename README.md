@@ -123,9 +123,9 @@ OmniChrono/
 ├── manifest.xml                 # 72 supported devices, permissions, languages
 ├── monkey.jungle                # Resource & source configuration
 ├── source/
-│   ├── RunnerChronoApp.mc       # App lifecycle, settings reload, shutdown cleanup
-│   ├── RunnerChronoView.mc      # Hybrid renderer, 8Hz sweep, AOD, Touch & Hold
-│   ├── RunnerChronoDelegate.mc  # Long-press gesture delegate
+│   ├── OmniChronoApp.mc       # App lifecycle, settings reload, shutdown cleanup
+│   ├── OmniChronoView.mc      # Hybrid renderer, 8Hz sweep, AOD, Touch & Hold
+│   ├── OmniChronoDelegate.mc  # Long-press gesture delegate
 │   ├── DataManager.mc           # TTL-cached sensors, VO2 MAX, weather, sun, 81 timezones
 │   └── SettingsMenu.mc          # On-watch Menu2 customization UI
 ├── resources*/                  # 12 resolution asset packs + custom BMFonts + localization
@@ -164,7 +164,7 @@ OmniChrono/
 
 ### Changelog
 
-- **v1.0.0**: Initial release — hybrid 4× supersampled chronograph dial, 3 interactive subdials (Body Battery, HR/VO2 MAX, Steps/Sun), bold weekly running goal arch with tangent-rotated icon, 81-zone World Dual Time, Touch & Hold shortcuts + 4s hand-hide, AMOLED burn-in protected AOD, and 72-device multi-resolution support.
+- **v1.0.4**: Initial release — hybrid 4× supersampled chronograph dial, 3 interactive subdials (Body Battery, HR/VO2 MAX, Steps/Sun), bold weekly running goal arch with tangent-rotated icon, 81-zone World Dual Time, Touch & Hold shortcuts + 4s hand-hide, AMOLED burn-in protected AOD, and 72-device multi-resolution support.
 
 ---
 

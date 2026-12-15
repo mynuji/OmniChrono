@@ -2,9 +2,9 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-class RunnerChronoApp extends Application.AppBase {
+class OmniChronoApp extends Application.AppBase {
 
-    private var _view as RunnerChronoView?;
+    private var _view as OmniChronoView?;
 
     function initialize() {
         AppBase.initialize();
@@ -17,9 +17,9 @@ class RunnerChronoApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        var view = new RunnerChronoView();
+        var view = new OmniChronoView();
         _view = view;
-        return [ view, new RunnerChronoDelegate(view) ];
+        return [ view, new OmniChronoDelegate(view) ];
     }
 
     function onSettingsChanged() as Void {

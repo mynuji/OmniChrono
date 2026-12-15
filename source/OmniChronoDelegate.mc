@@ -1,11 +1,11 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-class RunnerChronoDelegate extends WatchUi.WatchFaceDelegate {
+class OmniChronoDelegate extends WatchUi.WatchFaceDelegate {
 
-    private var _view as RunnerChronoView;
+    private var _view as OmniChronoView;
 
-    function initialize(view as RunnerChronoView) {
+    function initialize(view as OmniChronoView) {
         WatchFaceDelegate.initialize();
         _view = view;
     }

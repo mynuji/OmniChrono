@@ -636,7 +636,7 @@ func drawSubdial6(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, dialR: CGF
     )
     ctx.strokePath()
 
-    // (Scale labels "0" and dynamic step goal e.g. "10k" are drawn in RunnerChronoView.mc)
+    // (Scale labels "0" and dynamic step goal e.g. "10k" are drawn in OmniChronoView.mc)
     // Warm muted Sunset Icon centered cleanly above lowered sunrise/sunset time
     drawSunsetIcon(ctx, center: CGPoint(x: center.x, y: center.y + innerR * 0.36), size: outerR * 0.155)
 
@@ -688,7 +688,7 @@ func drawSunsetIcon(_ ctx: CGContext, center: CGPoint, size: CGFloat) {
 // ============================================================================
 // 2. METALLIC SKELETON WATCH HANDS + SOFT DROP SHADOW BITMAPS
 // ============================================================================
-// Exact normalized hand proportions (MUST match constants in RunnerChronoView.mc!)
+// Exact normalized hand proportions (MUST match constants in OmniChronoView.mc!)
 // Hour hand:   tip = 0.64R, tail = 0.08R (circular hub collar), pad = 0.03R, halfW = 0.062R
 //   pivotRatioY = (0.64 + 0.03) / (0.64 + 0.08 + 0.06) = 0.67 / 0.78 = 0.8589744
 // Minute hand: tip = 0.90R, tail = 0.08R (circular hub collar), pad = 0.03R, halfW = 0.050R
@@ -1301,7 +1301,7 @@ func writeDrawablesXML(spec: TargetSpec, includeLauncherIcon: Bool) {
 }
 
 // ============================================================================
-// 5. PREVIEW COMPOSITE (454x454 matching live RunnerChronoView.mc layout)
+// 5. PREVIEW COMPOSITE (454x454 matching live OmniChronoView.mc layout)
 // ============================================================================
 struct PreviewAssets {
     let dial: CGImage
@@ -1449,7 +1449,7 @@ func renderPreviewComposite(assets: PreviewAssets, outPath: String) {
     ctx.restoreGState()
     drawCurvedText(ctx, text: weeklyLabel, center: CGPoint(x: cx, y: cy), radius: textR, centerAngleDeg: 90.0 - offDeg, fontSize: weeklyFontPx, color: rgba(200, 208, 220), fontName: "HelveticaNeue-CondensedBold")
 
-    // 3. Date + Weather Icon + Temp (matching RunnerChronoView.mc)
+    // 3. Date + Weather Icon + Temp (matching OmniChronoView.mc)
     let dateY = cy - R * 0.505
     let tempY = cy - R * 0.350
     drawCenteredText(ctx, text: "MON 07 DEC", center: CGPoint(x: cx, y: dateY), fontSize: R * 0.130, color: rgba(242, 245, 248), fontName: "HelveticaNeue-Bold")
