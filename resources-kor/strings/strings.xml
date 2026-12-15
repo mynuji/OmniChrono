@@ -117,6 +117,6 @@
     <string id="GroupAboutDesc">프로그램 소스는 GitHub에 있습니다.</string>
     <string id="DevNameTitle">개발자</string>
     <string id="AppVersionTitle">버전</string>
-    <string id="DevWebsiteTitle">GitHub 주소 (복사 가능)</string>
+    <string id="DevWebsiteTitle">Source: GitHub 주소 (복사 가능)</string>
     <string id="DevWebsitePrompt">주소를 복사해 브라우저에서 열면 상세 가이드, 업데이트 및 개발자 안내를 볼 수 있습니다.</string>
 </strings>

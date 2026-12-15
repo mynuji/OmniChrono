@@ -117,6 +117,6 @@
     <string id="GroupAboutDesc">Program Source is on GitHub.</string>
     <string id="DevNameTitle">Developer</string>
     <string id="AppVersionTitle">Version</string>
-    <string id="DevWebsiteTitle">GitHub (Tap to copy)</string>
+    <string id="DevWebsiteTitle">Source: GitHub (Tap to copy)</string>
     <string id="DevWebsitePrompt">Copy this URL and open it in your browser for guide, updates, and project details.</string>
 </strings>
