@@ -130,7 +130,7 @@
         <setting propertyKey="@Properties.AccentColor" title="@Strings.AccentColorTitle">
             <settingConfig type="list">
                 <listEntry value="16737792">@Strings.ColorOrange</listEntry>
-                <listEntry value="48895">@Strings.ColorCyan</listEntry>
+                <listEntry value="49151">@Strings.ColorCyan</listEntry>
                 <listEntry value="65382">@Strings.ColorGreen</listEntry>
                 <listEntry value="16724787">@Strings.ColorRed</listEntry>
             </settingConfig>

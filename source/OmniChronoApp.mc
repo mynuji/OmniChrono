@@ -1,13 +1,22 @@
 import Toybox.Application;
+import Toybox.Application.Properties;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
 class OmniChronoApp extends Application.AppBase {
 
+    private static const DEV_NAME    = "myjunu@naver.com";
+    private static const APP_VERSION = "1.0.4";
+    private static const DEV_WEBSITE = "https://github.com/mynuji/OmniChrono";
+
     private var _view as OmniChronoView?;
 
     function initialize() {
         AppBase.initialize();
+    }
+
+    function onStart(state as Dictionary?) as Void {
+        syncAboutProperties();
     }
 
     function onStop(state as Dictionary?) as Void {
@@ -23,6 +32,7 @@ class OmniChronoApp extends Application.AppBase {
     }
 
     function onSettingsChanged() as Void {
+        syncAboutProperties();
         if (_view != null) {
             _view.reloadSettings();
         }
@@ -32,5 +42,22 @@ class OmniChronoApp extends Application.AppBase {
     // 사이드로드 상태에서도 시계에서 직접 설정 변경 가능
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         return [ new SettingsMenu(), new SettingsMenuDelegate() ];
+    }
+
+    // 앱 업데이트 시 구버전에 저장된 About 메타데이터(버전/GitHub URL 등)를 최신 값으로 동기화
+    private function syncAboutProperties() as Void {
+        syncStringProp("DevName", DEV_NAME);
+        syncStringProp("AppVersion", APP_VERSION);
+        syncStringProp("DevWebsite", DEV_WEBSITE);
+    }
+
+    private function syncStringProp(key as String, expected as String) as Void {
+        try {
+            var cur = Properties.getValue(key);
+            if (!(cur instanceof String) || !cur.equals(expected)) {
+                Properties.setValue(key, expected);
+            }
+        } catch (ex) {
+        }
     }
 }
