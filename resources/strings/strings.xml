@@ -1,8 +1,8 @@
 <strings>
     <string id="AppName">OmniChrono - Analog Watch Face</string>
-    <string id="GroupGeneralTitle">General</string>
-    <string id="GroupTravelTitle">World Time &amp; Travel</string>
-    <string id="GroupGoalsTitle">Style &amp; Goals</string>
+    <string id="GroupGeneralTitle">■ General</string>
+    <string id="GroupTravelTitle">■ World Time &amp; Travel</string>
+    <string id="GroupGoalsTitle">■ Style &amp; Goals</string>
     <string id="DualZoneTitle">Dual Time Region</string>
     <string id="ZoneOff">Off (Hide)</string>
     <string id="ZoneSeoul">GMT+9 (Seoul)</string>
@@ -113,7 +113,7 @@
     <string id="ColorRed">Racing Red</string>
     <string id="WeeklyGoalTitle">Weekly Goal (km)</string>
     <string id="StepGoalTitle">Daily Step Goal</string>
-    <string id="GroupAboutTitle">About / Developer</string>
+    <string id="GroupAboutTitle">■ About / Developer</string>
     <string id="GroupAboutDesc">Program Source is on GitHub.</string>
     <string id="DevNameTitle">Developer</string>
     <string id="AppVersionTitle">Version</string>

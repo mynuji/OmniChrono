@@ -1,8 +1,8 @@
 <strings>
     <string id="AppName">OmniChrono - Analog Watch Face</string>
-    <string id="GroupGeneralTitle">기본 설정</string>
-    <string id="GroupTravelTitle">여행 / 세계 시간</string>
-    <string id="GroupGoalsTitle">스타일 및 목표</string>
+    <string id="GroupGeneralTitle">■ 기본 설정</string>
+    <string id="GroupTravelTitle">■ 여행 / 세계 시간</string>
+    <string id="GroupGoalsTitle">■ 스타일 및 목표</string>
     <string id="DualZoneTitle">다른 나라 동시 표시</string>
     <string id="ZoneOff">표시 안 함</string>
     <string id="ZoneSeoul">GMT+9 (서울)</string>
@@ -113,7 +113,7 @@
     <string id="ColorRed">레이싱 레드</string>
     <string id="WeeklyGoalTitle">주간 러닝 목표 (km)</string>
     <string id="StepGoalTitle">일일 걸음 목표</string>
-    <string id="GroupAboutTitle">만든 사람 / 정보</string>
+    <string id="GroupAboutTitle">■ 만든 사람 / 정보</string>
     <string id="GroupAboutDesc">프로그램 소스는 GitHub에 있습니다.</string>
     <string id="DevNameTitle">개발자</string>
     <string id="AppVersionTitle">버전</string>
