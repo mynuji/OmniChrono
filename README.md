@@ -174,10 +174,14 @@ OmniChrono/
 ### English
 
 **OmniChrono - Analog Watch Face** is developed and maintained with care for fellow runners and Garmin enthusiasts, completely free to use.
-If you enjoy wearing this watch face on your daily runs, please consider buying me a cup of coffee — **any support starting from \$1 USD** is deeply appreciated and helps keep updates and new device support coming!
+If you enjoy using OmniChrono, you can support future updates through either option below.
 
-- **PayPal Email**: `myjunu@gmail.com`
-- **Direct PayPal Donation Link**: [Donate via PayPal (from \$1 ☕)](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=myjunu%40gmail.com&currency_code=USD)
+- **Buy Me a Coffee**: [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji)
+- **PayPal.me**: [paypal.me/nuji99](https://paypal.me/nuji99)
+
+<p align="center">
+  <a href="https://buymeacoffee.com/nuji"><img src="docs/screenshots/buymeacoffee_qr.png" alt="Buy Me a Coffee QR code" width="220" /></a>
+</p>
 
 > Thank you so much for your support, feedback, and happy running!
 
@@ -186,9 +190,9 @@ If you enjoy wearing this watch face on your daily runs, please consider buying 
 ### 한국어
 
 **OmniChrono - Analog Watch Face**는 러너와 가민 사용자분들을 위해 정성껏 만들고 무료로 공유하는 워치페이스입니다.
-매일의 러닝과 일상에서 이 워치페이스가 마음에 드셨다면, **1달러부터 부담 없이 따뜻한 커피 한 잔**을 선물해 주세요! 보내주신 응원은 지속적인 기능 개선과 최신 가민 기기 지원에 큰 힘이 됩니다.
+OmniChrono가 마음에 드셨다면 아래 방법으로 다음 업데이트를 응원하실 수 있습니다.
 
-- **PayPal 주소**: `myjunu@gmail.com`
-- **PayPal 바로 후원하기**: [PayPal로 커피 한 잔 후원하기 (1달러부터 ☕)](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=myjunu%40gmail.com&currency_code=USD)
+- **Buy Me a Coffee**: [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji)
+- **PayPal.me**: [paypal.me/nuji99](https://paypal.me/nuji99)
 
 > 사용해 주시고 응원해 주셔서 진심으로 감사합니다. 즐겁고 안전한 러닝 되세요!
