@@ -62,6 +62,9 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 
 ### Performance, Battery & AMOLED AOD Optimization
 
+> [!TIP]
+> **Battery Saving Recommendation**: For longer battery life, change **Second Hand Movement** from `Smooth Sweep (8Hz)` to **`1 sec (Tick) — 1Hz`** (or turn **Show Second Hand** `Off`) in settings.
+
 - **Single `Time.now()` per frame** with multi-tier TTL caching (Activity 1s with 5s HR-history fallback backoff, Battery 15s, Body Battery/Language 60s, HR History 180s with 30s empty backoff, Weather/Sun/VO2 600s) and **zero-allocation 8Hz hot-loop rendering** (reusable scratch polygon buffers in `HandRenderer`, quantized 0.2° `AffineTransform` & option-dict caching, pre-resolved text colors, cached HR polygons and formatted strings).
 - **Dynamic Graphics Pool Management**: static dial bitmaps, offscreen custom dial `BufferedBitmap`, and hand bitmaps are loaded mutually exclusively to minimize RAM usage across all 72 devices.
 - **Automatic Low-Battery Protection (≤15%)**: automatically hides the second hand, pauses the 8Hz sweep timer, and switches bright dials (`D5–D8`) to a dark power-saving dial on AMOLED displays until recharged.
@@ -117,6 +120,9 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 - **시계 내 벡터 색상 스와치·아이콘 설정 메뉴**: 컬러 AMOLED/MIP 시계에서는 워치 본체 설정(`Menu2`)에서 PNG 이미지 없이 순수 벡터 원형 색상 스와치, 프리셋 미니어처 엠블럼, 바늘/눈금 아이콘을 보며 직관적으로 선택할 수 있습니다 (64KB 모노크롬 Instinct 모델은 텍스트 메뉴로 자동 분기).
 
 ### 성능 · 배터리 · AMOLED AOD · 보안 최적화
+
+> [!TIP]
+> **배터리 절약 권장 설정**: 배터리를 더 오래 사용하려면 설정에서 **초침 이동 방식**을 `부드러운 이동 (8Hz)` 대신 **`1초 단위 (1Hz)`**로 변경해 사용하세요. (초침을 `숨김`으로 설정하면 배터리를 더욱 절약할 수 있습니다.)
 
 - **멀티 티어 TTL 캐싱 & 8Hz 제로 할당 렌더링**: 프레임당 `Time.now()` 1회 호출, 센서별 최적 갱신 주기(활동 1초·심박 이력 폴백 5초 백오프 · 배터리 15초 · 바디배터리/언어 60초 · 심박 이력 180초 · 날씨/일출일몰/VO2 600초), `HandRenderer` 재사용 스크래치 버퍼 및 0.2° 양자화 변환행렬·텍스트 색상·심박 폴리곤 캐싱으로 8Hz 스윕 중 불필요한 힙 할당을 제거했습니다.
 - **동적 Graphics Pool 관리**: 정적 다이얼, 커스텀 다이얼 오프스크린 버퍼(`BufferedBitmap`), 바늘 비트맵을 상호 배타적으로 로드/해제해 72개 전 기기에서 메모리를 절약합니다.
@@ -177,8 +183,8 @@ OmniChrono/
   - Requires at least one recorded outdoor running or cycling activity on the watch so Garmin calculates your VO2 MAX (`Complications` / `UserProfile`).
   - 워치에 야외 러닝 또는 사이클링 기록이 1회 이상 누적되어 가민 VO2 MAX가 산출되면 자동으로 표시됩니다.
 - **How to maximize battery life? / 배터리를 더 오래 쓰고 싶을 때**
-  - Switch `Second Hand Movement` to `1 sec (Tick)` or set `Show Second Hand` to `Off` in Garmin Connect settings. Even in `8Hz Smooth Sweep` mode, it automatically drops to `1Hz` below 15% battery.
-  - 설정에서 `초침 이동 방식`을 `1초 단위`로 바꾸거나 `초침 표시`를 `숨김`으로 설정하면 배터리 사용 시간을 크게 늘릴 수 있습니다.
+  - Switch `Second Hand Movement` to **`1 sec (Tick)` (1Hz)** (or set `Show Second Hand` to `Off`) in Garmin Connect or on-watch settings. Even in `8Hz Smooth Sweep` mode, the second hand and 8Hz sweep timer automatically pause below 15% battery.
+  - 배터리 절약을 위해 설정에서 `초침 이동 방식`을 **`1초 단위 (1Hz)`**로 변경해 사용하거나 `초침 표시`를 `숨김`으로 설정하세요. `8Hz 부드러운 스윕` 사용 중에도 배터리 15% 이하에서는 초침과 8Hz 타이머가 자동 중단됩니다.
 
 ### Changelog
 
