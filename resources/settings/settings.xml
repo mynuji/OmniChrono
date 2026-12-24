@@ -124,15 +124,154 @@
         </settingConfig>
     </setting>
 
-    <!-- Style & Goals / 스타일 및 목표 -->
+    <!-- Design & Colors / 디자인 · 색상 (v1.1.0) -->
+    <setting propertyKey="@Properties.DesignPreset" title="@Strings.DesignPresetTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PresetCustom</listEntry>
+            <listEntry value="1">@Strings.PresetClassicDark</listEntry>
+            <listEntry value="2">@Strings.PresetWhitePanda</listEntry>
+            <listEntry value="3">@Strings.PresetNavyGold</listEntry>
+            <listEntry value="4">@Strings.PresetChampagneBlue</listEntry>
+            <listEntry value="5">@Strings.PresetSubmarinerDiver</listEntry>
+            <listEntry value="6">@Strings.PresetPilotFlieger</listEntry>
+            <listEntry value="7">@Strings.PresetBritishRacing</listEntry>
+            <listEntry value="8">@Strings.PresetGlacierSport</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.DialColor" title="@Strings.DialColorTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.DialPolarWhite</listEntry>
+            <listEntry value="2">@Strings.DialChampagne</listEntry>
+            <listEntry value="3">@Strings.DialGlacierIce</listEntry>
+            <listEntry value="4">@Strings.DialTitanium</listEntry>
+            <listEntry value="5">@Strings.DialDeepNavy</listEntry>
+            <listEntry value="6">@Strings.DialRacingGreen</listEntry>
+            <listEntry value="7">@Strings.DialBurgundy</listEntry>
+            <listEntry value="0">@Strings.DialObsidian</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.IndexStyle" title="@Strings.IndexStyleTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.IdxBaton</listEntry>
+            <listEntry value="1">@Strings.IdxArabicFull</listEntry>
+            <listEntry value="2">@Strings.IdxCardinal</listEntry>
+            <listEntry value="3">@Strings.IdxRoman</listEntry>
+            <listEntry value="4">@Strings.IdxDiver</listEntry>
+            <listEntry value="5">@Strings.IdxFlieger</listEntry>
+            <listEntry value="6">@Strings.IdxWedge</listEntry>
+            <listEntry value="7">@Strings.IdxMinimal</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.IndexColor" title="@Strings.IndexColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.IdxColWhite</listEntry>
+            <listEntry value="1">@Strings.IdxColSilver</listEntry>
+            <listEntry value="2">@Strings.IdxColBlack</listEntry>
+            <listEntry value="3">@Strings.IdxColGold</listEntry>
+            <listEntry value="4">@Strings.IdxColOrange</listEntry>
+            <listEntry value="5">@Strings.IdxColCyan</listEntry>
+            <listEntry value="6">@Strings.IdxColMint</listEntry>
+            <listEntry value="7">@Strings.IdxColRed</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.SubdialRingColor" title="@Strings.SubRingColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SubRingSteel</listEntry>
+            <listEntry value="1">@Strings.SubRingSilver</listEntry>
+            <listEntry value="2">@Strings.SubRingBlack</listEntry>
+            <listEntry value="3">@Strings.SubRingGold</listEntry>
+            <listEntry value="4">@Strings.SubRingOrange</listEntry>
+            <listEntry value="5">@Strings.SubRingCyan</listEntry>
+            <listEntry value="6">@Strings.SubRingGreen</listEntry>
+            <listEntry value="7">@Strings.SubRingRed</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.TopTextColor" title="@Strings.TopTextColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.TxtColAuto</listEntry>
+            <listEntry value="1">@Strings.TxtColWhite</listEntry>
+            <listEntry value="2">@Strings.TxtColBlack</listEntry>
+            <listEntry value="3">@Strings.TxtColSilver</listEntry>
+            <listEntry value="4">@Strings.TxtColGold</listEntry>
+            <listEntry value="5">@Strings.TxtColOrange</listEntry>
+            <listEntry value="6">@Strings.TxtColCyan</listEntry>
+            <listEntry value="7">@Strings.TxtColGreen</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.SubTextColor" title="@Strings.SubTextColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.TxtColAuto</listEntry>
+            <listEntry value="1">@Strings.TxtColWhite</listEntry>
+            <listEntry value="2">@Strings.TxtColBlack</listEntry>
+            <listEntry value="3">@Strings.TxtColSilver</listEntry>
+            <listEntry value="4">@Strings.TxtColGold</listEntry>
+            <listEntry value="5">@Strings.TxtColOrange</listEntry>
+            <listEntry value="6">@Strings.TxtColCyan</listEntry>
+            <listEntry value="7">@Strings.TxtColGreen</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.CornerTextColor" title="@Strings.CornerTextColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.TxtColAuto</listEntry>
+            <listEntry value="1">@Strings.TxtColWhite</listEntry>
+            <listEntry value="2">@Strings.TxtColBlack</listEntry>
+            <listEntry value="3">@Strings.TxtColSilver</listEntry>
+            <listEntry value="4">@Strings.TxtColGold</listEntry>
+            <listEntry value="5">@Strings.TxtColOrange</listEntry>
+            <listEntry value="6">@Strings.TxtColCyan</listEntry>
+            <listEntry value="7">@Strings.TxtColGreen</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.HandStyle" title="@Strings.HandStyleTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.HandSkeleton</listEntry>
+            <listEntry value="1">@Strings.HandDauphine</listEntry>
+            <listEntry value="2">@Strings.HandMercedes</listEntry>
+            <listEntry value="3">@Strings.HandSnowflake</listEntry>
+            <listEntry value="4">@Strings.HandCathedral</listEntry>
+            <listEntry value="5">@Strings.HandBaton</listEntry>
+            <listEntry value="6">@Strings.HandSyringe</listEntry>
+            <listEntry value="7">@Strings.HandBroadArrow</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.HandColor" title="@Strings.HandColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.HandColAuto</listEntry>
+            <listEntry value="1">@Strings.HandColSilver</listEntry>
+            <listEntry value="2">@Strings.HandColWhite</listEntry>
+            <listEntry value="3">@Strings.HandColBlack</listEntry>
+            <listEntry value="4">@Strings.HandColBlued</listEntry>
+            <listEntry value="5">@Strings.HandColGold</listEntry>
+            <listEntry value="6">@Strings.HandColRoseGold</listEntry>
+            <listEntry value="7">@Strings.HandColOrange</listEntry>
+            <listEntry value="8">@Strings.HandColCyan</listEntry>
+            <listEntry value="9">@Strings.HandColRed</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.SecondStyle" title="@Strings.SecondStyleTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SecNeedle</listEntry>
+            <listEntry value="1">@Strings.SecLollipop</listEntry>
+            <listEntry value="2">@Strings.SecArrow</listEntry>
+            <listEntry value="3">@Strings.SecRing</listEntry>
+            <listEntry value="4">@Strings.SecLightning</listEntry>
+            <listEntry value="5">@Strings.SecDualTone</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.AccentColor" title="@Strings.AccentColorTitle">
         <settingConfig type="list">
             <listEntry value="16737792">@Strings.ColorOrange</listEntry>
             <listEntry value="49151">@Strings.ColorCyan</listEntry>
             <listEntry value="65382">@Strings.ColorGreen</listEntry>
             <listEntry value="16724787">@Strings.ColorRed</listEntry>
+            <listEntry value="16777215">@Strings.ColorWhite</listEntry>
+            <listEntry value="14201444">@Strings.ColorGold</listEntry>
+            <listEntry value="16758784">@Strings.ColorAmber</listEntry>
+            <listEntry value="1316895">@Strings.ColorBlack</listEntry>
         </settingConfig>
     </setting>
+
+    <!-- Goals / 목표 -->
     <setting propertyKey="@Properties.WeeklyGoalKm" title="@Strings.WeeklyGoalTitle">
         <settingConfig type="numeric" min="5" max="200"/>
     </setting>

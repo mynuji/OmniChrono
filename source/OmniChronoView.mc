@@ -45,6 +45,24 @@ class OmniChronoView extends WatchUi.WatchFace {
     private var _weeklyGoalKm as Float = 40.0f;
     private var _stepGoal as Number = 10000;
 
+    // 디자인 & 색상 커스터마이징 설정 (v1.1.0)
+    private var _dialColorId as Number = 0;
+    private var _indexStyleId as Number = 0;
+    private var _indexColorId as Number = 1;
+    private var _subRingColorId as Number = 0;
+    private var _topTextColorId as Number = 0;
+    private var _subTextColorId as Number = 0;
+    private var _cornerTextColorId as Number = 0;
+    private var _handStyleId as Number = 0;
+    private var _handColorId as Number = 0;
+    private var _secondStyleId as Number = 0;
+    private var _isLightDial as Boolean = false;
+    private var _useStaticDial as Boolean = true;
+    private var _dialBufDirty as Boolean = true;
+    private var _customDialRef as Graphics.BufferedBitmapReference? = null;
+    private var _hasBufferedBitmap as Boolean = false;
+    private var _layoutReady as Boolean = false;
+
     // 해상도별 커스텀 폰트 (BMFont)
     private var _fontMicro as Graphics.FontType = Graphics.FONT_XTINY;
     private var _fontSmall as Graphics.FontType = Graphics.FONT_XTINY;
@@ -99,13 +117,57 @@ class OmniChronoView extends WatchUi.WatchFace {
     private var _cachedWeeklyIconY as Number = 0;
     private var _cachedWeeklyIconCX as Number = 0;
     private var _cachedWeeklyIconCY as Number = 0;
-    private var _cachedWeeklyIconXform as Graphics.AffineTransform? = null;
+    private var _cachedWeeklyIconOpts as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode } or { :transform as Graphics.AffineTransform } or Null = null;
     private var _cachedWeeklyOffDeg as Number = 0;
 
     private var _cachedStepsVal as Number = -1;
     private var _cachedStepStr as String = "0";
+    private var _cachedStepFont as Graphics.FontType = Graphics.FONT_SMALL;
     private var _cachedGoalVal as Number = -1;
     private var _cachedGoalStr as String = "10k";
+
+    // 추가 8Hz 핫루프 텍스트·폭·변환행렬·RGBA 캐시 (초당 8회 문자열 포맷·폭 측정·힙 할당 제거)
+    private var _cachedTempStr as String = "";
+    private var _cachedTempW as Number = 0;
+    private var _cachedBbVal as Number = -999;
+    private var _cachedBbStr as String = "--";
+    private var _cachedBbW as Number = 0;
+    private var _cachedRecText as String = "";
+    private var _cachedRecW as Number = 0;
+    private var _cachedVo2Val as Number = -1;
+    private var _cachedVo2Str as String = "";
+    private var _cachedHrVal as Number = -999;
+    private var _cachedHrStr as String = "--";
+    private var _cachedHrW as Number = 0;
+    private var _cachedSunTime as String = "";
+    private var _cachedSunAmPm as String = "";
+    private var _cachedSunFullStr as String = "";
+    private var _cachedSunW as Number = 0;
+    private var _cachedBatPct as Number = -1;
+    private var _cachedBatStr as String = "";
+    private var _cachedDualCity as String = "";
+    private var _cachedDualCityFont as Graphics.FontType = Graphics.FONT_XTINY;
+    private var _cachedDualTime as String = "";
+    private var _cachedDualAmPm as String = "";
+    private var _cachedDualFullTime as String = "";
+    private var _cachedHrAreaFillDark as Number? = null;
+    private var _cachedHrAreaFillLight as Number? = null;
+    private var _cachedHrAngleStep as Number = -99999;
+    private var _cachedHrOpts as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode } or { :transform as Graphics.AffineTransform } or Null = null;
+    private var _cachedMnAngleStep as Number = -99999;
+    private var _cachedMnOpts as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode } or { :transform as Graphics.AffineTransform } or Null = null;
+    private var _lowBatDarkOverride as Boolean = false;
+
+    // 8Hz 핫루프용 텍스트 색상 캐시 (설정/저배터리 전환 시 1회만 갱신)
+    private var _colTopText as Number = 0xF2F5F8;
+    private var _colWeeklyText as Number = 0xC8D0DC;
+    private var _colSubMain as Number = 0xAEB6C2;
+    private var _colSubMuted as Number = 0x8C95A2;
+    private var _colSubMuted6 as Number = 0x767E8A;
+    private var _colCornerMain as Number = 0xB4BCC8;
+    private var _colCornerFrame as Number = 0x9AA4B0;
+    private var _colDualCity as Number = 0x8A94A0;
+    private var _colDualTime as Number = 0xC2CAD6;
 
     // 기하학 좌표 (generate_assets.swift 비율과 1:1 일치 — onLayout에서 1회 산출)
     private var _w as Number = 454;
@@ -133,31 +195,51 @@ class OmniChronoView extends WatchUi.WatchFace {
         reloadSettings();
     }
 
+    private function safeGetProp(key as String) as Object? {
+        try {
+            return Properties.getValue(key);
+        } catch (ex) {
+            return null;
+        }
+    }
+
     function reloadSettings() as Void {
-        var dz = Properties.getValue("DualZone");
+        var dz = safeGetProp("DualZone");
         if (dz instanceof Number && isValidDualZone(dz)) {
             _dualZone = dz;
         } else {
             _dualZone = 0;
         }
 
-        var lang = Properties.getValue("Language");
+        var lang = safeGetProp("Language");
         if (lang instanceof Number && lang >= 0 && lang <= 7) {
             _language = lang;
         } else {
             _language = 0;
         }
 
-        var tf = Properties.getValue("TimeFormat");
+        var tf = safeGetProp("TimeFormat");
         _timeFormat = (tf instanceof Number && tf == 1) ? 1 : 0;
 
-        var tu = Properties.getValue("TempUnit");
+        var tu = safeGetProp("TempUnit");
         _tempUnit = (tu instanceof Number && tu == 1) ? 1 : 0;
 
-        var sm = Properties.getValue("SecondMode");
+        var sm = safeGetProp("SecondMode");
         _secondMode = (sm instanceof Number && sm == 0) ? 0 : 1;
 
-        var c = Properties.getValue("AccentColor");
+        // 테마 프리셋 신규 선택 감지 시 11개 디자인·색상 항목 일괄 자동 적용
+        var presetId = ThemeConfig.clampId(safeGetProp("DesignPreset"), ThemeConfig.PRESET_DATA.size(), 0);
+        var lastPreset = ThemeConfig.loadLastAppliedPreset();
+        if (presetId >= 1 && presetId != lastPreset) {
+            ThemeConfig.applyPresetToProperties(presetId);
+            lastPreset = presetId;
+        } else if (presetId == 0 && lastPreset != 0) {
+            ThemeConfig.saveLastAppliedPreset(0);
+            lastPreset = 0;
+        }
+
+        var prevAccent = _accentColor;
+        var c = safeGetProp("AccentColor");
         if (c instanceof Number) {
             var masked = c & 0xFFFFFF;
             _accentColor = (masked != 0) ? masked : 0xFF6600;
@@ -165,7 +247,7 @@ class OmniChronoView extends WatchUi.WatchFace {
             _accentColor = 0xFF6600;
         }
 
-        var s = Properties.getValue("ShowSecondHand");
+        var s = safeGetProp("ShowSecondHand");
         if (s instanceof Number) {
             _showSeconds = (s != 0);
         } else if (s instanceof Boolean) {
@@ -174,7 +256,7 @@ class OmniChronoView extends WatchUi.WatchFace {
             _showSeconds = true;
         }
 
-        var g = Properties.getValue("WeeklyGoalKm");
+        var g = safeGetProp("WeeklyGoalKm");
         if (g instanceof Number) {
             var clampedKm = g;
             if (clampedKm < 1) { clampedKm = 1; }
@@ -184,7 +266,7 @@ class OmniChronoView extends WatchUi.WatchFace {
             _weeklyGoalKm = 40.0f;
         }
 
-        var sg = Properties.getValue("StepGoal");
+        var sg = safeGetProp("StepGoal");
         if (sg instanceof Number) {
             var clampedSteps = sg;
             if (clampedSteps < 100) { clampedSteps = 100; }
@@ -194,8 +276,72 @@ class OmniChronoView extends WatchUi.WatchFace {
             _stepGoal = 10000;
         }
 
+        // 디자인 & 색상 커스터마이징 설정 로드 + 바탕화면↔눈금 동일 색상 자동 차단 보정
+        var newDial    = ThemeConfig.clampId(safeGetProp("DialColor"),        ThemeConfig.DIAL_HEX.size(), 0);
+        var newIdxSty  = ThemeConfig.clampId(safeGetProp("IndexStyle"),       ThemeConfig.INDEX_STYLE_NAMES.size(), 0);
+        var rawIdxCol  = ThemeConfig.clampId(safeGetProp("IndexColor"),       ThemeConfig.INDEX_COLOR_HEX.size(), 1);
+        var safeIdxCol = ThemeConfig.resolveSafeIndexColor(newDial, rawIdxCol);
+        if (safeIdxCol != rawIdxCol) {
+            try {
+                Properties.setValue("IndexColor", safeIdxCol);
+            } catch (ex) {
+            }
+        }
+        var newSubRing = ThemeConfig.clampId(safeGetProp("SubdialRingColor"), ThemeConfig.SUBDIAL_RING_HEX.size(), 0);
+
+        if (newDial != _dialColorId || newIdxSty != _indexStyleId || safeIdxCol != _indexColorId ||
+            newSubRing != _subRingColorId || _accentColor != prevAccent) {
+            _dialBufDirty = true;
+        }
+
+        _dialColorId       = newDial;
+        _indexStyleId      = newIdxSty;
+        _indexColorId      = safeIdxCol;
+        _subRingColorId    = newSubRing;
+        _topTextColorId    = ThemeConfig.clampId(safeGetProp("TopTextColor"),    ThemeConfig.TEXT_COLOR_HEX.size(), 0);
+        _subTextColorId    = ThemeConfig.clampId(safeGetProp("SubTextColor"),    ThemeConfig.TEXT_COLOR_HEX.size(), 0);
+        _cornerTextColorId = ThemeConfig.clampId(safeGetProp("CornerTextColor"), ThemeConfig.TEXT_COLOR_HEX.size(), 0);
+        _handStyleId       = ThemeConfig.clampId(safeGetProp("HandStyle"),       ThemeConfig.HAND_STYLE_NAMES.size(), 0);
+        _handColorId       = ThemeConfig.clampId(safeGetProp("HandColor"),       ThemeConfig.HAND_COLOR_NAMES.size(), 0);
+        _secondStyleId     = ThemeConfig.clampId(safeGetProp("SecondStyle"),     ThemeConfig.SECOND_STYLE_NAMES.size(), 0);
+        _isLightDial       = ThemeConfig.isLightDial(_dialColorId);
+        _useStaticDial     = ThemeConfig.isDefaultStaticDial(_dialColorId, _indexStyleId, _indexColorId, _subRingColorId);
+
+        // 프리셋 적용 후 사용자가 개별 디자인 항목을 수정한 경우 프리셋 상태를 P0. Custom으로 자동 동기화
+        if (presetId >= 1 && !ThemeConfig.matchesPreset(
+            presetId, _dialColorId, _indexStyleId, _indexColorId, _subRingColorId,
+            _topTextColorId, _subTextColorId, _cornerTextColorId,
+            _handStyleId, _handColorId, _secondStyleId, _accentColor
+        )) {
+            try {
+                Properties.setValue("DesignPreset", 0);
+            } catch (ex) {
+            }
+            ThemeConfig.saveLastAppliedPreset(0);
+        }
+
         _data.configure(_language, _timeFormat, _tempUnit);
+        refreshResolvedColors();
+        if (_layoutReady) {
+            syncHandBitmaps();
+            if (_dialBufDirty) {
+                rebuildDialCache();
+            }
+        }
         syncSweepTimer();
+    }
+
+    private function refreshResolvedColors() as Void {
+        var effDialId = _lowBatDarkOverride ? 0 : _dialColorId;
+        _colTopText     = ThemeConfig.resolveTextColor(_topTextColorId,    effDialId, 0xF2F5F8, 0x111827);
+        _colWeeklyText  = ThemeConfig.resolveTextColor(_topTextColorId,    effDialId, 0xC8D0DC, 0x1F2937);
+        _colSubMain     = ThemeConfig.resolveTextColor(_subTextColorId,    effDialId, 0xAEB6C2, 0x111827);
+        _colSubMuted    = ThemeConfig.resolveTextColor(_subTextColorId,    effDialId, 0x8C95A2, 0x4B5563);
+        _colSubMuted6   = ThemeConfig.resolveTextColor(_subTextColorId,    effDialId, 0x767E8A, 0x4B5563);
+        _colCornerMain  = ThemeConfig.resolveTextColor(_cornerTextColorId, effDialId, 0xB4BCC8, 0x1F2937);
+        _colCornerFrame = ThemeConfig.resolveTextColor(_cornerTextColorId, effDialId, 0x9AA4B0, 0x374151);
+        _colDualCity    = ThemeConfig.resolveTextColor(_cornerTextColorId, effDialId, 0x8A94A0, 0x4B5563);
+        _colDualTime    = ThemeConfig.resolveTextColor(_cornerTextColorId, effDialId, 0xC2CAD6, 0x111827);
     }
 
     function shutdown() as Void {
@@ -217,8 +363,8 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     private function syncSweepTimer() as Void {
-        // 저배터리(15% 이하)에서는 자동으로 8Hz 스윕을 1Hz 틱으로 낮춰 배터리 보호
-        var shouldRun = _isVisible && !_isSleeping && !_handsHidden && _showSeconds && (_secondMode == 1) && !_data.isLowBattery();
+        // 저배터리(15% 이하)에서는 초침·스윕 타이머 자동 중단으로 배터리 보호
+        var shouldRun = _isVisible && !_isSleeping && !_handsHidden && _showSeconds && (_secondMode == 1) && !_data.isLowBatteryFast();
         if (shouldRun && !_sweepTimerRunning) {
             if (_sweepTimer == null) {
                 _sweepTimer = new Timer.Timer();
@@ -251,7 +397,7 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     function onSweepTick() as Void {
-        if (_isSleeping || !_isVisible || _handsHidden || _data.isLowBattery()) {
+        if (_isSleeping || !_isVisible || _handsHidden || _data.isLowBatteryFast()) {
             stopSweepTimer();
             return;
         }
@@ -396,18 +542,35 @@ class OmniChronoView extends WatchUi.WatchFace {
         _hasSetStroke      = (dc has :setStroke);
         _hasBilinear       = (Graphics has :FILTER_MODE_BILINEAR);
         _hasDrawBitmap2    = (dc has :drawBitmap2) && (Graphics has :AffineTransform);
+        _hasBufferedBitmap = (Graphics has :createBufferedBitmap);
 
         var ds = System.getDeviceSettings();
         _requiresBurnInProtection = (ds != null && (ds has :requiresBurnInProtection)) ? ds.requiresBurnInProtection : true;
 
         _cachedHrPolyVersion = -1;
         _cachedWeeklyKm = -1.0f;
+        _cachedTempStr = "";
+        _cachedBbVal = -999;
+        _cachedRecText = "";
+        _cachedVo2Val = -1;
+        _cachedHrVal = -999;
+        _cachedStepsVal = -1;
+        _cachedSunTime = "";
+        _cachedSunAmPm = "";
+        _cachedSunFullStr = "";
+        _cachedBatPct = -1;
+        _cachedDualCity = "";
+        _cachedWeeklyIconOpts = null;
+        _cachedHrAngleStep = -99999;
+        _cachedMnAngleStep = -99999;
+        _cachedHrOpts = null;
+        _cachedMnOpts = null;
 
         loadAssets();
-        if (_dialBg != null) {
-            _bgX = (_w - _dialBg.getWidth()) / 2;
-            _bgY = (_h - _dialBg.getHeight()) / 2;
-        }
+        _layoutReady = true;
+        syncHandBitmaps();
+        _dialBufDirty = true;
+        rebuildDialCache();
     }
 
     private function loadAssets() as Void {
@@ -423,11 +586,6 @@ class OmniChronoView extends WatchUi.WatchFace {
         _vecFontWeekly = loadVectorFont(weeklyPx);
         _vecFontVo2    = loadVectorFont(vo2Px);
 
-        _dialBg         = WatchUi.loadResource(Rez.Drawables.DialBg) as Graphics.BitmapType;
-        _handHour       = WatchUi.loadResource(Rez.Drawables.HandHour) as Graphics.BitmapType;
-        _handMin        = WatchUi.loadResource(Rez.Drawables.HandMin) as Graphics.BitmapType;
-        _handHourShadow = WatchUi.loadResource(Rez.Drawables.HandHourShadow) as Graphics.BitmapType;
-        _handMinShadow  = WatchUi.loadResource(Rez.Drawables.HandMinShadow) as Graphics.BitmapType;
         _wxSun          = WatchUi.loadResource(Rez.Drawables.WxSun) as Graphics.BitmapType;
         _wxPartly       = WatchUi.loadResource(Rez.Drawables.WxPartly) as Graphics.BitmapType;
         _wxCloud        = WatchUi.loadResource(Rez.Drawables.WxCloud) as Graphics.BitmapType;
@@ -439,6 +597,84 @@ class OmniChronoView extends WatchUi.WatchFace {
         _icHeart        = WatchUi.loadResource(Rez.Drawables.IcHeart) as Graphics.BitmapType;
         _icSteps        = WatchUi.loadResource(Rez.Drawables.IcSteps) as Graphics.BitmapType;
         _icRecov        = WatchUi.loadResource(Rez.Drawables.IcRecov) as Graphics.BitmapType;
+    }
+
+    // 커스텀 바늘/밝은 다이얼 사용 시 미사용 바늘 비트맵 4종을 해제하여 Graphics Pool 절약
+    private function syncHandBitmaps() as Void {
+        var effLight = _isLightDial && !_lowBatDarkOverride;
+        var needBmpHands = (_handStyleId == 0 && _handColorId == 0 && !effLight);
+        if (needBmpHands) {
+            if (_handHour == null) {
+                try {
+                    _handHour       = WatchUi.loadResource(Rez.Drawables.HandHour) as Graphics.BitmapType;
+                    _handMin        = WatchUi.loadResource(Rez.Drawables.HandMin) as Graphics.BitmapType;
+                    _handHourShadow = WatchUi.loadResource(Rez.Drawables.HandHourShadow) as Graphics.BitmapType;
+                    _handMinShadow  = WatchUi.loadResource(Rez.Drawables.HandMinShadow) as Graphics.BitmapType;
+                } catch (ex) {
+                    _handHour = null;
+                    _handMin = null;
+                    _handHourShadow = null;
+                    _handMinShadow = null;
+                }
+            }
+        } else {
+            _handHour = null;
+            _handMin = null;
+            _handHourShadow = null;
+            _handMinShadow = null;
+            _cachedHrOpts = null;
+            _cachedMnOpts = null;
+        }
+    }
+
+    // 기본 정적 다이얼(_dialBg)과 커스텀 다이얼 오프스크린 버퍼(_customDialRef)를 상호 배타적으로 관리 (Graphics Pool 절약)
+    private function rebuildDialCache() as Void {
+        _dialBufDirty = false;
+        var effDialId  = _lowBatDarkOverride ? 0 : _dialColorId;
+        var effIdxCol  = _lowBatDarkOverride ? ThemeConfig.resolveSafeIndexColor(0, _indexColorId) : _indexColorId;
+        var useStatic  = _useStaticDial && !_lowBatDarkOverride;
+
+        if (useStatic) {
+            _customDialRef = null;
+            if (_dialBg == null) {
+                try {
+                    _dialBg = WatchUi.loadResource(Rez.Drawables.DialBg) as Graphics.BitmapType;
+                } catch (ex) {
+                    _dialBg = null;
+                }
+            }
+            if (_dialBg != null) {
+                _bgX = (_w - _dialBg.getWidth()) / 2;
+                _bgY = (_h - _dialBg.getHeight()) / 2;
+            }
+            return;
+        }
+
+        // 커스텀 다이얼 활성화: 기본 비트맵 해제 후 단일 BufferedBitmap에 1회 합성
+        _dialBg = null;
+        if (_hasBufferedBitmap) {
+            try {
+                if (_customDialRef == null) {
+                    _customDialRef = Graphics.createBufferedBitmap({ :width => _w, :height => _h });
+                }
+                var ref = _customDialRef;
+                if (ref != null) {
+                    var bmp = ref.get();
+                    if (bmp instanceof Graphics.BufferedBitmap) {
+                        var bdc = bmp.getDc();
+                        DialRenderer.drawCustomDial(
+                            bdc, _w, _h, _cx, _cy, _r,
+                            _subR, _sub9X, _sub9Y, _sub3X, _sub3Y, _sub6X, _sub6Y,
+                            effDialId, _indexStyleId, effIdxCol, _subRingColorId,
+                            _accentColor, _fontSmall, _fontMicro, _hasAntiAlias
+                        );
+                        return;
+                    }
+                }
+            } catch (ex) {
+                _customDialRef = null;
+            }
+        }
     }
 
     private function loadVectorFont(pxSize as Number) as Graphics.VectorFont? {
@@ -481,30 +717,66 @@ class OmniChronoView extends WatchUi.WatchFace {
             dc.setAntiAlias(true);
         }
 
-        // 배터리 충전/방전 상태 변화에 따라 8Hz 스윕 <-> 1Hz 절전 자동 동기화
+        // 저배터리(15% 이하) 상태 갱신 (15초 TTL 캐시) 및 AMOLED 밝은 다이얼 자동 다크 절전 전환
+        var isLowBat = _data.isLowBattery();
+        var wantDarkOverride = isLowBat && _requiresBurnInProtection && _isLightDial;
+        if (wantDarkOverride != _lowBatDarkOverride) {
+            _lowBatDarkOverride = wantDarkOverride;
+            _dialBufDirty = true;
+            refreshResolvedColors();
+            syncHandBitmaps();
+        }
         syncSweepTimer();
 
-        // --- 1. 고해상도 정적 다이얼 바탕 이미지 ---
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
-        if (_dialBg != null) {
-            dc.drawBitmap(_bgX, _bgY, _dialBg);
+        var effDialId = _lowBatDarkOverride ? 0 : _dialColorId;
+        var effLight  = _isLightDial && !_lowBatDarkOverride;
+        var useStatic = _useStaticDial && !_lowBatDarkOverride;
+
+        // --- 1. 다이얼 바탕 (기본 정적 비트맵 또는 커스텀 캐시 버퍼 / 폴백 직그리기) ---
+        if (_dialBufDirty) {
+            rebuildDialCache();
+        }
+        if (useStatic) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.clear();
+            if (_dialBg != null) {
+                dc.drawBitmap(_bgX, _bgY, _dialBg);
+            }
+        } else {
+            var drewBuf = false;
+            var ref = _customDialRef;
+            if (ref != null) {
+                var bmp = ref.get();
+                if (bmp instanceof Graphics.BufferedBitmap) {
+                    dc.drawBitmap(0, 0, bmp);
+                    drewBuf = true;
+                }
+            }
+            if (!drewBuf) {
+                var effIdxCol = _lowBatDarkOverride ? ThemeConfig.resolveSafeIndexColor(0, _indexColorId) : _indexColorId;
+                DialRenderer.drawCustomDial(
+                    dc, _w, _h, _cx, _cy, _r,
+                    _subR, _sub9X, _sub9Y, _sub3X, _sub3Y, _sub6X, _sub6Y,
+                    effDialId, _indexStyleId, effIdxCol, _subRingColorId,
+                    _accentColor, _fontSmall, _fontMicro, _hasAntiAlias
+                );
+            }
         }
 
         // --- 2. 동적 데이터 오버레이 ---
-        drawTopWeeklyArc(dc);
-        drawTopDateWeather(dc, mainGreg);
-        drawSubdial9BodyBatt(dc);
-        drawSubdial3HeartRate(dc);
-        drawSubdial6StepsSun(dc);
-        drawBatteryCorner(dc);
-        drawDualTimeCorner(dc);
+        drawTopWeeklyArc(dc, effDialId, effLight);
+        drawTopDateWeather(dc, mainGreg, effDialId);
+        drawSubdial9BodyBatt(dc, effDialId);
+        drawSubdial3HeartRate(dc, effDialId, effLight);
+        drawSubdial6StepsSun(dc, effDialId, effLight);
+        drawBatteryCorner(dc, effDialId);
+        drawDualTimeCorner(dc, effDialId);
 
         // --- 3. 바늘 일시 숨김 모드: 시침·분침·초침을 숨기고 중앙 피벗 핀만 표시 ---
         if (_handsHidden) {
             var pinR = (_r * 0.018f).toNumber();
             if (pinR < 3) { pinR = 3; }
-            dc.setColor(0x6E7682, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(effLight ? 0x374151 : 0x6E7682, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(_cx, _cy, pinR);
             dc.setColor(0x181A1E, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(_cx, _cy, pinR - 1);
@@ -521,18 +793,23 @@ class OmniChronoView extends WatchUi.WatchFace {
         var minAngle  = (minPart  * (Math.PI / 30.0d)).toFloat();
         var secAngle  = (secPart  * (Math.PI / 30.0d)).toFloat();
 
-        if (!drawRotatedBitmapHand(dc, _handHour, _handHourShadow, hourAngle, HOUR_PIVOT_RATIO_Y, _hrDx, _hrDy)) {
-            drawHollowVectorHand(dc, hourAngle, _r * 0.64f, _r * 0.062f, false);
-        }
-        if (!drawRotatedBitmapHand(dc, _handMin, _handMinShadow, minAngle, MIN_PIVOT_RATIO_Y, _mnDx, _mnDy)) {
-            drawHollowVectorHand(dc, minAngle, _r * 0.90f, _r * 0.050f, false);
+        if (_handStyleId == 0 && _handColorId == 0 && !effLight) {
+            if (!drawRotatedBitmapHand(dc, _handHour, _handHourShadow, hourAngle, HOUR_PIVOT_RATIO_Y, _hrDx, _hrDy, false)) {
+                HandRenderer.drawHand(dc, _cx, _cy, hourAngle, _r * 0.62f, _r * 0.056f, 0, 0, false, false, _hrDx, _hrDy, _hasCreateColor, _hasSetFill);
+            }
+            if (!drawRotatedBitmapHand(dc, _handMin, _handMinShadow, minAngle, MIN_PIVOT_RATIO_Y, _mnDx, _mnDy, true)) {
+                HandRenderer.drawHand(dc, _cx, _cy, minAngle, _r * 0.88f, _r * 0.045f, 0, 0, true, false, _mnDx, _mnDy, _hasCreateColor, _hasSetFill);
+            }
+        } else {
+            HandRenderer.drawHand(dc, _cx, _cy, hourAngle, _r * 0.62f, _r * 0.056f, _handStyleId, _handColorId, false, effLight, _hrDx, _hrDy, _hasCreateColor, _hasSetFill);
+            HandRenderer.drawHand(dc, _cx, _cy, minAngle,  _r * 0.88f, _r * 0.045f, _handStyleId, _handColorId, true,  effLight, _mnDx, _mnDy, _hasCreateColor, _hasSetFill);
         }
 
-        // --- 5. 초침 (MIP 절전 시 초침만 숨김) + 중앙 메탈릭/오렌지 캡 ---
-        if (_showSeconds && !_isSleeping) {
-            drawSecondHand(dc, secAngle);
+        // --- 5. 초침 (6종 디자인, 절전·저배터리(<=15%) 시 자동 숨김) + 중앙 메탈릭/강조 캡 ---
+        if (_showSeconds && !_isSleeping && !isLowBat) {
+            HandRenderer.drawSecondHand(dc, _cx, _cy, _r, secAngle, _secondStyleId, _accentColor, effLight, _hasCreateColor, _hasSetStroke, _hasSetFill);
         }
-        drawCenterCap(dc);
+        drawCenterCap(dc, effLight);
     }
 
     // 단일 연속 초(0..86400) 계산: 시침·분침·초침이 같은 연속 기준을 공유해 분 경계(59->00) 역전 원천 차단
@@ -614,7 +891,7 @@ class OmniChronoView extends WatchUi.WatchFace {
     // ========================================================================
     // 1. 상단 주간 러닝 거리 아크 (2배 굵기, 바깥쪽 확장: 0.853R) + 확대된 주간 목표 텍스트/아이콘
     // ========================================================================
-    private function drawTopWeeklyArc(dc as Dc) as Void {
+    private function drawTopWeeklyArc(dc as Dc, effDialId as Number, effLight as Boolean) as Void {
         var arcR = (_r * 0.853f).toNumber();
         var rawRatio = _data.weeklyRunKm / _weeklyGoalKm;
         var goalMet = (rawRatio >= 1.0f);
@@ -630,14 +907,14 @@ class OmniChronoView extends WatchUi.WatchFace {
         if (sweep < 3) { sweep = 3; }
         if (sweep > 108) { sweep = 108; }
 
-        // 남은 미달성 구간: 연한 회색 점선 아크 (144 - sweep -> 36)
+        // 남은 미달성 구간: 점선 아크 (step=9로 8Hz drawArc 호출 추가 절감)
         var remStart = 144 - sweep - 2;
         if (remStart > 36) {
             var dashW = (penW > 3) ? (penW - 2) : penW;
             dc.setPenWidth(dashW);
-            dc.setColor(0x4E5664, Graphics.COLOR_TRANSPARENT);
-            for (var deg = remStart; deg > 37; deg -= 5) {
-                var endD = deg - 2;
+            dc.setColor(effLight ? 0xAEB8C6 : 0x4E5664, Graphics.COLOR_TRANSPARENT);
+            for (var deg = remStart; deg > 37; deg -= 9) {
+                var endD = deg - 5;
                 if (endD < 36) { endD = 36; }
                 dc.drawArc(_cx, _cy, arcR, Graphics.ARC_CLOCKWISE, deg, endD);
             }
@@ -651,6 +928,16 @@ class OmniChronoView extends WatchUi.WatchFace {
         dc.drawArc(_cx, _cy, arcR, Graphics.ARC_CLOCKWISE, 144, 144 - sweep);
         dc.setPenWidth(1);
 
+        // 숫자형 시 표시(I2 아라비아·I3 카디널·I4 로마·I6 플리거)일 때 주간 거리 아크가 글자 뒷편에 깔리도록 상단 숫자 재출력
+        if (_indexStyleId == 1 || _indexStyleId == 2 || _indexStyleId == 3 || _indexStyleId == 5) {
+            var effIdxCol = _lowBatDarkOverride ? ThemeConfig.resolveSafeIndexColor(0, _indexColorId) : _indexColorId;
+            DialRenderer.drawTopNumericOverlay(
+                dc, _cx, _cy, _r,
+                effDialId, _indexStyleId, effIdxCol, _accentColor,
+                _fontSmall, _fontMicro
+            );
+        }
+
         // 확대(+30%)된 주간 목표 텍스트 ("0.0/40km") + 아크 접선 방향 회전 러닝 아이콘 (값 변경 시에만 재계산)
         var kmNow = _data.weeklyRunKm;
         var textR = (_r * 0.742f).toNumber();
@@ -662,7 +949,7 @@ class OmniChronoView extends WatchUi.WatchFace {
             var kmStr = (kmNow < 0.05f) ? "0" : kmNow.format("%.1f");
             _cachedWeeklyLabel = kmStr + "/" + _weeklyGoalKm.format("%.0f") + "km";
             _cachedWeeklyOffDeg = 0;
-            _cachedWeeklyIconXform = null;
+            _cachedWeeklyIconOpts = null;
             if (vfW != null && _hasDrawRadialText && runIcon != null) {
                 var wPx = dc.getTextWidthInPixels(_cachedWeeklyLabel, vfW).toFloat();
                 var iconW = runIcon.getWidth();
@@ -684,28 +971,22 @@ class OmniChronoView extends WatchUi.WatchFace {
                     var xf = new Graphics.AffineTransform();
                     xf.rotate(iconRotRad);
                     xf.translate(-(iconW.toFloat() / 2.0f), -(iconH.toFloat() / 2.0f));
-                    _cachedWeeklyIconXform = xf;
+                    _cachedWeeklyIconOpts = _hasBilinear
+                        ? { :transform => xf, :filterMode => Graphics.FILTER_MODE_BILINEAR }
+                        : { :transform => xf };
                 }
             }
         }
 
         var label = _cachedWeeklyLabel;
-        dc.setColor(goalMet ? 0x6BE6A0 : 0xC8D0DC, Graphics.COLOR_TRANSPARENT);
+        var weeklyTextCol = goalMet ? (effLight ? 0x15803D : 0x6BE6A0) : _colWeeklyText;
+        dc.setColor(weeklyTextCol, Graphics.COLOR_TRANSPARENT);
         if (vfW != null && _hasDrawRadialText) {
             if (runIcon != null) {
-                var iconXf = _cachedWeeklyIconXform;
-                if (iconXf != null && _hasDrawBitmap2 && _bitmapTransformSupported) {
+                var iconOpts = _cachedWeeklyIconOpts;
+                if (iconOpts != null && _hasDrawBitmap2 && _bitmapTransformSupported) {
                     try {
-                        if (_hasBilinear) {
-                            dc.drawBitmap2(_cachedWeeklyIconCX, _cachedWeeklyIconCY, runIcon, {
-                                :transform  => iconXf,
-                                :filterMode => Graphics.FILTER_MODE_BILINEAR
-                            });
-                        } else {
-                            dc.drawBitmap2(_cachedWeeklyIconCX, _cachedWeeklyIconCY, runIcon, {
-                                :transform => iconXf
-                            });
-                        }
+                        dc.drawBitmap2(_cachedWeeklyIconCX, _cachedWeeklyIconCY, runIcon, iconOpts);
                     } catch (ex) {
                         dc.drawBitmap(_cachedWeeklyIconX, _cachedWeeklyIconY, runIcon);
                     }
@@ -742,15 +1023,16 @@ class OmniChronoView extends WatchUi.WatchFace {
     // ========================================================================
     // 2. 12시 날짜 + 날씨 아이콘 + 기온
     // ========================================================================
-    private function drawTopDateWeather(dc as Dc, now as Gregorian.Info) as Void {
+    private function drawTopDateWeather(dc as Dc, now as Gregorian.Info, effDialId as Number) as Void {
         var dateY = _cy - (_r * 0.505f).toNumber();
         var tempY = _cy - (_r * 0.350f).toNumber();
 
         // 날짜 (선명한 _fontLarge)
         var dateStr = _data.formatDateString(now);
         var weather = _data.getWeatherSummary();
+        var topCol = _colTopText;
 
-        dc.setColor(0xF2F5F8, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(topCol, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             _cx,
             dateY,
@@ -759,10 +1041,14 @@ class OmniChronoView extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
-        // 날씨 아이콘 + 기온 ("☀️ 13°C" — 확대된 아이콘 & _fontLarge)
+        // 날씨 아이콘 + 기온 (폭 캐싱으로 8Hz 중복 측정 제거)
         var tempStr = weather[:temp] as String;
         var wxIcon = getWeatherIconBitmap(weather[:icon] as Symbol);
-        var tempW = dc.getTextWidthInPixels(tempStr, _fontLarge);
+        if (!tempStr.equals(_cachedTempStr)) {
+            _cachedTempStr = tempStr;
+            _cachedTempW = dc.getTextWidthInPixels(tempStr, _fontLarge);
+        }
+        var tempW = _cachedTempW;
 
         if (wxIcon != null) {
             var iconW = wxIcon.getWidth();
@@ -771,7 +1057,7 @@ class OmniChronoView extends WatchUi.WatchFace {
             var totalW = iconW + gap + tempW;
             var startX = _cx - (totalW / 2);
             dc.drawBitmap(startX, tempY - (iconH / 2), wxIcon);
-            dc.setColor(0xF4F7FA, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(topCol, Graphics.COLOR_TRANSPARENT);
             dc.drawText(
                 startX + iconW + gap,
                 tempY,
@@ -780,7 +1066,7 @@ class OmniChronoView extends WatchUi.WatchFace {
                 Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
             );
         } else {
-            dc.setColor(0xF4F7FA, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(topCol, Graphics.COLOR_TRANSPARENT);
             dc.drawText(_cx, tempY, _fontLarge, tempStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
@@ -796,7 +1082,7 @@ class OmniChronoView extends WatchUi.WatchFace {
     // ========================================================================
     // 3. 9시 서브다이얼: ⚡ + 바디 배터리 숫자 + "회복 5h" (간결 구성)
     // ========================================================================
-    private function drawSubdial9BodyBatt(dc as Dc) as Void {
+    private function drawSubdial9BodyBatt(dc as Dc, effDialId as Number) as Void {
         var bb = _data.getBodyBattery();
         var bbVal = (bb != null) ? bb : 0;
         if (bbVal < 0) { bbVal = 0; }
@@ -824,13 +1110,22 @@ class OmniChronoView extends WatchUi.WatchFace {
             dc.setPenWidth(1);
         }
 
-        // 번개 아이콘 + 바디 배터리 숫자 ("⚡ 78")
-        var bbStr = (bb != null) ? bb.format("%d") : "--";
-        var numW = dc.getTextWidthInPixels(bbStr, _fontMedium);
+        // 번개 아이콘 + 바디 배터리 숫자 (문자열·폭 캐싱으로 8Hz 포맷/측정 제거)
+        var bbKey = (bb != null) ? bb : -1;
+        if (_cachedBbVal != bbKey) {
+            _cachedBbVal = bbKey;
+            _cachedBbStr = (bb != null) ? bb.format("%d") : "--";
+            _cachedBbW = dc.getTextWidthInPixels(_cachedBbStr, _fontMedium);
+        }
+        var bbStr = _cachedBbStr;
+        var numW = _cachedBbW;
         var numY = _sub9Y - (_subR * 0.14f).toNumber();
         var bolt = _icBolt;
 
-        dc.setColor(0xAEB6C2, Graphics.COLOR_TRANSPARENT);
+        var subMainCol = _colSubMain;
+        var subMutedCol = _colSubMuted;
+
+        dc.setColor(subMainCol, Graphics.COLOR_TRANSPARENT);
         if (bolt != null) {
             var bw = bolt.getWidth();
             var bh = bolt.getHeight();
@@ -842,19 +1137,22 @@ class OmniChronoView extends WatchUi.WatchFace {
             dc.drawText(_sub9X, numY, _fontMedium, bbStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
-        // 회복 시간 (한/일/중: "회복 5h", 영문/기타: 모래시계 아이콘 + "5h")
+        // 회복 시간 (폭 캐싱)
         var recDisp = _data.getRecoveryDisplay();
         var recUseIcon = recDisp[:useIcon] as Boolean;
         var recText = recDisp[:text] as String;
         var recY = _sub9Y + (_subR * 0.30f).toNumber();
         var recIcon = _icRecov;
-        dc.setColor(0x8C95A2, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(subMutedCol, Graphics.COLOR_TRANSPARENT);
         if (recUseIcon && recIcon != null) {
+            if (!recText.equals(_cachedRecText)) {
+                _cachedRecText = recText;
+                _cachedRecW = dc.getTextWidthInPixels(recText, _fontMicro);
+            }
             var rw = recIcon.getWidth();
             var rh = recIcon.getHeight();
             var rGap = 4;
-            var rTextW = dc.getTextWidthInPixels(recText, _fontMicro);
-            var rx = _sub9X - ((rw + rGap + rTextW) / 2);
+            var rx = _sub9X - ((rw + rGap + _cachedRecW) / 2);
             dc.drawBitmap(rx, recY - (rh / 2), recIcon);
             dc.drawText(rx + rw + rGap, recY, _fontMicro, recText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
@@ -880,7 +1178,7 @@ class OmniChronoView extends WatchUi.WatchFace {
         return 0xD94038;
     }
 
-    private function drawSubdial3HeartRate(dc as Dc) as Void {
+    private function drawSubdial3HeartRate(dc as Dc, effDialId as Number, effLight as Boolean) as Void {
         // 상단 정중앙(90°) 120° 대칭 VO2 MAX 동적 아크 게이지 (150° 시작 -> 30° 종료) + 내부 곡선 라벨
         var vo2 = _data.getVo2Max();
         if (vo2 != null) {
@@ -902,6 +1200,10 @@ class OmniChronoView extends WatchUi.WatchFace {
             dc.drawArc(_sub3X, _sub3Y, vo2ArcR, Graphics.ARC_CLOCKWISE, 150, 150 - vo2Sweep);
             dc.setPenWidth(1);
 
+            if (_cachedVo2Val != vo2) {
+                _cachedVo2Val = vo2;
+                _cachedVo2Str = (_vecFontVo2 != null && _hasDrawRadialText) ? ("VO2 MAX " + vo2.format("%d")) : ("VO2 " + vo2.format("%d"));
+            }
             dc.setColor(vo2Color, Graphics.COLOR_TRANSPARENT);
             var vfV = _vecFontVo2;
             if (vfV != null && _hasDrawRadialText) {
@@ -909,7 +1211,7 @@ class OmniChronoView extends WatchUi.WatchFace {
                     _sub3X,
                     _sub3Y,
                     vfV,
-                    "VO2 MAX " + vo2.format("%d"),
+                    _cachedVo2Str,
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
                     90,
                     (_subR * 0.655f).toNumber(),
@@ -920,16 +1222,22 @@ class OmniChronoView extends WatchUi.WatchFace {
                     _sub3X,
                     _sub3Y - (_subR * 0.52f).toNumber(),
                     _fontMicro,
-                    "VO2 " + vo2.format("%d"),
+                    _cachedVo2Str,
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
                 );
             }
         }
 
-        // 빨간 하트 아이콘 + 현재 심박수 ("❤️ 80", bpm 표기 제거)
+        // 빨간 하트 아이콘 + 현재 심박수 (문자열·폭 캐싱으로 8Hz 포맷/측정 제거)
         var hr = _data.getCurrentHeartRate();
-        var hrNumStr = (hr != null) ? hr.format("%d") : "--";
-        var numW = dc.getTextWidthInPixels(hrNumStr, _fontMedium);
+        var hrKey = (hr != null) ? hr : -1;
+        if (_cachedHrVal != hrKey) {
+            _cachedHrVal = hrKey;
+            _cachedHrStr = (hr != null) ? hr.format("%d") : "--";
+            _cachedHrW = dc.getTextWidthInPixels(_cachedHrStr, _fontMedium);
+        }
+        var hrNumStr = _cachedHrStr;
+        var numW = _cachedHrW;
         var heart = _icHeart;
         var hw = (heart != null) ? heart.getWidth() : 0;
         var hh = (heart != null) ? heart.getHeight() : 0;
@@ -943,7 +1251,7 @@ class OmniChronoView extends WatchUi.WatchFace {
             dc.drawBitmap(startX, hrY - (hh / 2) + 1, heart);
         }
         var numX = startX + hw + hGap;
-        dc.setColor(0xAEB6C2, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_colSubMain, Graphics.COLOR_TRANSPARENT);
         dc.drawText(numX, hrY, _fontMedium, hrNumStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
         // 심박 이력 반투명 면적 채우기 + 추이 선 그래프 (폴리곤 캐싱으로 8Hz 힙 재할당 제거)
@@ -982,19 +1290,37 @@ class OmniChronoView extends WatchUi.WatchFace {
             }
 
             if (_hasCreateColor && _hasSetFill) {
-                dc.setFill(Graphics.createColor(52, 136, 146, 160));
+                if (effLight) {
+                    var fL = _cachedHrAreaFillLight;
+                    if (fL == null) {
+                        fL = Graphics.createColor(42, 40, 52, 70);
+                        _cachedHrAreaFillLight = fL;
+                    }
+                    dc.setFill(fL);
+                } else {
+                    var fD = _cachedHrAreaFillDark;
+                    if (fD == null) {
+                        fD = Graphics.createColor(52, 136, 146, 160);
+                        _cachedHrAreaFillDark = fD;
+                    }
+                    dc.setFill(fD);
+                }
             } else {
-                dc.setColor(0x1E2228, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(effLight ? 0xC4CDD8 : 0x1E2228, Graphics.COLOR_TRANSPARENT);
             }
             dc.fillPolygon(poly);
 
             var accentStart = _cachedHrAccentStart;
             var polyCount = poly.size() - 2;
+            var baseLineCol = effLight ? 0x4B5563 : 0x7E8792;
             dc.setPenWidth(2);
+            dc.setColor(baseLineCol, Graphics.COLOR_TRANSPARENT);
             for (var i = 0; i < polyCount - 1; i++) {
+                if (i == accentStart) {
+                    dc.setColor(0xB8561E, Graphics.COLOR_TRANSPARENT);
+                }
                 var p1 = poly[i + 1];
                 var p2 = poly[i + 2];
-                dc.setColor((i >= accentStart) ? 0xB8561E : 0x7E8792, Graphics.COLOR_TRANSPARENT);
                 dc.drawLine(p1[0], p1[1], p2[0], p2[1]);
             }
             dc.setPenWidth(1);
@@ -1004,7 +1330,7 @@ class OmniChronoView extends WatchUi.WatchFace {
     // ========================================================================
     // 5. 6시 서브다이얼: 발바닥 아이콘 + 걸음 수 + 설정 목표값(동적) + 일몰 시간
     // ========================================================================
-    private function drawSubdial6StepsSun(dc as Dc) as Void {
+    private function drawSubdial6StepsSun(dc as Dc, effDialId as Number, effLight as Boolean) as Void {
         var st = _data.getStepsInfo();
         var steps = st[:steps] as Number;
         var goal  = (_stepGoal > 0) ? _stepGoal : (st[:goal] as Number);
@@ -1035,49 +1361,51 @@ class OmniChronoView extends WatchUi.WatchFace {
             _cachedGoalStr = formatGoalCompact(goal);
         }
         var scaleY = _sub6Y + (_subR * 0.16f).toNumber();
-        dc.setColor(0x767E8A, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_colSubMuted6, Graphics.COLOR_TRANSPARENT);
         dc.drawText(_sub6X + (_subR * 0.50f).toNumber(), scaleY, _fontMicro, _cachedGoalStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // 발바닥 아이콘은 상단 중앙, 걸음 수는 아래 중앙에 분리 표시
+        // 발바닥 아이콘 + 걸음 수 (문자열·폰트 선택 캐싱으로 8Hz 폭 측정 제거)
         if (_cachedStepsVal != steps) {
             _cachedStepsVal = steps;
             _cachedStepStr = formatWithCommas(steps);
+            var maxTextW = (_subR * 1.50f).toNumber();
+            var sf = _fontMedium;
+            if (dc.getTextWidthInPixels(_cachedStepStr, sf) > maxTextW) {
+                sf = _fontSmall;
+                if (dc.getTextWidthInPixels(_cachedStepStr, sf) > maxTextW) {
+                    sf = _fontMicro;
+                    if (dc.getTextWidthInPixels(_cachedStepStr, sf) > maxTextW) {
+                        sf = Graphics.FONT_XTINY;
+                    }
+                }
+            }
+            _cachedStepFont = sf;
         }
-        var stepStr = _cachedStepStr;
-        var stepFont = _fontMedium;
         var iconY = _sub6Y - (_subR * 0.58f).toNumber();
         var stepY = _sub6Y - (_subR * 0.20f).toNumber();
         var stepsIcon = _icSteps;
-        var maxTextW = (_subR * 1.50f).toNumber();
-        var stepW = dc.getTextWidthInPixels(stepStr, stepFont);
 
-        if (stepW > maxTextW) {
-            stepFont = _fontSmall;
-            stepW = dc.getTextWidthInPixels(stepStr, stepFont);
-        }
-        if (stepW > maxTextW) {
-            stepFont = _fontMicro;
-            stepW = dc.getTextWidthInPixels(stepStr, stepFont);
-        }
-        if (stepW > maxTextW) {
-            stepFont = Graphics.FONT_XTINY;
-        }
-
-        dc.setColor(0xAEB6C2, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_colSubMain, Graphics.COLOR_TRANSPARENT);
         if (stepsIcon != null) {
             var sh = stepsIcon.getHeight();
             dc.drawBitmap(_sub6X - (stepsIcon.getWidth() / 2), iconY - (sh / 2), stepsIcon);
         }
-        dc.drawText(_sub6X, stepY, stepFont, stepStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(_sub6X, stepY, _cachedStepFont, _cachedStepStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // 다가오는 일출(↑) / 일몰(↓) 자동 전환 + 작고 깔끔한 _fontMicro 시간 표시
+        // 다가오는 일출(↑) / 일몰(↓) 자동 전환 (문자열 결합·폭 캐싱으로 8Hz String 힙 할당 제거)
         var sunTime = weather[:sunTime] as String;
         var sunAmPm = weather[:sunAmPm] as String;
         var isSunrise = weather[:isSunrise] as Boolean;
         var sunY = _sub6Y + (_subR * 0.59f).toNumber();
 
-        var fullSunStr = (sunAmPm.length() > 0) ? (sunTime + " " + sunAmPm) : sunTime;
-        var textW = dc.getTextWidthInPixels(fullSunStr, _fontMicro);
+        if (!sunTime.equals(_cachedSunTime) || !sunAmPm.equals(_cachedSunAmPm)) {
+            _cachedSunTime = sunTime;
+            _cachedSunAmPm = sunAmPm;
+            _cachedSunFullStr = (sunAmPm.length() > 0) ? (sunTime + " " + sunAmPm) : sunTime;
+            _cachedSunW = dc.getTextWidthInPixels(_cachedSunFullStr, _fontMicro);
+        }
+        var fullSunStr = _cachedSunFullStr;
+        var textW = _cachedSunW;
 
         var arrowH = (_subR * 0.22f).toNumber();
         if (arrowH < 8) { arrowH = 8; }
@@ -1095,25 +1423,26 @@ class OmniChronoView extends WatchUi.WatchFace {
         dc.setPenWidth(2);
         dc.drawLine(arrowX, arrowTop, arrowX, arrowBot);
         if (isSunrise) {
-            // 상향 화살표 (↑ 일출)
             dc.drawLine(arrowX, arrowTop, arrowX - arrowHead, arrowTop + arrowHead);
             dc.drawLine(arrowX, arrowTop, arrowX + arrowHead, arrowTop + arrowHead);
         } else {
-            // 하향 화살표 (↓ 일몰)
             dc.drawLine(arrowX, arrowBot, arrowX - arrowHead, arrowBot - arrowHead);
             dc.drawLine(arrowX, arrowBot, arrowX + arrowHead, arrowBot - arrowHead);
         }
         dc.setPenWidth(1);
 
         var textX = arrowX + arrowHead + arrowGap;
-        dc.setColor(isSunrise ? 0xC8B68A : 0x98A2AE, Graphics.COLOR_TRANSPARENT);
+        var sunTextCol = (_subTextColorId != 0)
+            ? ThemeConfig.resolveTextColor(_subTextColorId, effDialId, 0x98A2AE, 0x374151)
+            : (isSunrise ? (effLight ? 0x9A6B16 : 0xC8B68A) : (effLight ? 0x374151 : 0x98A2AE));
+        dc.setColor(sunTextCol, Graphics.COLOR_TRANSPARENT);
         dc.drawText(textX, sunY, _fontMicro, fullSunStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // ========================================================================
     // 6. 4:30 영역: 배터리 아이콘 + 작은 잔량(%) + 연결 끊김 시에만 미니 BT 아이콘
     // ========================================================================
-    private function drawBatteryCorner(dc as Dc) as Void {
+    private function drawBatteryCorner(dc as Dc, effDialId as Number) as Void {
         var bat = _data.getBatteryInfo();
         var pct = bat[:pct] as Number;
         var connected = bat[:connected] as Boolean;
@@ -1126,7 +1455,11 @@ class OmniChronoView extends WatchUi.WatchFace {
         if (bw < 15) { bw = 15; }
         if (bh < 8)  { bh = 8; }
 
-        var pctStr = pct.format("%d") + "%";
+        if (_cachedBatPct != pct) {
+            _cachedBatPct = pct;
+            _cachedBatStr = pct.format("%d") + "%";
+        }
+        var pctStr = _cachedBatStr;
         var isCritical = (pct <= 10);
         var showBtOff = (!connected && _btOff != null);
 
@@ -1140,7 +1473,10 @@ class OmniChronoView extends WatchUi.WatchFace {
         var iconX = bx - (topW / 2);
         var iconY = row1Y - (bh / 2);
 
-        dc.setColor(isCritical ? 0xE53935 : 0x9AA4B0, Graphics.COLOR_TRANSPARENT);
+        var cornerMainCol  = _colCornerMain;
+        var cornerFrameCol = _colCornerFrame;
+
+        dc.setColor(isCritical ? 0xE53935 : cornerFrameCol, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         dc.drawRectangle(iconX, iconY, bw, bh);
         dc.fillRectangle(iconX + bw, iconY + (bh / 4), 2, bh / 2);
@@ -1148,7 +1484,7 @@ class OmniChronoView extends WatchUi.WatchFace {
         var fillMax = bw - 4;
         var fillW = (fillMax * pct) / 100;
         if (fillW < 1 && pct > 0) { fillW = 1; }
-        dc.setColor(isCritical ? 0xE53935 : 0xB4BCC8, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(isCritical ? 0xE53935 : cornerMainCol, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(iconX + 2, iconY + 2, fillW, bh - 4);
 
         if (showBtOff && btIcon != null) {
@@ -1157,7 +1493,7 @@ class OmniChronoView extends WatchUi.WatchFace {
 
         // Row 2: 배터리 퍼센트 (선명하게 확대된 _fontSmall, 10% 이하 빨간색 강조)
         var row2Y = by + (_r * 0.066f).toNumber();
-        dc.setColor(isCritical ? 0xF0544F : 0xB4BCC8, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(isCritical ? 0xF0544F : cornerMainCol, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             bx,
             row2Y,
@@ -1168,9 +1504,9 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     // ========================================================================
-    // 6B. 7:30 영역: 다른 나라 시간 동시 표시 (설정에서 선택 시에만 지역명 + 디지털 시계 표시)
+    // 6B. 7:30 영역: 다른 나라 시간 동시 표시 (폭·문자열 캐싱으로 8Hz 중복 할당 제거)
     // ========================================================================
-    private function drawDualTimeCorner(dc as Dc) as Void {
+    private function drawDualTimeCorner(dc as Dc, effDialId as Number) as Void {
         if (_dualZone <= 0) {
             return;
         }
@@ -1180,35 +1516,42 @@ class OmniChronoView extends WatchUi.WatchFace {
         var timeStr = dual[:time] as String;
         var ampmStr = dual[:ampm] as String;
 
-        // 4:30 배터리 영역의 정확히 좌우 대칭인 7:30 위치
         var dx = _cx - (_r * 0.485f).toNumber();
         var dy = _cy + (_r * 0.480f).toNumber();
 
-        // Row 1: 지역명 (한글: "뉴욕", 기타: "NYC")
+        // Row 1: 지역명 (폰트 크기 캐싱)
         var row1Y = dy - (_r * 0.038f).toNumber();
-        var cityFont = _fontMicro;
-        var maxCityLabelWidth = (_r * 0.78f).toNumber();
-        if (dc.getTextWidthInPixels(cityName, cityFont) > maxCityLabelWidth) {
-            cityFont = Graphics.FONT_XTINY;
+        if (!cityName.equals(_cachedDualCity)) {
+            _cachedDualCity = cityName;
+            var cf = _fontMicro;
+            if (dc.getTextWidthInPixels(cityName, cf) > (_r * 0.78f).toNumber()) {
+                cf = Graphics.FONT_XTINY;
+            }
+            _cachedDualCityFont = cf;
         }
-        dc.setColor(0x8A94A0, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_colDualCity, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             dx,
             row1Y,
-            cityFont,
+            _cachedDualCityFont,
             cityName,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
-        // Row 2: 디지털 시각 (24h: "07:09", 12h: "7:09 AM")
+        // Row 2: 디지털 시각 (문자열 결합 캐싱)
         var row2Y = dy + (_r * 0.056f).toNumber();
-        dc.setColor(0xC2CAD6, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_colDualTime, Graphics.COLOR_TRANSPARENT);
         if (ampmStr.length() > 0) {
+            if (!timeStr.equals(_cachedDualTime) || !ampmStr.equals(_cachedDualAmPm)) {
+                _cachedDualTime = timeStr;
+                _cachedDualAmPm = ampmStr;
+                _cachedDualFullTime = timeStr + " " + ampmStr;
+            }
             dc.drawText(
                 dx,
                 row2Y,
                 _fontMicro,
-                timeStr + " " + ampmStr,
+                _cachedDualFullTime,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
             );
         } else {
@@ -1223,7 +1566,7 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     // ========================================================================
-    // 7. drawBitmap2 + AffineTransform 회전 시침 / 분침 (+ 분리 드롭 섀도우)
+    // 7. drawBitmap2 + AffineTransform 회전 시침 / 분침 (0.2° 양자화 행렬 캐싱으로 8Hz 힙 할당 95% 제거)
     // ========================================================================
     private function drawRotatedBitmapHand(
         dc as Dc,
@@ -1232,40 +1575,46 @@ class OmniChronoView extends WatchUi.WatchFace {
         angle as Float,
         pivotRatioY as Float,
         shadowDx as Number,
-        shadowDy as Number
+        shadowDy as Number,
+        isMinute as Boolean
     ) as Boolean {
         if (!_bitmapTransformSupported || !_hasDrawBitmap2 || bmp == null) {
             return false;
         }
 
-        var bw = bmp.getWidth().toFloat();
-        var bh = bmp.getHeight().toFloat();
-        var px = bw / 2.0f;
-        var py = bh * pivotRatioY;
+        // 0.2° 단위 양자화: 시침은 ~24초, 분침은 ~2초 동안 동일 AffineTransform/Dictionary 재사용
+        var step = (angle * 286.4789f).toNumber();
+        var opts = isMinute ? _cachedMnOpts : _cachedHrOpts;
+        var prevStep = isMinute ? _cachedMnAngleStep : _cachedHrAngleStep;
 
-        var xform = new Graphics.AffineTransform();
-        xform.rotate(angle);
-        xform.translate(-px, -py);
+        if (opts == null || prevStep != step) {
+            var bw = bmp.getWidth().toFloat();
+            var bh = bmp.getHeight().toFloat();
+            var px = bw / 2.0f;
+            var py = bh * pivotRatioY;
+
+            var xform = new Graphics.AffineTransform();
+            xform.rotate(angle);
+            xform.translate(-px, -py);
+
+            opts = _hasBilinear
+                ? { :transform => xform, :filterMode => Graphics.FILTER_MODE_BILINEAR }
+                : { :transform => xform };
+
+            if (isMinute) {
+                _cachedMnAngleStep = step;
+                _cachedMnOpts = opts;
+            } else {
+                _cachedHrAngleStep = step;
+                _cachedHrOpts = opts;
+            }
+        }
 
         try {
-            if (_hasBilinear) {
-                var optsBilinear = {
-                    :transform  => xform,
-                    :filterMode => Graphics.FILTER_MODE_BILINEAR
-                };
-                if (shadowBmp != null) {
-                    dc.drawBitmap2(_cx + shadowDx, _cy + shadowDy, shadowBmp, optsBilinear);
-                }
-                dc.drawBitmap2(_cx, _cy, bmp, optsBilinear);
-            } else {
-                var optsBasic = {
-                    :transform => xform
-                };
-                if (shadowBmp != null) {
-                    dc.drawBitmap2(_cx + shadowDx, _cy + shadowDy, shadowBmp, optsBasic);
-                }
-                dc.drawBitmap2(_cx, _cy, bmp, optsBasic);
+            if (shadowBmp != null) {
+                dc.drawBitmap2(_cx + shadowDx, _cy + shadowDy, shadowBmp, opts);
             }
+            dc.drawBitmap2(_cx, _cy, bmp, opts);
             return true;
         } catch (ex) {
             _bitmapTransformSupported = false;
@@ -1274,36 +1623,9 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     // ========================================================================
-    // 8. 초침 (안티앨리어싱 벡터 + 그림자) 및 3D 중앙 캡
+    // 8. 3D 중앙 캡 (밝은/어두운 다이얼 자동 적응)
     // ========================================================================
-    private function drawSecondHand(dc as Dc, angle as Float) as Void {
-        var sinA = Math.sin(angle);
-        var cosA = Math.cos(angle);
-        var len  = _r * 0.955f;
-        var tail = _r * 0.235f;
-
-        var x1 = _cx - (sinA * tail).toNumber();
-        var y1 = _cy + (cosA * tail).toNumber();
-        var x2 = _cx + (sinA * len).toNumber();
-        var y2 = _cy - (cosA * len).toNumber();
-
-        var penW = (_r >= 180) ? 3 : 2;
-
-        if (_hasCreateColor && _hasSetStroke) {
-            dc.setStroke(Graphics.createColor(110, 0, 0, 0));
-        } else {
-            dc.setColor(0x101215, Graphics.COLOR_TRANSPARENT);
-        }
-        dc.setPenWidth(penW);
-        dc.drawLine(x1 + 2, y1 + 3, x2 + 2, y2 + 3);
-
-        dc.setColor(_accentColor, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(penW);
-        dc.drawLine(x1, y1, x2, y2);
-        dc.setPenWidth(1);
-    }
-
-    private function drawCenterCap(dc as Dc) as Void {
+    private function drawCenterCap(dc as Dc, effLight as Boolean) as Void {
         var rOuter = (_r * 0.052f).toNumber();
         var rMid   = (_r * 0.036f).toNumber();
         var rInner = (_r * 0.015f).toNumber();
@@ -1311,7 +1633,7 @@ class OmniChronoView extends WatchUi.WatchFace {
         if (rMid < 3)   { rMid = 3; }
         if (rInner < 2) { rInner = 2; }
 
-        dc.setColor(0x8A929C, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(effLight ? 0x374151 : 0x8A929C, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(_cx, _cy, rOuter);
         dc.setColor(_accentColor, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(_cx, _cy, rMid);
@@ -1320,12 +1642,8 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     // ========================================================================
-    // 9. 폴백 / AOD용 진짜 속이 뚫린 스켈레톤 벡터 바늘
+    // 9. AOD용 1px 저휘도 아웃라인 바늘
     // ========================================================================
-    private function drawHollowVectorHand(dc as Dc, angle as Float, length as Float, halfW as Float, aod as Boolean) as Void {
-        drawHollowVectorHandOffset(dc, _cx, _cy, angle, length, halfW, aod);
-    }
-
     private function drawHollowVectorHandOffset(
         dc as Dc, ox as Number, oy as Number,
         angle as Float, length as Float, halfW as Float, aod as Boolean

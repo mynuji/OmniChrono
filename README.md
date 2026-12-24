@@ -44,14 +44,14 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 
 | Zone | Data & Visual Design |
 | --- | --- |
-| **12 o'clock Outer Arch** | **Weekly Running Distance Goal** (`144° → 36°`, 108° clockwise): bold progress arc (turns emerald green at 100%+), dashed remaining track, curved radial label (`28.5/40km`), and an arc-aligned running icon right in front of the text. |
+| **12 o'clock Outer Arch** | **Weekly Running Distance Goal** (`144° → 36°`, 108° clockwise): bold progress arc (turns emerald green at 100%+), dashed remaining track, curved radial label (`28.5/40km`), and an arc-aligned running icon right in front of the text. When numeric hour indices (`I2/I3/I4/I6`) are selected, the arc automatically layers cleanly **behind** the top numerals with a dial-matched halo. |
 | **12 o'clock Upper Center** | **Date & Live Weather**: crisp day/date (`MON 07 DEC`) paired with custom multi-state weather icons (Sun, Partly Cloudy, Cloud, Rain, Snow) and current temperature (`°C` / `°F`). |
 | **9 o'clock Subdial** | **Body Battery & Recovery Time**: symmetrical `225° → 315°` (270°) clockwise gauge with Garmin zone colors (≥50 Cyan, 26–49 Amber, ≤25 Red), lightning bolt + value, and recovery hours (localized label for KO/JA/ZH, hourglass icon for Western languages). |
 | **3 o'clock Subdial** | **VO2 MAX, Live Heart Rate & HR Trend**: top centered `150° → 30°` (120°) VO2 MAX gauge & curved label using the **Garmin 5-zone color scale** (Red / Orange / Green / Blue / Purple), red heart + live HR, and a 24-point shaded HR trend graph highlighting the most recent quarter. |
 | **6 o'clock Subdial** | **Daily Steps & Automatic Sunrise/Sunset**: `200° → 340°` (220°) clockwise steps progress arc (turns green at 100%+), dynamic `0` to custom goal (`10k`, etc.) scale labels, footprints icon + comma-formatted steps, and an automatic upcoming **Sunrise (↑) / Sunset (↓)** indicator. |
 | **7:30 Corner** | **World Dual Time (Optional)**: displays a second city/timezone (`NYC 20:09`) from **81 choices** — 45 major global cities with automatic DST rules plus `UTC-12` to `UTC+14` (including 30/45-min offsets). Completely hidden when set to `Off`. |
 | **4:30 Corner** | **Battery & Bluetooth Status**: clean battery gauge + `%` readout. Turns **full red** (outline, terminal, fill bar, and `%`) at **≤10%** as a critical warning. Displays a compact disconnected Bluetooth icon only when phone connection is lost. |
-| **Analog Hands** | **3D Skeleton Metallic Hands**: 2-facet brushed steel hour/minute hands with Super-LumiNova pale-green tips, separated Gaussian drop shadows via `dc.drawBitmap2` + `AffineTransform`, and a crisp orange second hand supporting **8Hz Smooth Sweep**, **1s Tick**, or **Off**. |
+| **Analog Hands** | **8 Customizable Hand Styles & 6 Second Hand Styles**: choose from Skeleton Sword (`H1`), Faceted Dauphine (`H2`), Mercedes Diver (`H3`), Snowflake Sport (`H4`), Cathedral Vintage (`H5`), Modern Baton (`H6`), Syringe Chrono (`H7`), and Broad Arrow (`H8`) in **10 metallic/painted finishes** (`HC0–HC9`), paired with **6 second hand designs** (`S1–S6`) in **8 colors** (`SC1–SC8`) supporting **8Hz Smooth Sweep**, **1s Tick**, or **Off**. |
 
 ### Touch & Hold Gestures
 
@@ -62,17 +62,23 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 
 ### Performance, Battery & AMOLED AOD Optimization
 
-- **Single `Time.now()` per frame** with multi-tier TTL caching (Activity 1s, Battery 5s, Body Battery/Language 60s, HR History 180s, Weather/Sun/VO2 600s) and zero-allocation hot-loop caching for HR polygons, formatted strings, and icon transforms.
-- **Automatic Low-Battery Throttling**: when battery drops to **≤15%**, 8Hz smooth sweep automatically steps down to 1Hz to preserve battery life and restores when charged.
+- **Single `Time.now()` per frame** with multi-tier TTL caching (Activity 1s with 5s HR-history fallback backoff, Battery 15s, Body Battery/Language 60s, HR History 180s with 30s empty backoff, Weather/Sun/VO2 600s) and **zero-allocation 8Hz hot-loop rendering** (reusable scratch polygon buffers in `HandRenderer`, quantized 0.2° `AffineTransform` & option-dict caching, pre-resolved text colors, cached HR polygons and formatted strings).
+- **Dynamic Graphics Pool Management**: static dial bitmaps, offscreen custom dial `BufferedBitmap`, and hand bitmaps are loaded mutually exclusively to minimize RAM usage across all 72 devices.
+- **Automatic Low-Battery Protection (≤15%)**: automatically hides the second hand, pauses the 8Hz sweep timer, and switches bright dials (`D5–D8`) to a dark power-saving dial on AMOLED displays until recharged.
 - **AMOLED Burn-In Protection (AOD)**: in sleep mode on AMOLED displays (`requiresBurnInProtection`), switches to an ultra-low-power 1px outline-only view (<1.2% lit pixels) with **8-step ±3px non-overlapping pixel shifting** every minute. MIP watches keep the full dial visible without the second hand.
 - **Privacy & Stability**: cached GPS coordinates (for offline sunrise/sunset fallback) are quantized to coarse `0.1°` (~11 km) precision with automatic corruption recovery and strict input bounds validation.
 
-### Customization (Garmin Connect Mobile & On-Watch)
+### Customization (Garmin Connect Mobile & On-Watch Vector Icon Menu)
 
 - **General**: UI Language (`System`, `EN`, `KO`, `JA`, `ZH`, `ES`, `DE`, `FR`), `24h` / `12h` format, `°C` / `°F`, Second Hand Movement (`8Hz Sweep` default / `1s Tick`), Show/Hide Second Hand.
 - **World Time & Travel**: 81 Dual Time regions (45 DST-aware cities + full UTC offset range + Off).
-- **Style & Goals**: 4 Accent Colors (Tactical Orange, Runner Cyan, Neon Green, Racing Red), Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`).
-- **About / Developer**: Developer info, version, and copyable GitHub project link.
+- **Dial & Hands Design Studio (12 Options + 8 One-Tap Presets)**:
+  - **Theme Presets (`P0–P8`)**: `P0. Custom`, `P1. Tactical Dark`, `P2. White Panda`, `P3. Polar Ice`, `P4. Ivory Heritage`, `P5. Vintage Cream`, `P6. Midnight Blue`, `P7. Racing Green`, `P8. Champagne Gold` — selecting a preset auto-fills all 11 individual design properties and automatically returns to `P0. Custom` if any individual option is edited afterward.
+  - **Dial & Indices**: 8 Dial Backgrounds (`D1–D8`, dark to bright white/ivory/silver), 8 Index/Numeral Designs (`I1–I8`: Baton, Arabic Full, Cardinal 12/3/6/9, Roman Classic, Diver Lume, Pilot Flieger, Sport Wedge, Minimal), and 8 Index Colors (`IC1–IC8`) with **automatic same/low-contrast dial color prevention**.
+  - **Subdial Borders & Text Colors**: 8 Subdial Border Ring colors (`SR1–SR8`) and independent Top / Subdial / Bottom text color selectors (`T0–T7`, including `T0. Auto Contrast`).
+  - **Hands**: 8 Hour/Minute Hand Styles (`H1–H8`), 10 Hand Colors (`HC0–HC9`), 6 Second Hand Styles (`S1–S6`), and 8 Second Hand Colors (`SC1–SC8`).
+  - **On-Watch Vector Swatch & Icon Menu**: color AMOLED/MIP watches display zero-PNG vector color swatches, miniature preset preview emblems, and hand/index glyphs right inside the on-watch `Menu2` settings (monochrome 64KB Instinct models gracefully fall back to a compact text menu via `excludeAnnotations`).
+- **Goals & About**: Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`), developer info, version (`1.1.0`), and read-only GitHub link.
 
 ---
 
@@ -87,14 +93,14 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 
 | 위치 | 표시 정보 및 디자인 특징 |
 | --- | --- |
-| **12시 외곽 아크** | **주간 러닝 목표 거리** (`144° → 36°`, 108° 시계방향): 시인성 높은 굵은 달성 아크(100% 달성 시 에메랄드 그린 전환), 미달성 구간 점선 트랙, 곡선 라벨(`28.5/40km`), 그리고 아크 방향에 맞춰 회전·밀착 배치된 러닝 아이콘. |
+| **12시 외곽 아크** | **주간 러닝 목표 거리** (`144° → 36°`, 108° 시계방향): 시인성 높은 굵은 달성 아크(100% 달성 시 에메랄드 그린 전환), 미달성 구간 점선 트랙, 곡선 라벨(`28.5/40km`), 아크 방향에 맞춰 회전·밀착 배치된 러닝 아이콘. 숫자형 시 표시(`I2/I3/I4/I6`) 선택 시 주간 거리 아크가 글자 뒷편에 깔리도록 자동 레이어링됩니다. |
 | **12시 상단 중앙** | **날짜 & 실시간 날씨**: 선명한 요일/날짜(`MON 07 DEC` / 한글 `12/07(월)` 등 7개 언어 자동 지원) + 커스텀 날씨 아이콘(맑음·구름조금·흐림·비·눈) 및 기온(`°C` / `°F`). |
 | **9시 서브다이얼** | **바디 배터리 & 회복 시간**: 좌측 하단부터 대칭 `225° → 315°`(270°) 시계방향 아크(50↑ 시안 / 26–49 앰버 / 25↓ 레드), 번개 아이콘 + 수치, 회복 시간(한·일·중 텍스트 표기, 영문/서구권 모래시계 아이콘). |
 | **3시 서브다이얼** | **VO2 MAX · 실시간 심박수 · 심박 추이**: 상단 정중앙 `150° → 30°`(120°) VO2 MAX 아크 & 곡선 라벨(**Garmin 표준 5구간 컬러**: 적·주황·녹·청·보라), 빨간 하트 + 현재 심박수, 최근 구간이 강조된 24포인트 반투명 면적 심박 추이 그래프. |
 | **6시 서브다이얼** | **일일 걸음 수 & 일출/일몰 자동 전환**: 하단 텍스트와 겹치지 않는 `200° → 340°`(220°) 시계방향 아크(목표 달성 시 녹색 전환), 동적 `0`~목표값(`10k` 등) 눈금 라벨, 발바닥 아이콘 + 천단위 콤마 걸음 수, 다가오는 **일출(↑) / 일몰(↓)** 자동 표시. |
 | **7:30 코너** | **세계 듀얼 타임 (선택)**: 전 세계 **81개 옵션** — 서머타임(DST)이 자동 반영되는 주요 45개 도시 + `UTC-12`~`UTC+14`(30/45분 단위 포함) 지원. `표시 안 함` 선택 시 깔끔하게 숨김. |
 | **4:30 코너** | **배터리 & 블루투스 상태**: 배터리 게이지 아이콘 + 잔량(`%`). **10% 이하 시 아이콘 전체(외곽·단자·내부 바)와 퍼센트가 빨간색**으로 경고 표시됩니다. 스마트폰 연결이 끊어졌을 때만 미니 블루투스 끊김 아이콘이 나타납니다. |
-| **아날로그 바늘** | **3D 메탈릭 스켈레톤 바늘**: 양면 브러시드 스틸 질감과 야광(Super-LumiNova) 팁이 적용된 시침·분침, `dc.drawBitmap2` + `AffineTransform` 기반 분리 그림자, **8Hz 부드러운 스윕 / 1초 틱 / 숨김** 선택 가능한 오렌지 초침. |
+| **아날로그 바늘** | **시침·분침 8종 & 초침 6종 풀 커스터마이징**: 스켈레톤 소드(`H1`), 도핀(`H2`), 메르세데스 다이버(`H3`), 스노우플레이크(`H4`), 캐시드럴(`H5`), 모던 바톤(`H6`), 시린지(`H7`), 브로드 애로우(`H8`) 8종 × **10가지 색상(`HC0–HC9`)** 및 **초침 6종(`S1–S6`) × 8가지 색상(`SC1–SC8`)** 조합, **8Hz 부드러운 스윕 / 1초 틱 / 숨김** 지원. |
 
 ### 터치 길게 누르기 (Touch & Hold)
 
@@ -103,10 +109,18 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 - **6시 서브다이얼 길게 누르기** → 가민 기본 **걸음 수** 상세 화면 실행
 - **그 외 영역(중앙·상단 등) 길게 누르기** → 바늘에 가려진 데이터를 볼 수 있도록 **4초간 시침·분침·초침 일시 숨김** (다시 길게 누르면 즉시 복귀)
 
+### 디자인 & 색상 커스터마이징 (v1.1.0 신규)
+
+- **원터치 테마 프리셋 (`P0–P8`)**: `P1. 택티컬 다크`, `P2. 화이트 판다`, `P3. 폴라 아이스`, `P4. 아이보리 헤리티지`, `P5. 빈티지 크림`, `P6. 미드나잇 블루`, `P7. 레이싱 그린`, `P8. 샴페인 골드` 선택 시 11개 디자인·색상 항목이 자동 적용되며, 이후 개별 항목 수정 시 자동으로 `P0. 사용자 지정`으로 전환됩니다.
+- **바탕화면 & 시간·분 눈금/숫자**: 어두운 톤부터 밝은 화이트·아이보리·실버까지 **바탕화면 8종(`D1–D8`)**, 눈금/숫자 디자인 **8종(`I1–I8`)**, 눈금 색상 **8종(`IC1–IC8`)** 지원. **바탕화면과 동일·저대비 눈금 색상은 자동 차단 및 고대비 보정**됩니다.
+- **서브다이얼 테두리 & 구역별 글자 색상**: 서브다이얼 테두리 링 **8종(`SR1–SR8`)**과 상단·서브다이얼·하단 3개 영역별 독립 글자 색상(`T0. 자동 대비` 포함 8종)을 개별 지정할 수 있습니다.
+- **시계 내 벡터 색상 스와치·아이콘 설정 메뉴**: 컬러 AMOLED/MIP 시계에서는 워치 본체 설정(`Menu2`)에서 PNG 이미지 없이 순수 벡터 원형 색상 스와치, 프리셋 미니어처 엠블럼, 바늘/눈금 아이콘을 보며 직관적으로 선택할 수 있습니다 (64KB 모노크롬 Instinct 모델은 텍스트 메뉴로 자동 분기).
+
 ### 성능 · 배터리 · AMOLED AOD · 보안 최적화
 
-- **멀티 티어 TTL 캐싱 & 8Hz 제로 할당**: 프레임당 `Time.now()` 1회 호출, 센서별 최적 갱신 주기(활동 1초 · 배터리 5초 · 바디배터리/언어 60초 · 심박 이력 180초 · 날씨/일출일몰/VO2 600초) 적용 및 심박 폴리곤·문자열·아이콘 회전 변환 캐싱.
-- **초침 절전 설정**: 기본값은 `8Hz 부드러운 스윕`이며, `1초 틱`과 초침 숨김을 선택할 수 있습니다. 배터리 **15% 이하**에서는 스윕이 자동으로 1Hz로 낮아지고 충전 시 복원됩니다.
+- **멀티 티어 TTL 캐싱 & 8Hz 제로 할당 렌더링**: 프레임당 `Time.now()` 1회 호출, 센서별 최적 갱신 주기(활동 1초·심박 이력 폴백 5초 백오프 · 배터리 15초 · 바디배터리/언어 60초 · 심박 이력 180초 · 날씨/일출일몰/VO2 600초), `HandRenderer` 재사용 스크래치 버퍼 및 0.2° 양자화 변환행렬·텍스트 색상·심박 폴리곤 캐싱으로 8Hz 스윕 중 불필요한 힙 할당을 제거했습니다.
+- **동적 Graphics Pool 관리**: 정적 다이얼, 커스텀 다이얼 오프스크린 버퍼(`BufferedBitmap`), 바늘 비트맵을 상호 배타적으로 로드/해제해 72개 전 기기에서 메모리를 절약합니다.
+- **저배터리 자동 보호 (15% 이하)**: 배터리가 15% 이하로 떨어지면 초침과 8Hz 스윕 타이머를 자동 중단하고, AMOLED 기기에서 밝은 다이얼(`D5–D8`) 사용 시 다크 절전 다이얼로 자동 전환합니다.
 - **AMOLED 번인 방지 AOD**: 절전 모드 진입 시 1px 아웃라인(점등 면적 1.2% 미만) + 매분 **8단계 ±3px 비중첩 픽셀 시프트**를 적용합니다. MIP 디스플레이 기기는 초침만 숨긴 채 전체 다이얼을 유지합니다.
 - **프라이버시 & 안정성**: 오프라인 일출/일몰 계산용 마지막 위치는 `0.1°`(약 11 km) 단위로 거칠게 양자화해 저장하며, 모든 설정·센서 입력에 범위 검증과 예외 처리를 적용했습니다.
 
@@ -126,8 +140,12 @@ OmniChrono/
 │   ├── OmniChronoApp.mc       # App lifecycle, settings reload, shutdown cleanup
 │   ├── OmniChronoView.mc      # Hybrid renderer, 8Hz sweep, AOD, Touch & Hold
 │   ├── OmniChronoDelegate.mc  # Long-press gesture delegate
-│   ├── DataManager.mc           # TTL-cached sensors, VO2 MAX, weather, sun, 81 timezones
-│   └── SettingsMenu.mc          # On-watch Menu2 customization UI
+│   ├── ThemeConfig.mc         # 8 presets, color palettes, dial/index contrast guard
+│   ├── DialRenderer.mc        # Dynamic dial, 8 index/numeral styles, top numeric overlay
+│   ├── HandRenderer.mc        # Zero-allocation 8 hand styles & 6 second hand styles
+│   ├── SettingsIcons.mc       # Pure-vector color swatches, preset emblems & design glyphs
+│   ├── DataManager.mc         # TTL-cached sensors, VO2 MAX, weather, sun, 81 timezones
+│   └── SettingsMenu.mc        # On-watch Menu2 customization UI (vector icons + monochrome fallback)
 ├── resources*/                  # 12 resolution asset packs + custom BMFonts + localization
 ├── docs/
 │   ├── omnichrono_banner.png    # 1440×720 store hero image
@@ -164,6 +182,11 @@ OmniChrono/
 
 ### Changelog
 
+- **v1.1.0**:
+  - Added full **Dial & Hands Design Studio**: 8 one-tap Theme Presets (`P1–P8` + `P0. Custom`), 8 Dial Backgrounds (`D1–D8`), 8 Index/Numeral Designs (`I1–I8`), 8 Index Colors (`IC1–IC8`) with automatic dial-contrast conflict prevention, 8 Subdial Border Rings (`SR1–SR8`), independent Top/Subdial/Bottom Text Colors (`T0–T7`), 8 Hour/Minute Hand Styles (`H1–H8`) × 10 Hand Colors (`HC0–HC9`), and 6 Second Hand Styles (`S1–S6`) × 8 Second Hand Colors (`SC1–SC8`).
+  - Added **zero-PNG vector color swatches, miniature preset emblems, and design glyphs** to the on-watch `Menu2` settings (`WatchUi.IconMenuItem` + `WatchUi.Drawable`) for all color AMOLED/MIP models, with `excludeAnnotations` compact text-menu fallback for 64KB monochrome Instinct watches.
+  - Layered the 12 o'clock weekly running distance arc cleanly **behind** numeric hour markers (`I2/I3/I4/I6`) with a dial-matched halo.
+  - Deep **8Hz battery & memory optimizations**: zero-allocation scratch polygon buffers in `HandRenderer`, trig-free top numeric overlay, 0.2° quantized `AffineTransform` & option-dict caching, pre-resolved text colors, dynamic unused-bitmap unloading, 5s HR-history fallback backoff, and ≤15% low-battery second-hand hide + AMOLED dark dial override.
 - **v1.0.8**: Made the GitHub URL (`DevWebsite`) setting read-only (`readonly="true"`) in Connect IQ app settings.
 - **v1.0.7**: Replaced read-only divider rows with clean category prefixes (`[General]`, `[World Time]`, `[Style/Goals]`, `[About]`) in Connect IQ app settings for a cleaner native layout.
 - **v1.0.6**: Added read-only visual section headers (`General`, `World Time & Travel`, `Style & Goals`, `About / Developer`) to the flattened Connect IQ app settings screen for improved readability.

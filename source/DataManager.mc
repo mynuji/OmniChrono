@@ -64,8 +64,9 @@ class DataManager {
         "괌", "시드니", "멜버른", "오클랜드"
     ];
     // 30분/45분 단위 특수 UTC 오프셋 (zoneId 130..137)
-    private const FRAC_UTC_MIN    = [ -210, 210, 270, 330, 345, 390, 570, 630 ];
+    private const FRAC_UTC_MIN     = [ -210, 210, 270, 330, 345, 390, 570, 630 ];
     private const FRAC_ZONE_LABELS = [ "YYT", "THR", "KBL", "DEL", "KTM", "RGN", "DRW", "LDH" ];
+    private const SUN_DAY_OFFSETS  = [ -86400, 0, 86400 ];
 
     // 사용자 설정 캐시
     private var _languagePref as Number = 0; // 0=System
@@ -87,12 +88,13 @@ class DataManager {
     private var _cachedDateKey as Number = -1;
     private var _cachedDateStr as String = "";
     private var _cachedRecKey as Number = -1;
-    private var _cachedRecResult as Dictionary? = null;
+    private var _cachedRecDict as Dictionary = { :useIcon => true, :text => "--h" };
     private var _cachedDualKey as Number = -1;
     private var _cachedDualZone as Number = -1;
-    private var _cachedDualResult as Dictionary? = null;
+    private var _cachedDualDict as Dictionary = { :city => "", :time => "", :ampm => "" };
 
     private var _lastActRefreshSec as Number = -1;
+    private var _lastHrFallbackSec as Number = -1;
     private var _cachedHr as Number? = null;
     private var _cachedSteps as Number = 0;
     private var _cachedStepGoal as Number = 10000;
@@ -102,7 +104,7 @@ class DataManager {
     private var _cachedBodyBattery as Number? = null;
 
     private var _lastBatRefreshSec as Number = -1;
-    private var _cachedBattery as Dictionary? = null;
+    private var _cachedBatteryDict as Dictionary = { :pct => 100, :connected => true };
     private var _cachedBatteryPct as Number = 100;
 
     private var _lastHrRefreshSec as Number = -1;
@@ -111,7 +113,14 @@ class DataManager {
 
     private var _lastWeatherRefreshSec as Number = -1;
     private var _cachedSunEventSec as Number = -1;
-    private var _cachedWeather as Dictionary? = null;
+    private var _cachedWeatherReady as Boolean = false;
+    private var _cachedWeatherDict as Dictionary = {
+        :temp      => "--°C",
+        :icon      => :partly,
+        :sunTime   => "--:--",
+        :sunAmPm   => "",
+        :isSunrise => false
+    };
     private var _lastVo2RefreshSec as Number = -1;
 
     // 개인정보 보호 + 플래시 쓰기 최소화용 저정밀(0.1° ≈ 11km) 위치 캐시
@@ -164,10 +173,8 @@ class DataManager {
             _lastLangRefreshSec = -1;
             _cachedDateKey = -1;
             _cachedRecKey = -1;
-            _cachedRecResult = null;
             _cachedDualKey = -1;
-            _cachedDualResult = null;
-            _cachedWeather = null;
+            _cachedWeatherReady = false;
             _lastWeatherRefreshSec = -1;
             _cachedSunEventSec = -1;
         }
@@ -232,30 +239,31 @@ class DataManager {
         return result;
     }
 
-    // 9시 서브다이얼 회복 시간 표시 정보 (캐싱 — 한/일/중: "회복 5h", 영문/기타: 모래시계 아이콘 + "5h")
+    // 9시 서브다이얼 회복 시간 표시 정보 (캐싱 + 딕셔너리 재사용 — 힙 할당 제거)
     function getRecoveryDisplay() as Dictionary {
         var lang = resolveLanguage();
         var rec = recoveryHours;
         var recVal = (rec != null) ? rec : -1;
         var key = (recVal * 16) + lang;
-        var cached = _cachedRecResult;
-        if (cached != null && _cachedRecKey == key) {
-            return cached;
+        if (_cachedRecKey == key) {
+            return _cachedRecDict;
         }
         var hrStr = (rec != null) ? (rec.format("%d") + "h") : "--h";
-        var res = null;
         if (lang == 2) {
-            res = { :useIcon => false, :text => (rec != null) ? ("회복 " + hrStr) : "회복 --" };
+            _cachedRecDict[:useIcon] = false;
+            _cachedRecDict[:text] = (rec != null) ? ("회복 " + hrStr) : "회복 --";
         } else if (lang == 3) {
-            res = { :useIcon => false, :text => (rec != null) ? ("回復 " + hrStr) : "回復 --" };
+            _cachedRecDict[:useIcon] = false;
+            _cachedRecDict[:text] = (rec != null) ? ("回復 " + hrStr) : "回復 --";
         } else if (lang == 4) {
-            res = { :useIcon => false, :text => (rec != null) ? ("恢复 " + hrStr) : "恢复 --" };
+            _cachedRecDict[:useIcon] = false;
+            _cachedRecDict[:text] = (rec != null) ? ("恢复 " + hrStr) : "恢复 --";
         } else {
-            res = { :useIcon => true, :text => hrStr };
+            _cachedRecDict[:useIcon] = true;
+            _cachedRecDict[:text] = hrStr;
         }
         _cachedRecKey = key;
-        _cachedRecResult = res;
-        return res;
+        return _cachedRecDict;
     }
 
     // 12시간 / 24시간제 디지털 시간 포맷터 (입력 범위 정규화 포함)
@@ -277,25 +285,21 @@ class DataManager {
         };
     }
 
-    // 7:30 듀얼 타임 표시 정보 (분 단위 캐싱 — 8Hz 스윕 중 DST/Gregorian 반복 연산 제거)
+    // 7:30 듀얼 타임 표시 정보 (분 단위 캐싱 + 딕셔너리 재사용)
     function getDualTimeDisplay(zoneId as Number) as Dictionary {
         var nowMoment = getFrameMoment();
         var minuteBucket = nowMoment.value() / 60;
-        var cached = _cachedDualResult;
-        if (cached != null && _cachedDualKey == minuteBucket && _cachedDualZone == zoneId) {
-            return cached;
+        if (_cachedDualKey == minuteBucket && _cachedDualZone == zoneId) {
+            return _cachedDualDict;
         }
         var dualGreg = getZoneGregorianForMoment(zoneId, nowMoment);
         var formatted = formatDigitalTime(dualGreg.hour, dualGreg.min);
-        var res = {
-            :city => getZoneShortName(zoneId),
-            :time => formatted[:time] as String,
-            :ampm => formatted[:ampm] as String
-        };
+        _cachedDualDict[:city] = getZoneShortName(zoneId);
+        _cachedDualDict[:time] = formatted[:time] as String;
+        _cachedDualDict[:ampm] = formatted[:ampm] as String;
         _cachedDualKey = minuteBucket;
         _cachedDualZone = zoneId;
-        _cachedDualResult = res;
-        return res;
+        return _cachedDualDict;
     }
 
     // 선택한 듀얼 타임 지역(1..45=세계 주요 도시, 101..127=UTC-12..+14, 130..137=분단위 UTC)의 현지 시각 반환
@@ -558,16 +562,26 @@ class DataManager {
             }
         }
         if (hrVal == null) {
+            // 실시간 심박이 없을 때(미착용/센서 준비 중) getHeartRateHistory 폴백은 5초 간격으로 제한
+            if (_lastHrFallbackSec >= 0 && nowSec >= _lastHrFallbackSec && (nowSec - _lastHrFallbackSec) < 5) {
+                return;
+            }
+            _lastHrFallbackSec = nowSec;
             try {
                 var hrIter = ActivityMonitor.getHeartRateHistory(1, true);
                 if (hrIter != null) {
                     var sample = hrIter.next();
-                    if (sample != null && sample.heartRate != ActivityMonitor.INVALID_HR_SAMPLE && sample.heartRate > 0 && sample.heartRate < 260) {
-                        hrVal = sample.heartRate;
+                    if (sample != null) {
+                        var shr = sample.heartRate;
+                        if (shr instanceof Number && shr != ActivityMonitor.INVALID_HR_SAMPLE && shr > 0 && shr < 260) {
+                            hrVal = shr;
+                        }
                     }
                 }
             } catch (ex) {
             }
+        } else {
+            _lastHrFallbackSec = -1;
         }
         _cachedHr = hrVal;
     }
@@ -578,10 +592,10 @@ class DataManager {
         return _cachedHr;
     }
 
-    // 최근 심박수 이력 (3시 서브다이얼 그래프용, 180초 캐싱 — 시계 역행 시 즉시 갱신)
+    // 최근 심박수 이력 (3시 서브다이얼 그래프용, 180초 캐싱 / 미착용·빈 이력 시 30초 백오프)
     function getHeartRateHistoryPoints(maxPoints as Number) as Array<Number> {
         var nowSec = getFrameSec();
-        var historyTtl = (_cachedHrHistory.size() > 0) ? 180 : 5;
+        var historyTtl = (_cachedHrHistory.size() > 0) ? 180 : 30;
         if (_lastHrRefreshSec >= 0 && nowSec >= _lastHrRefreshSec && (nowSec - _lastHrRefreshSec) < historyTtl) {
             return _cachedHrHistory;
         }
@@ -621,15 +635,14 @@ class DataManager {
         return _cachedStepsDict;
     }
 
-    // 기본 날씨 요약 (기온, 아이콘 키, 다가오는 일출/일몰 자동 전환 + 10분 캐싱 / 미확보 시 60초 재시도)
+    // 기본 날씨 요약 (기온, 아이콘 키, 다가오는 일출/일몰 자동 전환 + 10분 캐싱 / 미확보 시 60초 재시도 + 딕셔너리 재사용)
     function getWeatherSummary() as Dictionary {
         var nowSec = getFrameSec();
-        var cached = _cachedWeather;
         var hasSun = (_cachedSunEventSec >= 0);
         var sunStillFuture = (!hasSun || nowSec < _cachedSunEventSec);
         var ttl = hasSun ? 600 : 60;
-        if (cached != null && _lastWeatherRefreshSec >= 0 && nowSec >= _lastWeatherRefreshSec && (nowSec - _lastWeatherRefreshSec) < ttl && sunStillFuture) {
-            return cached;
+        if (_cachedWeatherReady && _lastWeatherRefreshSec >= 0 && nowSec >= _lastWeatherRefreshSec && (nowSec - _lastWeatherRefreshSec) < ttl && sunStillFuture) {
+            return _cachedWeatherDict;
         }
 
         var useFahrenheit = (_tempUnit == 1);
@@ -669,10 +682,8 @@ class DataManager {
                 var bestSec = -1;
                 var bestMoment = null;
                 var bestIsSunrise = false;
-                var dayOffsets = [ -Gregorian.SECONDS_PER_DAY, 0, Gregorian.SECONDS_PER_DAY ];
-
-                for (var i = 0; i < dayOffsets.size(); i++) {
-                    var probe = new Time.Moment(nowSec + dayOffsets[i]);
+                for (var i = 0; i < SUN_DAY_OFFSETS.size(); i++) {
+                    var probe = new Time.Moment(nowSec + SUN_DAY_OFFSETS[i]);
                     try {
                         var sr = Weather.getSunrise(pos, probe);
                         if (sr != null) {
@@ -713,15 +724,13 @@ class DataManager {
         }
 
         _lastWeatherRefreshSec = nowSec;
-        var summary = {
-            :temp      => tempStr,
-            :icon      => iconKey,
-            :sunTime   => sunTimeStr,
-            :sunAmPm   => sunAmPmStr,
-            :isSunrise => isSunrise
-        };
-        _cachedWeather = summary;
-        return summary;
+        _cachedWeatherReady = true;
+        _cachedWeatherDict[:temp]      = tempStr;
+        _cachedWeatherDict[:icon]      = iconKey;
+        _cachedWeatherDict[:sunTime]   = sunTimeStr;
+        _cachedWeatherDict[:sunAmPm]   = sunAmPmStr;
+        _cachedWeatherDict[:isSunrise] = isSunrise;
+        return _cachedWeatherDict;
     }
 
     // 현재 실제 위치 조회: Position GPS -> Activity 최근 위치 -> Storage 캐시 -> Weather 관측 위치
@@ -884,12 +893,11 @@ class DataManager {
         return :partly;
     }
 
-    // 배터리 잔량 및 스마트폰 연결 상태 (5초 캐싱 + 범위 클램핑)
+    // 배터리 잔량 및 스마트폰 연결 상태 (15초 캐싱 + 딕셔너리 재사용)
     function getBatteryInfo() as Dictionary {
         var nowSec = getFrameSec();
-        var cached = _cachedBattery;
-        if (cached != null && _lastBatRefreshSec >= 0 && nowSec >= _lastBatRefreshSec && (nowSec - _lastBatRefreshSec) < 5) {
-            return cached;
+        if (_lastBatRefreshSec >= 0 && nowSec >= _lastBatRefreshSec && (nowSec - _lastBatRefreshSec) < 15) {
+            return _cachedBatteryDict;
         }
         var pct = _cachedBatteryPct;
         var stats = System.getSystemStats();
@@ -902,17 +910,19 @@ class DataManager {
         var connected = (ds != null && (ds has :phoneConnected)) ? ds.phoneConnected : true;
         _cachedBatteryPct = pct;
         _lastBatRefreshSec = nowSec;
-        var res = {
-            :pct       => pct,
-            :connected => connected
-        };
-        _cachedBattery = res;
-        return res;
+        _cachedBatteryDict[:pct]       = pct;
+        _cachedBatteryDict[:connected] = connected;
+        return _cachedBatteryDict;
     }
 
-    // 저배터리 절전 판별 (15% 이하 시 8Hz 스윕 자동 1Hz 다운그레이드)
+    // 저배터리 절전 판별 (15% 이하 시 초침 숨김 및 AMOLED 밝은 다이얼 절전 전환)
     function isLowBattery() as Boolean {
         getBatteryInfo();
+        return (_cachedBatteryPct <= 15);
+    }
+
+    // 8Hz 핫루프용 무할당·즉시 반환 저배터리 판별
+    function isLowBatteryFast() as Boolean {
         return (_cachedBatteryPct <= 15);
     }
 }

@@ -1,6 +1,12 @@
 project.manifest = manifest.xml
 
-# Map 176x176 monochrome Instinct devices to compact 176x176 assets
+# Default: enable vector icon/swatch menus on all color AMOLED & MIP devices
+base.excludeAnnotations = noIconMenu
+
+# Map 176x176 monochrome 64KB Instinct devices to compact 176x176 assets & text-only menus (fits 64KB watchface RAM limit)
 instinct3solar45mm.resourcePath = $(instinct3solar45mm.resourcePath);resources-176x176
+instinct3solar45mm.excludeAnnotations = iconMenu
 instincte40mm.resourcePath = $(instincte40mm.resourcePath);resources-176x176
+instincte40mm.excludeAnnotations = iconMenu
 instincte45mm.resourcePath = $(instincte45mm.resourcePath);resources-176x176
+instincte45mm.excludeAnnotations = iconMenu
