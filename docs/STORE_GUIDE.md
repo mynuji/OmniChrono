@@ -7,29 +7,35 @@ Garmin Connect IQ Store 등록, 제품 소개 페이지, 사용자 안내에 바
 
 ---
 
-## 1. Visual Gallery (Connect IQ Store 업로드 추천 5장)
+## 1. Visual Gallery (Connect IQ Store 업로드 추천 5장 + v1.1.0 전체 8종 프리셋)
 
-Connect IQ Store는 최대 5장의 스크린샷 업로드를 지원합니다. 아래 순서로 등록하면 기기 장착감, 핵심 기능, 다국어 지원, 동적 게이지 색상 변화를 한눈에 전달할 수 있습니다.
+Connect IQ Store는 최대 5장의 스크린샷과 1장의 Hero Image 업로드를 지원합니다. 아래 순서로 등록하면 다크/라이트 다이얼 대비, 8종 프리셋 디자인, 다국어 지원, 동적 게이지 색상 변화를 한눈에 전달할 수 있습니다.
 
 | 순서 | 파일 | 추천 캡션 (EN / KO) | 강조 포인트 |
 | :---: | --- | --- | --- |
-| **1 (대표)** | [watchface_en.png](screenshots/watchface_en.png) | **OmniChrono - Analog Watch Face** | 영문 다이얼과 핵심 데이터 |
-| **2** | [watchface_ko.png](screenshots/watchface_ko.png) | **한국어 워치페이스** | 한글 날짜와 현지화 정보 |
-| **3** | [watchface_cn.png](screenshots/watchface_cn.png) | **中文表盘** | 중국어 현지화 화면 |
-| **4** | [watchface_de.png](screenshots/watchface_de.png) | **Deutsch Watch Face** | 독일어 현지화 화면 |
-| **5** | [watchface_es.png](screenshots/watchface_es.png) | **Español Watch Face** | 스페인어 현지화 화면 |
+| **1 (대표)** | [store_p1_classic_dark.png](screenshots/store_p1_classic_dark.png) | **P1. Classic Dark — OmniChrono** | 대표 다크 크로노그래프 · 목표 달성 에메랄드 그린 · NYC 듀얼 타임 |
+| **2** | [store_p2_white_panda.png](screenshots/store_p2_white_panda.png) | **P2. White Panda — Light Dial** | 폴라 화이트 바탕 · 카디널 숫자(`12` 뒤 아크 통과) · 블랙 도핀 · VO2 MAX 보라 |
+| **3** | [store_p3_navy_gold.png](screenshots/store_p3_navy_gold.png) | **P3. Navy Gold — 한국어 / Roman** | 딥 네이비 & 빈티지 골드 로마 숫자 · 한국어(`12.24 화`, `회복 6h`, `도쿄`) |
+| **4** | [store_p5_submariner_diver.png](screenshots/store_p5_submariner_diver.png) | **P5. Submariner Diver — Lume** | 다이버 야광 마커 · 메르세데스 시침 · 롤리팝 초침 · SYD 듀얼 타임 |
+| **5** | [store_p8_glacier_sport.png](screenshots/store_p8_glacier_sport.png) | **P8. Glacier Sport — 日本語 / Snow** | 글래시어 아이스 · 시안 링 · 스노우플레이크 · 번개 초침 · 일본어 현지화 |
+
+> 추가 선택용 프리셋 스크린샷: [store_p4_champagne_blue.png](screenshots/store_p4_champagne_blue.png) (`P4. Champagne Blue`), [store_p6_pilot_flieger.png](screenshots/store_p6_pilot_flieger.png) (`P6. Pilot Flieger · DE`), [store_p7_british_racing.png](screenshots/store_p7_british_racing.png) (`P7. British Racing · FR`).
 
 <p align="center">
-   <img src="screenshots/watchface_en.png" alt="OmniChrono English Watch Face" height="240" />
-   <img src="screenshots/watchface_ko.png" alt="OmniChrono Korean Watch Face" height="240" />
-   <img src="screenshots/watchface_cn.png" alt="OmniChrono Chinese Watch Face" height="240" />
-   <img src="screenshots/watchface_de.png" alt="OmniChrono German Watch Face" height="240" />
-   <img src="screenshots/watchface_es.png" alt="OmniChrono Spanish Watch Face" height="240" />
+   <img src="screenshots/store_p1_classic_dark.png" alt="P1 Classic Dark" height="190" />
+   <img src="screenshots/store_p2_white_panda.png" alt="P2 White Panda" height="190" />
+   <img src="screenshots/store_p3_navy_gold.png" alt="P3 Navy Gold" height="190" />
+   <img src="screenshots/store_p5_submariner_diver.png" alt="P5 Submariner Diver" height="190" />
+   <img src="screenshots/store_p8_glacier_sport.png" alt="P8 Glacier Sport" height="190" />
 </p>
 
-### Optional Hero Image
+### Hero Image (1440×720 PNG)
 
-[omnichrono_banner.png](screenshots/omnichrono_banner.png) is the 1440×720 promotional banner for the Connect IQ Store. Upload it in the optional **Hero Image** field, separately from the five watch-face screenshots.
+<p align="center">
+  <img src="screenshots/omnichrono_hero_1440x720.png" alt="OmniChrono v1.1.0 Hero Banner" width="100%" />
+</p>
+
+[omnichrono_hero_1440x720.png](screenshots/omnichrono_hero_1440x720.png) is the `1440×720` promotional Hero Image for the Connect IQ Store. Upload it in the **Hero Image** field, separately from the five watch-face screenshots.
 
 ---
 
@@ -58,8 +64,14 @@ TOUCH & HOLD GESTURES
 • Long-press 9h / 3h / 6h subdial: Launch native Body Battery, Heart Rate, or Steps glance.
 • Long-press anywhere else: Temporarily hide hands for 4 seconds to inspect data underneath.
 
+CUSTOMIZATION STUDIO (v1.1.0)
+• 8 One-Tap Theme Presets (P1–P8 + P0 Custom): Classic Dark, White Panda, Navy Gold, Champagne Blue, Submariner Diver, Pilot Flieger, British Racing, and Glacier Sport.
+• Full Dial & Hands Design: 8 dial backgrounds (dark to bright white/ivory/ice), 8 index/numeral designs (with automatic dial-contrast protection), 8 subdial border rings, per-zone text colors, 8 hour/minute hand styles × 10 finishes, and 6 second hand styles × 8 colors.
+• On-Watch Vector Swatch & Icon Menu: visual color swatches, miniature preset emblems, and hand/index glyphs right inside on-watch Menu2 settings on color AMOLED & MIP models.
+
 BATTERY & AMOLED AOD OPTIMIZATION
-• 8Hz Smooth Sweep is the default; 1s Tick and Second Hand Off are also available. Smooth Sweep automatically drops to 1Hz at 15% battery or lower.
+• Tip: For longer battery life, switch Second Hand Movement from 8Hz Smooth Sweep to 1 sec (Tick) (1Hz) or Second Hand Off in settings.
+• Automatic low-battery protection (<=15%): automatically hides the second hand, pauses the 8Hz timer, and switches bright dials to dark mode on AMOLED displays.
 • AMOLED burn-in protected Always-On Display (<1.2% lit pixels with 8-step ±3px pixel shift).
 • Built-in 7 UI languages: English, Korean, Japanese, Chinese, Spanish, German, French.
 
@@ -88,8 +100,14 @@ OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크�
 • 9시 / 3시 / 6시 다이얼 길게 누르기 → 가민 기본 바디배터리 / 심박 / 걸음 위젯 바로 열기
 • 그 외 영역 길게 누르기 → 바늘 4초 일시 숨김 (다시 길게 누르면 즉시 복귀)
 
+디자인 & 색상 커스터마이징 (v1.1.0)
+• 원터치 테마 프리셋 8종 (P1–P8 + P0 사용자 지정): 클래식 다크, 화이트 판다, 네이비 골드, 샴페인 블루, 서브마리너 다이버, 파일럿 플리거, 브리티시 레이싱, 글래시어 스포츠
+• 다이얼·바늘 풀 커스터마이징: 바탕화면 8종, 눈금/숫자 디자인 8종, 눈금 색상 8종(바탕색 동일·저대비 자동 차단), 서브다이얼 테두리 8종, 구역별 글자 색상, 시침·분침 8종×10색, 초침 6종×8색
+• 시계 내 벡터 색상 스와치·아이콘 설정 메뉴: 컬러 AMOLED/MIP 워치 본체에서 색상 스와치, 프리셋 엠블럼, 바늘/눈금 아이콘을 보며 직관적으로 설정
+
 배터리 & AMOLED 번인 방지
-• 기본 초침은 8Hz 부드러운 스윕이며, 1초 틱과 초침 숨김도 선택할 수 있습니다. 배터리 15% 이하에서는 스윕이 1Hz로 자동 전환됩니다.
+• 배터리 절약 팁: 더 긴 배터리 사용을 원하시면 설정에서 [초침 이동 방식]을 '1초 단위 (1Hz)' 또는 '초침 숨김'으로 변경해 사용하세요.
+• 저배터리 자동 보호 (15% 이하): 초침과 8Hz 타이머 자동 중단 및 AMOLED 밝은 다이얼 다크 절전 전환
 • AMOLED AOD 8단계 ±3px 픽셀 시프트 & 1px 아웃라인(점등 면적 1.2% 미만)
 • 7개 언어 내장: 한국어, 영어, 일본어, 중국어, 스페인어, 독일어, 프랑스어
 

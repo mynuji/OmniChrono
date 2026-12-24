@@ -1,7 +1,7 @@
 # OmniChrono - Analog Watch Face
 
 <p align="center">
-  <img src="docs/screenshots/omnichrono_banner.png" alt="OmniChrono - Analog Watch Face" width="100%" />
+  <img src="docs/screenshots/omnichrono_hero_1440x720.png" alt="OmniChrono - Analog Watch Face v1.1.0 Hero" width="100%" />
 </p>
 
 <p align="center">
@@ -21,13 +21,15 @@
 ---
 
 <a id="screenshots"></a>
-## Screenshots — Multi-Language & World Time
+## Screenshots — 8 Theme Presets & Multi-Language Gallery (v1.1.0)
 
-Garmin Connect IQ watch-face captures at **454×454** showing localized layouts, dual time, and live health gauges:
+All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution showcasing dark/light dials, numeric & baton indices, custom hand sets, and multi-language localization:
 
-| 한국어 (Korean) | English | World Time (English) | 세계 시간 (한국어) | 中文 (Chinese) |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/watchface_ko.png" alt="Korean Watch Face" width="170" /> | <img src="docs/screenshots/watchface_en.png" alt="English Watch Face" width="170" /> | <img src="docs/screenshots/worldtime_en.png" alt="World Time English" width="170" /> | <img src="docs/screenshots/worldtime_ko.png" alt="World Time Korean" width="170" /> | <img src="docs/screenshots/watchface_cn.png" alt="Chinese Watch Face" width="170" /> |
+| P1. Classic Dark (EN) | P2. White Panda (EN) | P3. Navy Gold (한국어) | P4. Champagne Blue (EN) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/store_p1_classic_dark.png" alt="P1 Classic Dark" width="195" /> | <img src="docs/screenshots/store_p2_white_panda.png" alt="P2 White Panda" width="195" /> | <img src="docs/screenshots/store_p3_navy_gold.png" alt="P3 Navy Gold" width="195" /> | <img src="docs/screenshots/store_p4_champagne_blue.png" alt="P4 Champagne Blue" width="195" /> |
+| **P5. Submariner Diver (EN)** | **P6. Pilot Flieger (DE)** | **P7. British Racing (FR)** | **P8. Glacier Sport (日本語)** |
+| <img src="docs/screenshots/store_p5_submariner_diver.png" alt="P5 Submariner Diver" width="195" /> | <img src="docs/screenshots/store_p6_pilot_flieger.png" alt="P6 Pilot Flieger" width="195" /> | <img src="docs/screenshots/store_p7_british_racing.png" alt="P7 British Racing" width="195" /> | <img src="docs/screenshots/store_p8_glacier_sport.png" alt="P8 Glacier Sport" width="195" /> |
 
 > Connect IQ Store 등록용 영문/한글 소개 문구와 스크린샷 가이드는 [docs/STORE_GUIDE.md](docs/STORE_GUIDE.md)에서 확인할 수 있습니다.
 
@@ -76,7 +78,7 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 - **General**: UI Language (`System`, `EN`, `KO`, `JA`, `ZH`, `ES`, `DE`, `FR`), `24h` / `12h` format, `°C` / `°F`, Second Hand Movement (`8Hz Sweep` default / `1s Tick`), Show/Hide Second Hand.
 - **World Time & Travel**: 81 Dual Time regions (45 DST-aware cities + full UTC offset range + Off).
 - **Dial & Hands Design Studio (12 Options + 8 One-Tap Presets)**:
-  - **Theme Presets (`P0–P8`)**: `P0. Custom`, `P1. Tactical Dark`, `P2. White Panda`, `P3. Polar Ice`, `P4. Ivory Heritage`, `P5. Vintage Cream`, `P6. Midnight Blue`, `P7. Racing Green`, `P8. Champagne Gold` — selecting a preset auto-fills all 11 individual design properties and automatically returns to `P0. Custom` if any individual option is edited afterward.
+  - **Theme Presets (`P0–P8`)**: `P0. Custom`, `P1. Classic Dark`, `P2. White Panda`, `P3. Navy Gold`, `P4. Champagne Blue`, `P5. Submariner Diver`, `P6. Pilot Flieger`, `P7. British Racing`, `P8. Glacier Sport` — selecting a preset auto-fills all 11 individual design properties and automatically returns to `P0. Custom` if any individual option is edited afterward.
   - **Dial & Indices**: 8 Dial Backgrounds (`D1–D8`, dark to bright white/ivory/silver), 8 Index/Numeral Designs (`I1–I8`: Baton, Arabic Full, Cardinal 12/3/6/9, Roman Classic, Diver Lume, Pilot Flieger, Sport Wedge, Minimal), and 8 Index Colors (`IC1–IC8`) with **automatic same/low-contrast dial color prevention**.
   - **Subdial Borders & Text Colors**: 8 Subdial Border Ring colors (`SR1–SR8`) and independent Top / Subdial / Bottom text color selectors (`T0–T7`, including `T0. Auto Contrast`).
   - **Hands**: 8 Hour/Minute Hand Styles (`H1–H8`), 10 Hand Colors (`HC0–HC9`), 6 Second Hand Styles (`S1–S6`), and 8 Second Hand Colors (`SC1–SC8`).
@@ -114,7 +116,7 @@ Garmin Connect IQ watch-face captures at **454×454** showing localized layouts,
 
 ### 디자인 & 색상 커스터마이징 (v1.1.0 신규)
 
-- **원터치 테마 프리셋 (`P0–P8`)**: `P1. 택티컬 다크`, `P2. 화이트 판다`, `P3. 폴라 아이스`, `P4. 아이보리 헤리티지`, `P5. 빈티지 크림`, `P6. 미드나잇 블루`, `P7. 레이싱 그린`, `P8. 샴페인 골드` 선택 시 11개 디자인·색상 항목이 자동 적용되며, 이후 개별 항목 수정 시 자동으로 `P0. 사용자 지정`으로 전환됩니다.
+- **원터치 테마 프리셋 (`P0–P8`)**: `P1. 클래식 다크`, `P2. 화이트 판다`, `P3. 네이비 골드`, `P4. 샴페인 블루`, `P5. 서브마리너 다이버`, `P6. 파일럿 플리거`, `P7. 브리티시 레이싱`, `P8. 글래시어 스포츠` 선택 시 11개 디자인·색상 항목이 자동 적용되며, 이후 개별 항목 수정 시 자동으로 `P0. 사용자 지정`으로 전환됩니다.
 - **바탕화면 & 시간·분 눈금/숫자**: 어두운 톤부터 밝은 화이트·아이보리·실버까지 **바탕화면 8종(`D1–D8`)**, 눈금/숫자 디자인 **8종(`I1–I8`)**, 눈금 색상 **8종(`IC1–IC8`)** 지원. **바탕화면과 동일·저대비 눈금 색상은 자동 차단 및 고대비 보정**됩니다.
 - **서브다이얼 테두리 & 구역별 글자 색상**: 서브다이얼 테두리 링 **8종(`SR1–SR8`)**과 상단·서브다이얼·하단 3개 영역별 독립 글자 색상(`T0. 자동 대비` 포함 8종)을 개별 지정할 수 있습니다.
 - **시계 내 벡터 색상 스와치·아이콘 설정 메뉴**: 컬러 AMOLED/MIP 시계에서는 워치 본체 설정(`Menu2`)에서 PNG 이미지 없이 순수 벡터 원형 색상 스와치, 프리셋 미니어처 엠블럼, 바늘/눈금 아이콘을 보며 직관적으로 선택할 수 있습니다 (64KB 모노크롬 Instinct 모델은 텍스트 메뉴로 자동 분기).
