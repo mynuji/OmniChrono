@@ -29,8 +29,10 @@ class DataManager {
     private var _languagePref as Number = 0; // 0=System
     private var _timeFormat as Number = 0;   // 0=24h, 1=12h
     private var _tempUnit as Number = 0;     // 0=Celsius, 1=Fahrenheit
+    private var _needSun as Boolean = true;  // 6시 숨김(Bi-Compax) 시 일출/일몰 조회 스킵
 
-    // Complications 캐시 값
+    // Complications 캐시 값 (활성 슬롯에 필요한 항목만 선택 구독하여 불필요한 콜백 웨이크업 차단)
+    private var _compSubMask as Number = -1;
     public var recoveryHours as Number? = null;
     public var weeklyRunKm as Float = 0.0f;
     public var vo2Max as Number? = null;
@@ -56,6 +58,7 @@ class DataManager {
     private var _lastActRefreshSec as Number = -1;
     private var _lastHrFallbackSec as Number = -1;
     private var _cachedHr as Number? = null;
+    private var _cachedActStress as Number? = null;
     private var _cachedSteps as Number = 0;
     private var _cachedStepGoal as Number = 10000;
     private var _cachedStepsDict as Dictionary = { :steps => 0, :goal => 10000 };
@@ -86,8 +89,8 @@ class DataManager {
         :sunTime   => "--:--",
         :sunAmPm   => "",
         :isSunrise => false,
-        :riseTime  => "--:--",
-        :setTime   => "--:--"
+        :riseLabel => "↑ --:--",
+        :setLabel  => "↓ --:--"
     };
     private var _lastVo2RefreshSec as Number = -1;
 
@@ -98,10 +101,11 @@ class DataManager {
     private var _savedCoarseLon as Double? = null;
 
     function initialize() {
-        subscribeComplications();
+        // Complication 구독은 OmniChronoView.reloadSettings()에서 활성 슬롯 비트마스크 기준으로 선택 구독
     }
 
     function shutdown() as Void {
+        _compSubMask = -1;
         if ((Toybox has :Complications) && (Complications has :unsubscribeFromAllUpdates)) {
             try {
                 Complications.unsubscribeFromAllUpdates();
@@ -130,14 +134,16 @@ class DataManager {
         return Time.now().value();
     }
 
-    function configure(languagePref as Number, timeFormat as Number, tempUnit as Number) as Void {
+    function configure(languagePref as Number, timeFormat as Number, tempUnit as Number, needSun as Boolean) as Void {
         var safeLang = (languagePref >= 0 && languagePref <= 7) ? languagePref : 0;
         var safeTf   = (timeFormat == 1) ? 1 : 0;
         var safeTu   = (tempUnit == 1) ? 1 : 0;
-        if (_languagePref != safeLang || _timeFormat != safeTf || _tempUnit != safeTu) {
+        var sunEnabledNow = (!_needSun && needSun);
+        if (_languagePref != safeLang || _timeFormat != safeTf || _tempUnit != safeTu || sunEnabledNow) {
             _languagePref = safeLang;
             _timeFormat = safeTf;
             _tempUnit = safeTu;
+            _needSun = needSun;
             _lastLangRefreshSec = -1;
             _cachedDateKey = -1;
             resetAodDateCache();
@@ -146,6 +152,8 @@ class DataManager {
             _cachedWeatherReady = false;
             _lastWeatherRefreshSec = -1;
             _cachedSunEventSec = -1;
+        } else {
+            _needSun = needSun;
         }
     }
 
@@ -410,23 +418,36 @@ class DataManager {
         return 0;
     }
 
-    private function subscribeComplications() as Void {
+    // 현재 활성 슬롯에 필요한 Complication만 선택 구독 (미사용 Stress/VO2/Weekly 백그라운드 콜백 웨이크업 제거)
+    // 비트마스크: 1=Recovery, 2=WeeklyRun, 4=VO2Max, 8=BodyBattery, 16=Stress
+    function syncComplicationSubscriptions(mask as Number) as Void {
+        if (_compSubMask == mask) {
+            return;
+        }
+        _compSubMask = mask;
         if (!(Toybox has :Complications)) {
             return;
         }
         try {
+            if (Complications has :unsubscribeFromAllUpdates) {
+                Complications.unsubscribeFromAllUpdates();
+            }
+            if (mask == 0) {
+                return;
+            }
             Complications.registerComplicationChangeCallback(method(:onComplicationUpdated));
 
-            var ids = [
-                Complications.COMPLICATION_TYPE_RECOVERY_TIME,
-                Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE,
-                Complications.COMPLICATION_TYPE_VO2MAX_RUN,
-                Complications.COMPLICATION_TYPE_BODY_BATTERY
-            ] as Array<Complications.Type>;
-            if (Complications has :COMPLICATION_TYPE_VO2MAX_BIKE) {
-                ids.add(Complications.COMPLICATION_TYPE_VO2MAX_BIKE);
+            var ids = [] as Array<Complications.Type>;
+            if ((mask & 1) != 0)  { ids.add(Complications.COMPLICATION_TYPE_RECOVERY_TIME); }
+            if ((mask & 2) != 0)  { ids.add(Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE); }
+            if ((mask & 4) != 0)  {
+                ids.add(Complications.COMPLICATION_TYPE_VO2MAX_RUN);
+                if (Complications has :COMPLICATION_TYPE_VO2MAX_BIKE) {
+                    ids.add(Complications.COMPLICATION_TYPE_VO2MAX_BIKE);
+                }
             }
-            if (Complications has :COMPLICATION_TYPE_STRESS) {
+            if ((mask & 8) != 0)  { ids.add(Complications.COMPLICATION_TYPE_BODY_BATTERY); }
+            if ((mask & 16) != 0 && (Complications has :COMPLICATION_TYPE_STRESS)) {
                 ids.add(Complications.COMPLICATION_TYPE_STRESS);
             }
 
@@ -485,6 +506,7 @@ class DataManager {
                     if (bb > 100) { bb = 100; }
                     _compBodyBattery = bb;
                     _cachedBodyBattery = bb;
+                    _lastBbRefreshSec = Time.now().value();
                 }
             } else if ((Complications has :COMPLICATION_TYPE_STRESS) && type == Complications.COMPLICATION_TYPE_STRESS) {
                 if (val instanceof Number || val instanceof Float || val instanceof Long || val instanceof Double) {
@@ -492,6 +514,7 @@ class DataManager {
                     if (sv >= 0 && sv <= 100) {
                         _compStress = sv;
                         _cachedStress = sv;
+                        _lastStressValSec = Time.now().value();
                     }
                 }
             }
@@ -601,6 +624,10 @@ class DataManager {
                     hrVal = curHr;
                 }
             }
+            if ((_compSubMask & 16) != 0 && (info has :stressScore)) {
+                var sc = info.stressScore;
+                _cachedActStress = (sc instanceof Number && sc >= 0 && sc <= 100) ? sc : null;
+            }
         }
         if (hrVal == null) {
             // 실시간 심박이 없을 때(미착용/센서 준비 중) getHeartRateHistory 폴백은 5초 간격으로 제한
@@ -670,19 +697,16 @@ class DataManager {
         return points;
     }
 
-    // 현재 스트레스 지수 (0~100, 15초 캐싱 — Stress 슬롯 활성 시에만 호출)
+    // 현재 스트레스 지수 (0~100, Complication 푸시 우선 + 1초 스냅샷 재사용 + SensorHistory 30초 폴백)
     function getCurrentStress() as Number? {
         var nowSec = getFrameSec();
-        if (_lastStressValSec >= 0 && nowSec >= _lastStressValSec && (nowSec - _lastStressValSec) < 15) {
+        if (_lastStressValSec >= 0 && nowSec >= _lastStressValSec && (nowSec - _lastStressValSec) < 30) {
             return (_cachedStress != null) ? _cachedStress : _compStress;
         }
         var result = _compStress;
-        var info = ActivityMonitor.getInfo();
-        if (info != null && (info has :stressScore)) {
-            var sc = info.stressScore;
-            if (sc instanceof Number && sc >= 0 && sc <= 100) {
-                result = sc;
-            }
+        if (result == null) {
+            refreshActivitySnapshot();
+            result = _cachedActStress;
         }
         if (result == null && (Toybox has :SensorHistory) && (SensorHistory has :getStressHistory)) {
             try {
@@ -750,11 +774,11 @@ class DataManager {
         return _cachedStepsDict;
     }
 
-    // 기본 날씨 요약 (기온, 아이콘 키, 다가오는 일출/일몰 자동 전환 + 10분 캐싱 / 미확보 시 60초 재시도 + 딕셔너리 재사용)
+    // 기본 날씨 요약 (기온, 아이콘 키, 다가오는 일출/일몰 자동 전환 + 10분 캐싱 / 6시 숨김 시 일출일몰 조회 스킵)
     function getWeatherSummary() as Dictionary {
         var nowSec = getFrameSec();
-        var hasSun = (_cachedSunEventSec >= 0);
-        var sunStillFuture = (!hasSun || nowSec < _cachedSunEventSec);
+        var hasSun = (!_needSun || _cachedSunEventSec >= 0);
+        var sunStillFuture = (!_needSun || _cachedSunEventSec < 0 || nowSec < _cachedSunEventSec);
         var ttl = hasSun ? 600 : 60;
         if (_cachedWeatherReady && _lastWeatherRefreshSec >= 0 && nowSec >= _lastWeatherRefreshSec && (nowSec - _lastWeatherRefreshSec) < ttl && sunStillFuture) {
             return _cachedWeatherDict;
@@ -793,8 +817,8 @@ class DataManager {
                 }
             }
 
-            // 72시간 창(-1일, 0일, +1일)에서 현재 시각 이후 가장 가까운 일출/일몰 선택 (UTC 날짜 경계 버그 원천 차단)
-            var pos = resolveSunLocation(cond);
+            // 6시 서브다이얼이 활성화된 경우에만 위치 조회 + 72시간 창 일출/일몰 계산 수행
+            var pos = _needSun ? resolveSunLocation(cond) : null;
             if (pos != null) {
                 var bestSec = -1;
                 var bestMoment = null;
@@ -875,8 +899,8 @@ class DataManager {
         _cachedWeatherDict[:sunTime]   = sunTimeStr;
         _cachedWeatherDict[:sunAmPm]   = sunAmPmStr;
         _cachedWeatherDict[:isSunrise] = isSunrise;
-        _cachedWeatherDict[:riseTime]  = riseTimeStr;
-        _cachedWeatherDict[:setTime]   = setTimeStr;
+        _cachedWeatherDict[:riseLabel] = "↑ " + riseTimeStr;
+        _cachedWeatherDict[:setLabel]  = "↓ " + setTimeStr;
         return _cachedWeatherDict;
     }
 
