@@ -84,7 +84,7 @@ User guide & updates: https://github.com/mynuji/OmniChrono
 v1.2.0 — Full 5-Slot Data Customization & Memory Optimization
 • Customizable 12h Top Arc: Switch between Weekly Run Distance (default), Daily Steps, Watch Battery, Body Battery, or Off.
 • Customizable 9h & 3h Subdials: Assign Body Battery, Watch Battery (with estimated days remaining), Stress + 24-point trend graph, Heart Rate + VO2 MAX, Daily Steps, Weekly Run, or Off.
-• Customizable 6h Subdial: Switch between Daily Steps + Sun, Watch Battery + Sun, Body Battery + Sun, Sunrise/Sunset Only, or Off (Bi-Compax layout).
+• Customizable 6h Subdial: Switch between Daily Steps + Sun, Watch Battery + Sun, Body Battery + Sun, Sunrise/Sunset Only, or Off (Bi-Compax layout), upgraded with a radiating half-sun Sunrise/Sunset vector icon.
 • Customizable 4:30 Corner: Show Battery % + BT (default), BT Disconnect Only, or hide completely when battery is shown in a subdial.
 • Dynamic Touch & Hold: Long-pressing any subdial opens the native Garmin glance matching its currently assigned data type.
 • Theme Preset Protection & RAM Optimization: Presets stay reliably intact when editing data slots or general settings in Garmin Connect, and flash-backed on-demand resources save ~27 KB of RAM across all supported watches.
@@ -132,7 +132,7 @@ OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크�
 v1.2.0 — 5개 데이터 슬롯 풀 커스터마이징 & 메모리 최적화
 • 12시 상단 아크 변경: 주간 러닝 거리(기본) / 일일 걸음 수 / 워치 배터리 / 바디 배터리 / 끄기 선택 가능
 • 9시·3시 서브다이얼 자유 배치: 바디 배터리, 워치 배터리(예상 잔여일수 포함), 스트레스 + 24포인트 그래프, 심박수 + VO2 MAX, 걸음 수, 주간 러닝 거리, 끄기 지원
-• 6시 서브다이얼 변경: 걸음 수 + 일출/일몰, 워치 배터리 + 일출/일몰, 바디 배터리 + 일출/일몰, 일출/일몰만 표시, 끄기(Bi-Compax 모드) 지원
+• 6시 서브다이얼 변경: 걸음 수 + 일출/일몰, 워치 배터리 + 일출/일몰, 바디 배터리 + 일출/일몰, 일출/일몰만 표시, 끄기(Bi-Compax 모드) 지원 및 방사형 햇살 일출/일몰 벡터 아이콘 적용
 • 4:30 코너 표시 옵션: 배터리 % + 블루투스(기본), 블루투스 끊김만, 완전 끄기 지원
 • 동적 Touch & Hold: 서브다이얼 길게 누르기 시 현재 배치된 데이터 종류의 가민 기본 위젯 실행
 • 프리셋 보호 & 메모리 절감: Garmin Connect에서 데이터 슬롯 변경 시 기존 테마 프리셋이 유지되도록 개선하고, 온디맨드 리소스 전환으로 ~27 KB의 상시 RAM을 절감했습니다.

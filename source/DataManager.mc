@@ -89,8 +89,8 @@ class DataManager {
         :sunTime   => "--:--",
         :sunAmPm   => "",
         :isSunrise => false,
-        :riseLabel => "↑ --:--",
-        :setLabel  => "↓ --:--"
+        :riseTime  => "--:--",
+        :setTime   => "--:--"
     };
     private var _lastVo2RefreshSec as Number = -1;
 
@@ -899,8 +899,8 @@ class DataManager {
         _cachedWeatherDict[:sunTime]   = sunTimeStr;
         _cachedWeatherDict[:sunAmPm]   = sunAmPmStr;
         _cachedWeatherDict[:isSunrise] = isSunrise;
-        _cachedWeatherDict[:riseLabel] = "↑ " + riseTimeStr;
-        _cachedWeatherDict[:setLabel]  = "↓ " + setTimeStr;
+        _cachedWeatherDict[:riseTime]  = riseTimeStr;
+        _cachedWeatherDict[:setTime]   = setTimeStr;
         return _cachedWeatherDict;
     }
 
