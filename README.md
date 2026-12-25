@@ -228,18 +228,12 @@ OmniChrono/
 ### English
 
 **OmniChrono - Analog Watch Face** is developed and maintained with care for fellow runners and Garmin enthusiasts, completely free to use.
-If you enjoy using OmniChrono, you can support future updates through either option below.
+If you enjoy using OmniChrono, you can support future updates through any of the options below (click or scan a QR code):
 
-- **ko-fi**: 
-https://ko-fi.com/nujijjang
-
-- **Buy Me a Coffee**: [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji)
-
-- **PayPal.me**: [paypal.me/nuji99](https://paypal.me/nuji99)
-
-<p align="center">
-  <a href="https://buymeacoffee.com/nuji"><img src="docs/screenshots/buymeacoffee_qr.png" alt="Buy Me a Coffee QR code" width="220" /></a>
-</p>
+| Ko-fi | Buy Me a Coffee | PayPal.me |
+| :---: | :---: | :---: |
+| <a href="https://ko-fi.com/nujijjang"><img src="docs/screenshots/kofi_qr.png" alt="Ko-fi QR code" width="180" /></a> | <a href="https://buymeacoffee.com/nuji"><img src="docs/screenshots/buymeacoffee_qr.png" alt="Buy Me a Coffee QR code" width="180" /></a> | <a href="https://paypal.me/nuji99"><img src="docs/screenshots/paypal_qr.png" alt="PayPal.me QR code" width="180" /></a> |
+| [ko-fi.com/nujijjang](https://ko-fi.com/nujijjang) | [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji) | [paypal.me/nuji99](https://paypal.me/nuji99) |
 
 > Thank you so much for your support, feedback, and happy running!
 
@@ -248,13 +242,11 @@ https://ko-fi.com/nujijjang
 ### 한국어
 
 **OmniChrono - Analog Watch Face**는 러너와 가민 사용자분들을 위해 정성껏 만들고 무료로 공유하는 워치페이스입니다.
-OmniChrono가 마음에 드셨다면 아래 방법으로 다음 업데이트를 응원하실 수 있습니다.
+OmniChrono가 마음에 드셨다면 아래 링크 클릭 또는 QR 코드 스캔으로 다음 업데이트를 응원하실 수 있습니다.
 
-- **ko-fi**: 
-https://ko-fi.com/nujijjang
-
-- **Buy Me a Coffee**: [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji)
-
-- **PayPal.me**: [paypal.me/nuji99](https://paypal.me/nuji99)
+| Ko-fi | Buy Me a Coffee | PayPal.me |
+| :---: | :---: | :---: |
+| <a href="https://ko-fi.com/nujijjang"><img src="docs/screenshots/kofi_qr.png" alt="Ko-fi QR 코드" width="180" /></a> | <a href="https://buymeacoffee.com/nuji"><img src="docs/screenshots/buymeacoffee_qr.png" alt="Buy Me a Coffee QR 코드" width="180" /></a> | <a href="https://paypal.me/nuji99"><img src="docs/screenshots/paypal_qr.png" alt="PayPal.me QR 코드" width="180" /></a> |
+| [ko-fi.com/nujijjang](https://ko-fi.com/nujijjang) | [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji) | [paypal.me/nuji99](https://paypal.me/nuji99) |
 
 > 사용해 주시고 응원해 주셔서 진심으로 감사합니다. 즐겁고 안전한 러닝 되세요!
