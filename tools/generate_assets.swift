@@ -636,53 +636,8 @@ func drawSubdial6(_ ctx: CGContext, center: CGPoint, outerR: CGFloat, dialR: CGF
     )
     ctx.strokePath()
 
-    // (Scale labels "0" and dynamic step goal e.g. "10k" are drawn in OmniChronoView.mc)
-    // Warm muted Sunset Icon centered cleanly above lowered sunrise/sunset time
-    drawSunsetIcon(ctx, center: CGPoint(x: center.x, y: center.y + innerR * 0.36), size: outerR * 0.155)
-
+    // (Scale labels "0"/goal and dynamic radiating Sunrise/Sunset icon are drawn in OmniChronoView.mc)
     ctx.restoreGState()
-}
-
-func drawSunsetIcon(_ ctx: CGContext, center: CGPoint, size: CGFloat) {
-    // Horizon line
-    ctx.setStrokeColor(rgba(176, 134, 46, 0.88))
-    ctx.setLineWidth(size * 0.16)
-    ctx.setLineCap(.round)
-    ctx.move(to: CGPoint(x: center.x - size * 1.10, y: center.y + size * 0.25))
-    ctx.addLine(to: CGPoint(x: center.x + size * 1.10, y: center.y + size * 0.25))
-    ctx.strokePath()
-
-    // Half sun dome above horizon
-    ctx.saveGState()
-    ctx.addArc(
-        center: CGPoint(x: center.x, y: center.y + size * 0.22),
-        radius: size * 0.52,
-        startAngle: .pi,
-        endAngle: 0,
-        clockwise: false
-    )
-    ctx.closePath()
-    ctx.clip()
-    fillLinearGradient(
-        ctx,
-        colors: [rgba(208, 174, 72), rgba(182, 114, 28)],
-        locations: [0.0, 1.0],
-        start: CGPoint(x: center.x, y: center.y - size * 0.35),
-        end: CGPoint(x: center.x, y: center.y + size * 0.25)
-    )
-    ctx.restoreGState()
-
-    // Sun rays
-    ctx.setStrokeColor(rgba(196, 158, 56, 0.86))
-    ctx.setLineWidth(size * 0.13)
-    for deg in [-150.0, -120.0, -90.0, -60.0, -30.0] {
-        let a = CGFloat(deg * .pi / 180.0)
-        let r1 = size * 0.72
-        let r2 = size * 1.02
-        ctx.move(to: CGPoint(x: center.x + cos(a) * r1, y: center.y + size * 0.22 + sin(a) * r1))
-        ctx.addLine(to: CGPoint(x: center.x + cos(a) * r2, y: center.y + size * 0.22 + sin(a) * r2))
-        ctx.strokePath()
-    }
 }
 
 // ============================================================================

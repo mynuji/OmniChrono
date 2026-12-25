@@ -2013,10 +2013,14 @@ class OmniChronoView extends WatchUi.WatchFace {
         drawSunRow(dc, _sub6Y + (_subR * 0.59f).toNumber(), weather, effDialId, effLight);
     }
 
+    // 6시 하단 일출/일몰 (전 테마 단일 코드: 상단 중앙 5방향 방사형 반원 태양 + 하단 ↑/↓ 화살표 및 시각)
     private function drawSunRow(dc as Dc, sunY as Number, weather as Dictionary, effDialId as Number, effLight as Boolean) as Void {
         var sunTime = weather[:sunTime] as String;
         var sunAmPm = weather[:sunAmPm] as String;
         var isSunrise = weather[:isSunrise] as Boolean;
+
+        // 1. 시각 바로 위 중앙에 일출(골드)/일몰(선셋 코랄) 동적 컬러 5방향 방사형 반원 태양 아이콘
+        drawHorizonSunIcon(dc, _sub6X, _sub6Y + (_subR * 0.324f).toNumber(), isSunrise, effLight);
 
         if (!sunTime.equals(_cachedSunTime) || !sunAmPm.equals(_cachedSunAmPm)) {
             _cachedSunTime = sunTime;
@@ -2024,7 +2028,100 @@ class OmniChronoView extends WatchUi.WatchFace {
             _cachedSunFullStr = (sunAmPm.length() > 0) ? (sunTime + " " + sunAmPm) : sunTime;
             _cachedSunW = dc.getTextWidthInPixels(_cachedSunFullStr, _fontMicro);
         }
-        drawSunIconTextRow(dc, sunY, _cachedSunFullStr, _cachedSunW, isSunrise, effDialId, effLight);
+        var fullSunStr = _cachedSunFullStr;
+        var textW = _cachedSunW;
+
+        var arrowH = (_subR * 0.22f).toNumber();
+        if (arrowH < 8) { arrowH = 8; }
+        var arrowHead = (arrowH * 0.44f).toNumber();
+        if (arrowHead < 4) { arrowHead = 4; }
+        var arrowGap = (_subR * 0.06f).toNumber();
+        if (arrowGap < 3) { arrowGap = 3; }
+
+        var totalW = (arrowHead * 2) + arrowGap + textW;
+        var arrowX = _sub6X - (totalW / 2) + arrowHead;
+        var arrowTop = sunY - (arrowH / 2);
+        var arrowBot = sunY + (arrowH / 2);
+
+        dc.setColor(isSunrise ? (effLight ? 0xB45309 : 0xE8B84A) : (effLight ? 0xC2410C : 0xD88254), Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawLine(arrowX, arrowTop, arrowX, arrowBot);
+        if (isSunrise) {
+            dc.drawLine(arrowX, arrowTop, arrowX - arrowHead, arrowTop + arrowHead);
+            dc.drawLine(arrowX, arrowTop, arrowX + arrowHead, arrowTop + arrowHead);
+        } else {
+            dc.drawLine(arrowX, arrowBot, arrowX - arrowHead, arrowBot - arrowHead);
+            dc.drawLine(arrowX, arrowBot, arrowX + arrowHead, arrowBot - arrowHead);
+        }
+        dc.setPenWidth(1);
+
+        var textX = arrowX + arrowHead + arrowGap;
+        var sunTextCol = (_subTextColorId != 0)
+            ? ThemeConfig.resolveTextColor(_subTextColorId, effDialId, 0x98A2AE, 0x374151)
+            : (isSunrise ? (effLight ? 0x9A6B16 : 0xD8B86A) : (effLight ? 0x9A3412 : 0xC89472));
+        dc.setColor(sunTextCol, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(textX, sunY, _fontMicro, fullSunStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // 6시 중앙 5방향 방사형 햇살 + 발광 투톤 반원 태양 + 지평선 아이콘 (전 테마 공용, 8Hz 무할당)
+    private function drawHorizonSunIcon(
+        dc as Dc,
+        cx as Number,
+        cy as Number,
+        isSunrise as Boolean,
+        effLight as Boolean
+    ) as Void {
+        var sz = _subR.toFloat() * 0.155f;
+        if (sz < 5.5f) { sz = 5.5f; }
+        var horizY = cy + (sz * 0.24f).toNumber();
+        var halfBar = (sz * 1.12f).toNumber();
+        var sunR = (sz * 0.52f).toNumber();
+        if (sunR < 3) { sunR = 3; }
+
+        var domeOuter = isSunrise
+            ? (effLight ? 0xB45309 : 0xE8B438)
+            : (effLight ? 0xC2410C : 0xE2703A);
+        var domeCore  = isSunrise
+            ? (effLight ? 0xF59E0B : 0xFFF099)
+            : (effLight ? 0xFB923C : 0xFFB46E);
+        var rayCol    = isSunrise
+            ? (effLight ? 0xB45309 : 0xD4A636)
+            : (effLight ? 0x9A3412 : 0xCF6A38);
+        var barCol    = isSunrise
+            ? (effLight ? 0x92400E : 0xB0862E)
+            : (effLight ? 0x7C2D12 : 0xA85832);
+
+        // 1. 5방향 방사형 햇살 (-150°, -120°, -90°, -60°, -30°)
+        var r1 = sz * 0.74f;
+        var r2 = sz * 1.08f;
+        dc.setColor(rayCol, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth((sz >= 9.0f) ? 2 : 1);
+        dc.drawLine(cx, horizY - r1.toNumber(), cx, horizY - r2.toNumber());
+        var x60a = (r1 * 0.5f).toNumber();   var y60a = (r1 * 0.866f).toNumber();
+        var x60b = (r2 * 0.5f).toNumber();   var y60b = (r2 * 0.866f).toNumber();
+        dc.drawLine(cx - x60a, horizY - y60a, cx - x60b, horizY - y60b);
+        dc.drawLine(cx + x60a, horizY - y60a, cx + x60b, horizY - y60b);
+        var x30a = (r1 * 0.866f).toNumber(); var y30a = (r1 * 0.5f).toNumber();
+        var x30b = (r2 * 0.866f).toNumber(); var y30b = (r2 * 0.5f).toNumber();
+        dc.drawLine(cx - x30a, horizY - y30a, cx - x30b, horizY - y30b);
+        dc.drawLine(cx + x30a, horizY - y30a, cx + x30b, horizY - y30b);
+
+        // 2. 발광 솔리드 반원 태양 돔
+        dc.setColor(domeOuter, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawArc(cx, horizY, sunR, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+        dc.drawLine(cx - sunR + 1, horizY - 1, cx + sunR - 1, horizY - 1);
+        if (sunR >= 4) {
+            dc.setColor(domeCore, Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(cx, horizY, sunR - 2, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+            dc.drawLine(cx - sunR + 2, horizY - 2, cx + sunR - 2, horizY - 2);
+        }
+
+        // 3. 지평선 가로 바
+        dc.setColor(barCol, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth((sz >= 9.0f) ? 2 : 1);
+        dc.drawLine(cx - halfBar, horizY, cx + halfBar, horizY);
+        dc.setPenWidth(1);
     }
 
     // 사실적 벡터 일출/일몰 아이콘(지평선+반사광 + 발광 반원 태양 + 4방향 방사형 햇살 + 상승/하강 화살표) + 시각 중앙 정렬 (8Hz 무할당)
