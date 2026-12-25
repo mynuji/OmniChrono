@@ -196,6 +196,12 @@
     <string id="ColorGold">SC6. Vintage Gold</string>
     <string id="ColorAmber">SC7. Solar Amber</string>
     <string id="ColorBlack">SC8. Carbon Black</string>
+    <string id="AodStyleTitle">[Design] AOD Style</string>
+    <string id="AodStyle0">A1. Dress Minimal</string>
+    <string id="AodStyle1">A2. Night Lume Pilot</string>
+    <string id="AodStyle2">A3. Bauhaus Ring</string>
+    <string id="AodStyle3">A4. Vintage Amber</string>
+    <string id="AodStyle4">A5. Tactical Radar (Default)</string>
     <string id="WeeklyGoalTitle">[Goals] Weekly Goal (km)</string>
     <string id="StepGoalTitle">[Goals] Daily Step Goal</string>
     <string id="DevNameTitle">[About] Developer</string>

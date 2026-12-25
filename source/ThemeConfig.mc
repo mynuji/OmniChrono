@@ -233,6 +233,15 @@ class ThemeConfig {
         "S6. Dual-Tone Racing"
     ] as Array<String>;
 
+    // 8. AOD 전용 디자인 스타일 (A1..A5, 활성 테마와 독립)
+    public static const AOD_STYLE_NAMES = [
+        "A1. Dress Minimal",
+        "A2. Night Lume Pilot",
+        "A3. Bauhaus Ring",
+        "A4. Vintage Amber",
+        "A5. Tactical Radar"
+    ] as Array<String>;
+
     public static function clampId(raw as Object?, maxExclusive as Number, fallback as Number) as Number {
         if (raw instanceof Number && raw >= 0 && raw < maxExclusive) {
             return raw;

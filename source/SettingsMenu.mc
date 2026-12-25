@@ -129,6 +129,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         addDesignItem("Hand Color", getHandColorName(), :handColor, "HandColor");
         addDesignItem("Second Hand Style", getSecondStyleName(), :secondStyle, "SecondStyle");
         addDesignItem("Second Hand Color", getColorName(), :accentColor, "AccentColor");
+        addDesignItem("AOD Style", getAodStyleName(), :aodStyle, "AodStyle");
 
         // 구분줄 — 목표
         addItem(new WatchUi.MenuItem("--- Goals ---", null, :divGoals, null));
@@ -203,6 +204,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (id == :handColor) { return "handColor"; }
         if (id == :secondStyle) { return "secondStyle"; }
         if (id == :accentColor) { return "accentColor"; }
+        if (id == :aodStyle) { return "aodStyle"; }
         if (id == :weeklyGoal) { return "weeklyGoal"; }
         if (id == :stepGoal) { return "stepGoal"; }
         return null;
@@ -227,6 +229,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (key.equals("handColor")) { return :handColor; }
         if (key.equals("secondStyle")) { return :secondStyle; }
         if (key.equals("accentColor")) { return :accentColor; }
+        if (key.equals("aodStyle")) { return :aodStyle; }
         if (key.equals("weeklyGoal")) { return :weeklyGoal; }
         if (key.equals("stepGoal")) { return :stepGoal; }
         return null;
@@ -384,6 +387,11 @@ class SettingsMenu extends WatchUi.Menu2 {
         return ThemeConfig.SECOND_STYLE_NAMES[id];
     }
 
+    public static function getAodStyleName() as String {
+        var id = ThemeConfig.clampId(safeProp("AodStyle"), ThemeConfig.AOD_STYLE_NAMES.size(), 4);
+        return ThemeConfig.AOD_STYLE_NAMES[id];
+    }
+
     (:iconMenu)
     private function addDesignItem(label as String, subLabel as String, id as Symbol, propKey as String) as Void {
         addItem(new WatchUi.IconMenuItem(label, subLabel, id, makeIconForKey(propKey), null));
@@ -434,6 +442,10 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (propKey.equals("SecondStyle")) {
             var ssId = ThemeConfig.clampId(safeProp("SecondStyle"), ThemeConfig.SECOND_STYLE_NAMES.size(), 0);
             return new DesignGlyphDrawable(:second, ssId);
+        }
+        if (propKey.equals("AodStyle")) {
+            var aodId = ThemeConfig.clampId(safeProp("AodStyle"), ThemeConfig.AOD_STYLE_NAMES.size(), 4);
+            return new DesignGlyphDrawable(:aod, aodId);
         }
         var ac = normalizeAccentColor(safeProp("AccentColor"));
         return new ColorSwatchDrawable(:solid, ac, 0);
@@ -641,7 +653,7 @@ class SettingOptionDelegate extends WatchUi.Menu2InputDelegate {
     (:iconMenu)
     private function updateParentIcon() as Void {
         if (_parentItem instanceof WatchUi.IconMenuItem &&
-            (_propKey.equals("DesignPreset") || SettingsMenu.isIndividualDesignKey(_propKey))) {
+            (_propKey.equals("DesignPreset") || _propKey.equals("AodStyle") || SettingsMenu.isIndividualDesignKey(_propKey))) {
             _parentItem.setIcon(SettingsMenu.makeIconForKey(_propKey));
         }
     }
@@ -793,6 +805,13 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
                 sub.addDesignOption(SettingsMenu.ACCENT_COLOR_NAMES[i], SettingsMenu.ACCENT_COLORS[i], cur, :solid, SettingsMenu.ACCENT_COLORS[i], 0);
             }
             pushSubMenu(sub, "AccentColor", item);
+        } else if (id == :aodStyle) {
+            var curAod = ThemeConfig.clampId(getPropSafe("AodStyle"), ThemeConfig.AOD_STYLE_NAMES.size(), 4);
+            var sub = new SettingOptionMenu("AOD Style");
+            for (var i = 0; i < ThemeConfig.AOD_STYLE_NAMES.size(); i++) {
+                sub.addDesignOption(ThemeConfig.AOD_STYLE_NAMES[i], i, curAod, :aod, i, 0);
+            }
+            pushSubMenu(sub, "AodStyle", item);
         } else if (id == :weeklyGoal) {
             var raw = Properties.getValue("WeeklyGoalKm");
             var cur = (raw instanceof Number && raw > 0) ? raw : 40;

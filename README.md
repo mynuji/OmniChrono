@@ -70,7 +70,7 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 - **Single `Time.now()` per frame** with multi-tier TTL caching (Activity 1s with 5s HR-history fallback backoff, Battery 15s, Body Battery/Language 60s, HR History 180s with 30s empty backoff, Weather/Sun/VO2 600s) and **zero-allocation 8Hz hot-loop rendering** (reusable scratch polygon buffers in `HandRenderer`, quantized 0.2° `AffineTransform` & option-dict caching, pre-resolved text colors, cached HR polygons and formatted strings).
 - **Dynamic Graphics Pool Management**: static dial bitmaps, offscreen custom dial `BufferedBitmap`, and hand bitmaps are loaded mutually exclusively to minimize RAM usage across all 72 devices.
 - **Automatic Low-Battery Protection (≤15%)**: automatically hides the second hand, pauses the 8Hz sweep timer, and switches bright dials (`D5–D8`) to a dark power-saving dial on AMOLED displays until recharged.
-- **AMOLED Burn-In Protection (AOD)**: in sleep mode on AMOLED displays (`requiresBurnInProtection`), switches to an ultra-low-power 1px outline-only view (<1.2% lit pixels) with **8-step ±3px non-overlapping pixel shifting** every minute. MIP watches keep the full dial visible without the second hand.
+- **5 Dedicated AMOLED AOD Designs (`A1–A5`, default `A5. Tactical Radar`)**: in sleep mode on AMOLED displays (`requiresBurnInProtection`), switches to a pure-black (`#000000`) standalone AOD face independent of the active watch theme — no subdials, showing clean 1px hollow hour/minute hands, date/day, and optional World Time with **8-step non-overlapping pixel shifting** (`|dx| ≥ 4px, |dy| ≥ 3px`, <2.1% lit pixels). MIP watches keep the full dial visible without the second hand.
 - **Privacy & Stability**: cached GPS coordinates (for offline sunrise/sunset fallback) are quantized to coarse `0.1°` (~11 km) precision with automatic corruption recovery and strict input bounds validation.
 
 ### Customization (Garmin Connect Mobile & On-Watch Vector Icon Menu)
@@ -82,8 +82,9 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
   - **Dial & Indices**: 8 Dial Backgrounds (`D1–D8`, dark to bright white/ivory/silver), 8 Index/Numeral Designs (`I1–I8`: Baton, Arabic Full, Cardinal 12/3/6/9, Roman Classic, Diver Lume, Pilot Flieger, Sport Wedge, Minimal), and 8 Index Colors (`IC1–IC8`) with **automatic same/low-contrast dial color prevention**.
   - **Subdial Borders & Text Colors**: 8 Subdial Border Ring colors (`SR1–SR8`) and independent Top / Subdial / Bottom text color selectors (`T0–T7`, including `T0. Auto Contrast`).
   - **Hands**: 8 Hour/Minute Hand Styles (`H1–H8`), 10 Hand Colors (`HC0–HC9`), 6 Second Hand Styles (`S1–S6`), and 8 Second Hand Colors (`SC1–SC8`).
-  - **On-Watch Vector Swatch & Icon Menu**: color AMOLED/MIP watches display zero-PNG vector color swatches, miniature preset preview emblems, and hand/index glyphs right inside the on-watch `Menu2` settings (monochrome 64KB Instinct models gracefully fall back to a compact text menu via `excludeAnnotations`).
-- **Goals & About**: Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`), developer info, version (`1.1.0`), and read-only GitHub link.
+  - **Dedicated AMOLED AOD Styles (`A1–A5`)**: `A1. Dress Minimal`, `A2. Night Lume Pilot`, `A3. Bauhaus Ring`, `A4. Vintage Amber`, and `A5. Tactical Radar` (default) — completely independent of the active dial theme/preset, with miniature pure-black AOD preview icons in the on-watch menu.
+  - **On-Watch Vector Swatch & Icon Menu**: color AMOLED/MIP watches display zero-PNG vector color swatches, miniature preset preview emblems, and hand/index/AOD glyphs right inside the on-watch `Menu2` settings (monochrome 64KB Instinct models gracefully fall back to a compact text menu via `excludeAnnotations`).
+- **Goals & About**: Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`), developer info, version (`1.1.1`), and read-only GitHub link.
 
 ---
 
@@ -119,7 +120,8 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 - **원터치 테마 프리셋 (`P0–P8`)**: `P1. 클래식 다크`, `P2. 화이트 판다`, `P3. 네이비 골드`, `P4. 샴페인 블루`, `P5. 서브마리너 다이버`, `P6. 파일럿 플리거`, `P7. 브리티시 레이싱`, `P8. 글래시어 스포츠` 선택 시 11개 디자인·색상 항목이 자동 적용되며, 이후 개별 항목 수정 시 자동으로 `P0. 사용자 지정`으로 전환됩니다.
 - **바탕화면 & 시간·분 눈금/숫자**: 어두운 톤부터 밝은 화이트·아이보리·실버까지 **바탕화면 8종(`D1–D8`)**, 눈금/숫자 디자인 **8종(`I1–I8`)**, 눈금 색상 **8종(`IC1–IC8`)** 지원. **바탕화면과 동일·저대비 눈금 색상은 자동 차단 및 고대비 보정**됩니다.
 - **서브다이얼 테두리 & 구역별 글자 색상**: 서브다이얼 테두리 링 **8종(`SR1–SR8`)**과 상단·서브다이얼·하단 3개 영역별 독립 글자 색상(`T0. 자동 대비` 포함 8종)을 개별 지정할 수 있습니다.
-- **시계 내 벡터 색상 스와치·아이콘 설정 메뉴**: 컬러 AMOLED/MIP 시계에서는 워치 본체 설정(`Menu2`)에서 PNG 이미지 없이 순수 벡터 원형 색상 스와치, 프리셋 미니어처 엠블럼, 바늘/눈금 아이콘을 보며 직관적으로 선택할 수 있습니다 (64KB 모노크롬 Instinct 모델은 텍스트 메뉴로 자동 분기).
+- **독립형 AMOLED 전용 AOD 디자인 5종 (`A1–A5`, 기본값 `A5. 택티컬 레이더`)**: 활성 테마·프리셋과 완전히 분리된 순수 블랙(`#000000`) 전용 AOD 화면(`A1. 드레스 미니멀`, `A2. 나이트 야광 파일럿`, `A3. 바우하우스 링`, `A4. 빈티지 앰버`, `A5. 택티컬 레이더`)을 설정에서 선택할 수 있습니다. 서브다이얼과 초침 없이 **시침·분침 + 날짜/요일 + 세계시간**만 1px 저휘도로 표시합니다.
+- **시계 내 벡터 색상 스와치·아이콘 설정 메뉴**: 컬러 AMOLED/MIP 시계에서는 워치 본체 설정(`Menu2`)에서 PNG 이미지 없이 순수 벡터 원형 색상 스와치, 프리셋 미니어처 엠블럼, 바늘/눈금/AOD 아이콘을 보며 직관적으로 선택할 수 있습니다 (64KB 모노크롬 Instinct 모델은 텍스트 메뉴로 자동 분기).
 
 ### 성능 · 배터리 · AMOLED AOD · 보안 최적화
 
@@ -129,7 +131,7 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 - **멀티 티어 TTL 캐싱 & 8Hz 제로 할당 렌더링**: 프레임당 `Time.now()` 1회 호출, 센서별 최적 갱신 주기(활동 1초·심박 이력 폴백 5초 백오프 · 배터리 15초 · 바디배터리/언어 60초 · 심박 이력 180초 · 날씨/일출일몰/VO2 600초), `HandRenderer` 재사용 스크래치 버퍼 및 0.2° 양자화 변환행렬·텍스트 색상·심박 폴리곤 캐싱으로 8Hz 스윕 중 불필요한 힙 할당을 제거했습니다.
 - **동적 Graphics Pool 관리**: 정적 다이얼, 커스텀 다이얼 오프스크린 버퍼(`BufferedBitmap`), 바늘 비트맵을 상호 배타적으로 로드/해제해 72개 전 기기에서 메모리를 절약합니다.
 - **저배터리 자동 보호 (15% 이하)**: 배터리가 15% 이하로 떨어지면 초침과 8Hz 스윕 타이머를 자동 중단하고, AMOLED 기기에서 밝은 다이얼(`D5–D8`) 사용 시 다크 절전 다이얼로 자동 전환합니다.
-- **AMOLED 번인 방지 AOD**: 절전 모드 진입 시 1px 아웃라인(점등 면적 1.2% 미만) + 매분 **8단계 ±3px 비중첩 픽셀 시프트**를 적용합니다. MIP 디스플레이 기기는 초침만 숨긴 채 전체 다이얼을 유지합니다.
+- **AMOLED 번인 방지 전용 AOD (5종 선택)**: 절전 모드 진입 시 순수 블랙 배경 + 1px 중공 아웃라인(점등 면적 2.1% 미만) + 매분 **X ≥ 4px, Y ≥ 3px 8단계 비중첩 픽셀 시프트**를 적용합니다. MIP 디스플레이 기기는 초침만 숨긴 채 전체 다이얼을 유지합니다.
 - **프라이버시 & 안정성**: 오프라인 일출/일몰 계산용 마지막 위치는 `0.1°`(약 11 km) 단위로 거칠게 양자화해 저장하며, 모든 설정·센서 입력에 범위 검증과 예외 처리를 적용했습니다.
 
 ---
@@ -190,6 +192,10 @@ OmniChrono/
 
 ### Changelog
 
+- **v1.1.1**:
+  - Added **5 standalone AMOLED AOD designs (`A1–A5`)** completely independent of the active watch face theme/presets (`A5. Tactical Radar` as default, plus `A1. Dress Minimal`, `A2. Night Lume Pilot`, `A3. Bauhaus Ring`, `A4. Vintage Amber`) featuring clean 1px hollow hour/minute hands, date/day, and optional World Time with zero subdials and <2.1% lit pixels.
+  - Added `[Design] AOD Style` to both Connect IQ app settings and the on-watch vector-icon `Menu2` settings with dedicated miniature pure-black AOD preview glyphs.
+  - Upgraded AMOLED AOD burn-in pixel shifting to an 8-step non-overlapping pattern (`|dx| ≥ 4px, |dy| ≥ 3px` every minute) and gated AMOLED AOD rendering cleanly via `(:iconMenu)` to keep 64KB monochrome MIP Instinct models well within memory limits.
 - **v1.1.0**:
   - Added full **Dial & Hands Design Studio**: 8 one-tap Theme Presets (`P1–P8` + `P0. Custom`), 8 Dial Backgrounds (`D1–D8`), 8 Index/Numeral Designs (`I1–I8`), 8 Index Colors (`IC1–IC8`) with automatic dial-contrast conflict prevention, 8 Subdial Border Rings (`SR1–SR8`), independent Top/Subdial/Bottom Text Colors (`T0–T7`), 8 Hour/Minute Hand Styles (`H1–H8`) × 10 Hand Colors (`HC0–HC9`), and 6 Second Hand Styles (`S1–S6`) × 8 Second Hand Colors (`SC1–SC8`).
   - Added **zero-PNG vector color swatches, miniature preset emblems, and design glyphs** to the on-watch `Menu2` settings (`WatchUi.IconMenuItem` + `WatchUi.Drawable`) for all color AMOLED/MIP models, with `excludeAnnotations` compact text-menu fallback for 64KB monochrome Instinct watches.

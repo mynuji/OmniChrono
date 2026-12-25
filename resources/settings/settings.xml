@@ -270,6 +270,15 @@
             <listEntry value="1316895">@Strings.ColorBlack</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.AodStyle" title="@Strings.AodStyleTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.AodStyle0</listEntry>
+            <listEntry value="1">@Strings.AodStyle1</listEntry>
+            <listEntry value="2">@Strings.AodStyle2</listEntry>
+            <listEntry value="3">@Strings.AodStyle3</listEntry>
+            <listEntry value="4">@Strings.AodStyle4</listEntry>
+        </settingConfig>
+    </setting>
 
     <!-- Goals / 목표 -->
     <setting propertyKey="@Properties.WeeklyGoalKm" title="@Strings.WeeklyGoalTitle">

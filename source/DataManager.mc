@@ -87,6 +87,8 @@ class DataManager {
     private var _cachedLang as Number = 1;
     private var _cachedDateKey as Number = -1;
     private var _cachedDateStr as String = "";
+    (:iconMenu) private var _cachedAodDateKey as Number = -1;
+    (:iconMenu) private var _cachedAodDateDict as Dictionary = { :dow => "", :md => "" };
     private var _cachedRecKey as Number = -1;
     private var _cachedRecDict as Dictionary = { :useIcon => true, :text => "--h" };
     private var _cachedDualKey as Number = -1;
@@ -172,6 +174,7 @@ class DataManager {
             _tempUnit = safeTu;
             _lastLangRefreshSec = -1;
             _cachedDateKey = -1;
+            resetAodDateCache();
             _cachedRecKey = -1;
             _cachedDualKey = -1;
             _cachedWeatherReady = false;
@@ -237,6 +240,54 @@ class DataManager {
         _cachedDateKey = key;
         _cachedDateStr = result;
         return result;
+    }
+
+    // AOD 좌측 2줄 날짜/요일 분리 포맷 (A3 Bauhaus Ring용 — 딕셔너리 재사용)
+    (:iconMenu)
+    private function resetAodDateCache() as Void {
+        _cachedAodDateKey = -1;
+    }
+
+    (:noIconMenu)
+    private function resetAodDateCache() as Void {
+    }
+
+    (:iconMenu)
+    function formatAodDateSplit(now as Gregorian.Info) as Dictionary {
+        var dow = (now.day_of_week instanceof Number) ? (now.day_of_week as Number) : 1;
+        var mon = (now.month instanceof Number) ? (now.month as Number) : 1;
+        var day = now.day;
+        if (dow < 1 || dow > 7) { dow = 1; }
+        if (mon < 1 || mon > 12) { mon = 1; }
+        if (day < 1 || day > 31) { day = 1; }
+
+        var lang = resolveLanguage();
+        var key = (mon * 10000) + (day * 100) + (dow * 10) + lang;
+        if (_cachedAodDateKey == key) {
+            return _cachedAodDateDict;
+        }
+
+        if (lang == 2) {
+            _cachedAodDateDict[:dow] = DOW_KO[dow];
+            _cachedAodDateDict[:md]  = mon.format("%d") + "." + day.format("%d");
+        } else if (lang == 3 || lang == 4) {
+            _cachedAodDateDict[:dow] = DOW_CJK[dow];
+            _cachedAodDateDict[:md]  = mon.format("%d") + "." + day.format("%d");
+        } else if (lang == 5) {
+            _cachedAodDateDict[:dow] = DOW_ES[dow];
+            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_ES[mon];
+        } else if (lang == 6) {
+            _cachedAodDateDict[:dow] = DOW_DE[dow];
+            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_DE[mon];
+        } else if (lang == 7) {
+            _cachedAodDateDict[:dow] = DOW_FR[dow];
+            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_FR[mon];
+        } else {
+            _cachedAodDateDict[:dow] = DOW_EN[dow];
+            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_EN[mon];
+        }
+        _cachedAodDateKey = key;
+        return _cachedAodDateDict;
     }
 
     // 9시 서브다이얼 회복 시간 표시 정보 (캐싱 + 딕셔너리 재사용 — 힙 할당 제거)

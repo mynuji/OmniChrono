@@ -72,7 +72,7 @@ CUSTOMIZATION STUDIO (v1.1.0)
 BATTERY & AMOLED AOD OPTIMIZATION
 • Tip: For longer battery life, switch Second Hand Movement from 8Hz Smooth Sweep to 1 sec (Tick) (1Hz) or Second Hand Off in settings.
 • Automatic low-battery protection (<=15%): automatically hides the second hand, pauses the 8Hz timer, and switches bright dials to dark mode on AMOLED displays.
-• AMOLED burn-in protected Always-On Display (<1.2% lit pixels with 8-step ±3px pixel shift).
+• 5 Dedicated AMOLED AOD Styles (A1–A5, default A5. Tactical Radar): standalone pure-black AOD designs independent of the active watch theme — simple 1px hollow hands, date/day, and optional World Time with no subdials (<2.1% lit pixels, 8-step pixel shift).
 • Built-in 7 UI languages: English, Korean, Japanese, Chinese, Spanish, German, French.
 
 User guide & updates: https://github.com/mynuji/OmniChrono
@@ -108,7 +108,7 @@ OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크�
 배터리 & AMOLED 번인 방지
 • 배터리 절약 팁: 더 긴 배터리 사용을 원하시면 설정에서 [초침 이동 방식]을 '1초 단위 (1Hz)' 또는 '초침 숨김'으로 변경해 사용하세요.
 • 저배터리 자동 보호 (15% 이하): 초침과 8Hz 타이머 자동 중단 및 AMOLED 밝은 다이얼 다크 절전 전환
-• AMOLED AOD 8단계 ±3px 픽셀 시프트 & 1px 아웃라인(점등 면적 1.2% 미만)
+• 독립형 AMOLED 전용 AOD 5종 선택 (A1–A5, 기본값 A5. 택티컬 레이더): 활성 테마와 무관한 순수 블랙 전용 AOD — 서브다이얼 없이 시·분침, 날짜/요일, 세계시간 표시 (점등 면적 2.1% 미만, 8단계 픽셀 시프트)
 • 7개 언어 내장: 한국어, 영어, 일본어, 중국어, 스페인어, 독일어, 프랑스어
 
 상세 가이드 및 업데이트: https://github.com/mynuji/OmniChrono

@@ -196,6 +196,12 @@
     <string id="ColorGold">SC6. 빈티지 골드</string>
     <string id="ColorAmber">SC7. 솔라 앰버</string>
     <string id="ColorBlack">SC8. 카본 블랙</string>
+    <string id="AodStyleTitle">[디자인] AOD 스타일</string>
+    <string id="AodStyle0">A1. 드레스 미니멀</string>
+    <string id="AodStyle1">A2. 나이트 야광 파일럿</string>
+    <string id="AodStyle2">A3. 바우하우스 링</string>
+    <string id="AodStyle3">A4. 빈티지 앰버</string>
+    <string id="AodStyle4">A5. 택티컬 레이더 (기본)</string>
     <string id="WeeklyGoalTitle">[목표] 주간 러닝 목표 (km)</string>
     <string id="StepGoalTitle">[목표] 일일 걸음 목표</string>
     <string id="DevNameTitle">[정보] 개발자</string>

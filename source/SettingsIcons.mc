@@ -206,6 +206,8 @@ class DesignGlyphDrawable extends WatchUi.Drawable {
             drawIndexGlyph(dc, cx, cy, r);
         } else if (_kind == :hand) {
             drawHandGlyph(dc, cx, cy, r);
+        } else if (_kind == :aod) {
+            drawAodGlyph(dc, cx, cy, r);
         } else {
             drawSecondGlyph(dc, cx, cy, r);
         }
@@ -396,5 +398,48 @@ class DesignGlyphDrawable extends WatchUi.Drawable {
             dc.drawLine(cx, cy - 2, cx, topY);
         }
         dc.setPenWidth(1);
+    }
+
+    private function drawAodGlyph(dc as Dc, cx as Number, cy as Number, r as Number) as Void {
+        // 순수 블랙 AMOLED AOD 미니어처 미리보기 아이콘 (A1..A5)
+        var innerR = r - 1;
+        dc.setColor(0x000000, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, innerR);
+
+        var rim = r - 3;
+        var accentCol = 0x9E5824;
+        var hrCol = 0x808A98;
+        var mnCol = 0x909AA8;
+        if (_styleId == 1) {
+            accentCol = 0x58A668; hrCol = 0x6A7A70; mnCol = 0x58A668;
+        } else if (_styleId == 2) {
+            accentCol = 0x967F4E; hrCol = 0x967F4E; mnCol = 0x8892A2;
+        } else if (_styleId == 3) {
+            accentCol = 0xA46A2C; hrCol = 0x96622B; mnCol = 0xA87032;
+        } else if (_styleId == 4) {
+            accentCol = 0x3296B8; hrCol = 0x728290; mnCol = 0x8598A8;
+        }
+
+        // 외곽 링 / 브래킷 포인트
+        dc.setColor(accentCol, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+        if (_styleId == 2) {
+            dc.drawCircle(cx, cy, rim);
+        } else if (_styleId == 4) {
+            dc.drawArc(cx, cy, rim - 1, Graphics.ARC_CLOCKWISE, 125, 55);
+            dc.drawArc(cx, cy, rim - 1, Graphics.ARC_CLOCKWISE, 305, 235);
+        }
+        // 12시 마커
+        dc.setPenWidth(2);
+        dc.drawLine(cx, cy - rim, cx, cy - rim + 4);
+        // 10:10 미니 1px 시침·분침
+        dc.setPenWidth(1);
+        dc.setColor(hrCol, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx, cy, cx - (rim * 50) / 100, cy - (rim * 30) / 100);
+        dc.setColor(mnCol, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(cx, cy, cx + (rim * 64) / 100, cy - (rim * 38) / 100);
+        // 중앙 링
+        dc.setColor(accentCol, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, 2);
     }
 }

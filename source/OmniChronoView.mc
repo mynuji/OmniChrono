@@ -56,6 +56,7 @@ class OmniChronoView extends WatchUi.WatchFace {
     private var _handStyleId as Number = 0;
     private var _handColorId as Number = 0;
     private var _secondStyleId as Number = 0;
+    (:iconMenu) private var _aodStyleId as Number = 4;
     private var _isLightDial as Boolean = false;
     private var _useStaticDial as Boolean = true;
     private var _dialBufDirty as Boolean = true;
@@ -101,9 +102,9 @@ class OmniChronoView extends WatchUi.WatchFace {
     private var _hasDrawBitmap2 as Boolean = false;
     private var _requiresBurnInProtection as Boolean = true;
 
-    // AMOLED AOD 번인 방지용 8단계 ±3px 비중첩 픽셀 시프트 테이블
-    private const AOD_SHIFT_X = [ -3,  0,  3,  0, -2,  2,  2, -2 ];
-    private const AOD_SHIFT_Y = [  0, -3,  0,  3, -2, -2,  2,  2 ];
+    // AMOLED AOD 번인 방지용 8단계 비중첩 픽셀 시프트 (매분 X>=4px, Y>=3px 동시 이동)
+    (:iconMenu) private const AOD_SHIFT_X = [ -4,  4, -2,  2, -4,  4, -1,  3 ];
+    (:iconMenu) private const AOD_SHIFT_Y = [ -4,  4, -2,  2, -1,  2, -4,  1 ];
 
     // 8Hz 핫루프 문자열·레이아웃·폴리곤 캐시 (초당 8회 문자열 포맷·삼각함수·힙 할당 제거)
     private var _cachedHrPoly as Array<Graphics.Point2D>? = null;
@@ -304,6 +305,7 @@ class OmniChronoView extends WatchUi.WatchFace {
         _handStyleId       = ThemeConfig.clampId(safeGetProp("HandStyle"),       ThemeConfig.HAND_STYLE_NAMES.size(), 0);
         _handColorId       = ThemeConfig.clampId(safeGetProp("HandColor"),       ThemeConfig.HAND_COLOR_NAMES.size(), 0);
         _secondStyleId     = ThemeConfig.clampId(safeGetProp("SecondStyle"),     ThemeConfig.SECOND_STYLE_NAMES.size(), 0);
+        reloadAodStyle();
         _isLightDial       = ThemeConfig.isLightDial(_dialColorId);
         _useStaticDial     = ThemeConfig.isDefaultStaticDial(_dialColorId, _indexStyleId, _indexColorId, _subRingColorId);
 
@@ -854,8 +856,23 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     // ========================================================================
-    // AOD (Always-On Display) — AMOLED 번인 방지(±3px 8단계 시프트, 1px 비안티앨리어싱, <1.2% 점등)
+    // AOD (Always-On Display) — 활성 테마와 독립된 5종 전용 디자인 (A1..A5, 기본값 A1)
+    // 서브다이얼·초침 제거 / 순수 블랙(#000000) / 시침·분침 + 날짜·요일 + 세계시간 / 매분 비중첩 픽셀 시프트
     // ========================================================================
+    (:iconMenu)
+    private function reloadAodStyle() as Void {
+        _aodStyleId = ThemeConfig.clampId(safeGetProp("AodStyle"), ThemeConfig.AOD_STYLE_NAMES.size(), 4);
+    }
+
+    (:noIconMenu)
+    private function reloadAodStyle() as Void {
+    }
+
+    (:noIconMenu)
+    private function drawAodFace(dc as Dc, tInfo as Gregorian.Info) as Void {
+    }
+
+    (:iconMenu)
     private function drawAodFace(dc as Dc, tInfo as Gregorian.Info) as Void {
         if (_hasAntiAlias) {
             dc.setAntiAlias(false);
@@ -864,28 +881,221 @@ class OmniChronoView extends WatchUi.WatchFace {
         dc.clear();
 
         var shiftIdx = tInfo.min % 8;
-        var sx = AOD_SHIFT_X[shiftIdx];
-        var sy = AOD_SHIFT_Y[shiftIdx];
-        var ox = _cx + sx;
-        var oy = _cy + sy;
+        var ox = _cx + AOD_SHIFT_X[shiftIdx];
+        var oy = _cy + AOD_SHIFT_Y[shiftIdx];
+        var rf = _r.toFloat();
+        var justC = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
 
-        // 12/3/6/9시 2x2px 저휘도 마커 (±3px 시프트로 연속 분 동일 픽셀 점등 0%)
-        dc.setColor(0x464C54, Graphics.COLOR_TRANSPARENT);
-        var dotR = (_r * 0.90f).toNumber();
-        dc.fillRectangle(ox - 1, oy - dotR - 1, 2, 2);
-        dc.fillRectangle(ox + dotR - 1, oy - 1, 2, 2);
-        dc.fillRectangle(ox - 1, oy + dotR - 1, 2, 2);
-        dc.fillRectangle(ox - dotR - 1, oy - 1, 2, 2);
+        var st = _aodStyleId;
+        var hasWorld = (_dualZone > 0);
+        var worldCity = "";
+        var worldTime = "";
+        if (hasWorld) {
+            var dual = _data.getDualTimeDisplay(_dualZone);
+            worldCity = dual[:city] as String;
+            var wt = dual[:time] as String;
+            var wap = dual[:ampm] as String;
+            worldTime = (wap.length() > 0) ? (wt + " " + wap) : wt;
+        }
 
+        dc.setPenWidth(1);
+
+        var handShape = :sword;
+        var hrCol = 0x808A98;
+        var mnCol = 0x909AA8;
+        var tipCol = -1;
+        var capCol = 0x9E5824;
+
+        if (st == 0) {
+            // A1. Dress Minimal (기본)
+            for (var h = 0; h < 12; h++) {
+                var ang = (h.toFloat() * 30.0f) * Math.PI.toFloat() / 180.0f;
+                var sinA = Math.sin(ang).toFloat();
+                var cosA = Math.cos(ang).toFloat();
+                if (h == 0) {
+                    dc.setColor(0x9E5824, Graphics.COLOR_TRANSPARENT);
+                    var y1 = oy - (rf * 0.95f).toNumber();
+                    var y2 = oy - (rf * 0.87f).toNumber();
+                    dc.drawLine(ox - 3, y1, ox - 3, y2);
+                    dc.drawLine(ox + 3, y1, ox + 3, y2);
+                } else if ((h % 3) == 0) {
+                    dc.setColor(0x565F6D, Graphics.COLOR_TRANSPARENT);
+                    dc.drawLine(
+                        ox + (sinA * rf * 0.88f).toNumber(), oy - (cosA * rf * 0.88f).toNumber(),
+                        ox + (sinA * rf * 0.95f).toNumber(), oy - (cosA * rf * 0.95f).toNumber()
+                    );
+                } else {
+                    dc.setColor(0x404854, Graphics.COLOR_TRANSPARENT);
+                    dc.fillRectangle(
+                        ox + (sinA * rf * 0.92f).toNumber() - 1,
+                        oy - (cosA * rf * 0.92f).toNumber() - 1, 2, 2
+                    );
+                }
+            }
+            dc.setColor(0x6E7785, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(ox, oy - (rf * 0.44f).toNumber(), _fontMicro, _data.formatDateString(tInfo), justC);
+            if (hasWorld) {
+                dc.setColor(0x586270, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(ox, oy + (rf * 0.46f).toNumber(), _fontMicro, worldCity + "  " + worldTime, justC);
+            }
+            handShape = :dauphine;
+            hrCol = 0x808A98; mnCol = 0x909AA8; capCol = 0x9E5824;
+
+        } else if (st == 1) {
+            // A2. Night Lume Pilot
+            for (var h = 0; h < 12; h++) {
+                var ang = (h.toFloat() * 30.0f) * Math.PI.toFloat() / 180.0f;
+                var sinA = Math.sin(ang).toFloat();
+                var cosA = Math.cos(ang).toFloat();
+                if (h == 0) {
+                    dc.setColor(0x58A668, Graphics.COLOR_TRANSPARENT);
+                    var ty = oy - (rf * 0.95f).toNumber();
+                    var by = oy - (rf * 0.86f).toNumber();
+                    var hw = (rf * 0.044f).toNumber();
+                    dc.drawLine(ox, ty, ox - hw, by);
+                    dc.drawLine(ox - hw, by, ox + hw, by);
+                    dc.drawLine(ox + hw, by, ox, ty);
+                } else if ((h % 3) == 0) {
+                    dc.setColor(0x4B8258, Graphics.COLOR_TRANSPARENT);
+                    dc.drawLine(
+                        ox + (sinA * rf * 0.87f).toNumber(), oy - (cosA * rf * 0.87f).toNumber(),
+                        ox + (sinA * rf * 0.95f).toNumber(), oy - (cosA * rf * 0.95f).toNumber()
+                    );
+                } else {
+                    dc.setColor(0x3B6345, Graphics.COLOR_TRANSPARENT);
+                    dc.drawCircle(
+                        ox + (sinA * rf * 0.91f).toNumber(),
+                        oy - (cosA * rf * 0.91f).toNumber(), 2
+                    );
+                }
+            }
+            dc.setColor(0x5C8F68, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(ox, oy - (rf * 0.44f).toNumber(), _fontMicro, _data.formatDateString(tInfo), justC);
+            if (hasWorld) {
+                dc.setColor(0x2B4A34, Graphics.COLOR_TRANSPARENT);
+                var divY = oy + (rf * 0.34f).toNumber();
+                var divW = (rf * 0.15f).toNumber();
+                dc.drawLine(ox - divW, divY, ox + divW, divY);
+                dc.setColor(0x5A7864, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(ox, oy + (rf * 0.47f).toNumber(), _fontMicro, worldCity + "  " + worldTime, justC);
+            }
+            handShape = :sword;
+            hrCol = 0x6A7A70; mnCol = 0x76887D; tipCol = 0x58A668; capCol = 0x58A668;
+
+        } else if (st == 2) {
+            // A3. Bauhaus Ring (좌측 9시 날짜/요일 스택 · 우측 3시 세계시간 스택 · 시/분침 2색 구분)
+            dc.setColor(0x252B34, Graphics.COLOR_TRANSPARENT);
+            dc.drawCircle(ox, oy, (rf * 0.95f).toNumber());
+
+            for (var h = 0; h < 12; h++) {
+                var ang = (h.toFloat() * 30.0f) * Math.PI.toFloat() / 180.0f;
+                var sinA = Math.sin(ang).toFloat();
+                var cosA = Math.cos(ang).toFloat();
+                if ((h % 3) == 0) {
+                    var lbl = (h == 0) ? "12" : h.format("%d");
+                    dc.setColor((h == 0) ? 0x967F4E : 0x586170, Graphics.COLOR_TRANSPARENT);
+                    dc.drawText(
+                        ox + (sinA * rf * 0.84f).toNumber(),
+                        oy - (cosA * rf * 0.84f).toNumber(),
+                        _fontMicro, lbl, justC
+                    );
+                } else {
+                    dc.setColor(0x3C4450, Graphics.COLOR_TRANSPARENT);
+                    dc.drawLine(
+                        ox + (sinA * rf * 0.90f).toNumber(), oy - (cosA * rf * 0.90f).toNumber(),
+                        ox + (sinA * rf * 0.95f).toNumber(), oy - (cosA * rf * 0.95f).toNumber()
+                    );
+                }
+            }
+            var splitDate = _data.formatAodDateSplit(tInfo);
+            var sideX = (rf * 0.44f).toNumber();
+            var lineOff = (rf * 0.055f).toNumber();
+            if (lineOff < 8) { lineOff = 8; }
+            dc.setColor(0x586270, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(ox - sideX, oy - lineOff, _fontMicro, splitDate[:dow] as String, justC);
+            dc.setColor(0x7A8494, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(ox - sideX, oy + lineOff, _fontMicro, splitDate[:md] as String, justC);
+            if (hasWorld) {
+                dc.setColor(0x857044, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(ox + sideX, oy - lineOff, _fontMicro, worldCity, justC);
+                dc.setColor(0x7A8494, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(ox + sideX, oy + lineOff, _fontMicro, worldTime, justC);
+            }
+            handShape = :baton;
+            hrCol = 0x967F4E; mnCol = 0x8892A2; capCol = 0x967F4E;
+
+        } else if (st == 3) {
+            // A4. Vintage Amber (저블루라이트 앰버 단색 + 로마 카디널)
+            for (var h = 0; h < 12; h++) {
+                var ang = (h.toFloat() * 30.0f) * Math.PI.toFloat() / 180.0f;
+                var sinA = Math.sin(ang).toFloat();
+                var cosA = Math.cos(ang).toFloat();
+                if ((h % 3) == 0) {
+                    var rom = (h == 0) ? "XII" : ((h == 3) ? "III" : ((h == 6) ? "VI" : "IX"));
+                    dc.setColor((h == 0) ? 0xA46A2C : 0x704A22, Graphics.COLOR_TRANSPARENT);
+                    dc.drawText(
+                        ox + (sinA * rf * 0.86f).toNumber(),
+                        oy - (cosA * rf * 0.86f).toNumber(),
+                        _fontMicro, rom, justC
+                    );
+                } else {
+                    dc.setColor(0x54381A, Graphics.COLOR_TRANSPARENT);
+                    dc.drawLine(
+                        ox + (sinA * rf * 0.90f).toNumber(), oy - (cosA * rf * 0.90f).toNumber(),
+                        ox + (sinA * rf * 0.95f).toNumber(), oy - (cosA * rf * 0.95f).toNumber()
+                    );
+                }
+            }
+            dc.setColor(0x8F5E29, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(ox, oy - (rf * 0.44f).toNumber(), _fontMicro, _data.formatDateString(tInfo), justC);
+            if (hasWorld) {
+                dc.setColor(0x764E23, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(ox, oy + (rf * 0.46f).toNumber(), _fontMicro, worldCity + "  " + worldTime, justC);
+            }
+            handShape = :sword;
+            hrCol = 0x96622B; mnCol = 0xA87032; capCol = 0xA87032;
+
+        } else {
+            // A5. Tactical Radar (시안 12시 포인트 + 상·하단 1px 아크 브래킷)
+            for (var h = 0; h < 12; h++) {
+                var isCard = ((h % 3) == 0);
+                var ang = (h.toFloat() * 30.0f) * Math.PI.toFloat() / 180.0f;
+                var sinA = Math.sin(ang).toFloat();
+                var cosA = Math.cos(ang).toFloat();
+                var rIn = rf * (isCard ? 0.87f : 0.90f);
+                dc.setColor((h == 0) ? 0x3296B8 : (isCard ? 0x506070 : 0x35404C), Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(
+                    ox + (sinA * rIn).toNumber(), oy - (cosA * rIn).toNumber(),
+                    ox + (sinA * rf * 0.95f).toNumber(), oy - (cosA * rf * 0.95f).toNumber()
+                );
+            }
+            var brR = (rf * 0.64f).toNumber();
+            dc.setColor(0x2A4E5E, Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(ox, oy, brR, Graphics.ARC_CLOCKWISE, 122, 58);
+            dc.setColor(0x6C8494, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(ox, oy - (rf * 0.45f).toNumber(), _fontMicro, _data.formatDateString(tInfo), justC);
+            if (hasWorld) {
+                dc.setColor(0x2A4E5E, Graphics.COLOR_TRANSPARENT);
+                dc.drawArc(ox, oy, brR, Graphics.ARC_COUNTER_CLOCKWISE, 238, 302);
+                dc.setColor(0x528096, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(ox, oy + (rf * 0.46f).toNumber(), _fontMicro, worldCity + " · " + worldTime, justC);
+            }
+            handShape = :sword;
+            hrCol = 0x728290; mnCol = 0x8598A8; capCol = 0x3296B8;
+        }
+
+        // 공통: 초침 제외 · 1px 중공 아웃라인 시침/분침 + 중앙 1px 링
         var hourAngle = (((tInfo.hour % 12) + (tInfo.min / 60.0)) * (Math.PI / 6.0)).toFloat();
         var minAngle  = (tInfo.min * (Math.PI / 30.0)).toFloat();
 
-        drawHollowVectorHandOffset(dc, ox, oy, hourAngle, _r * 0.62f, _r * 0.052f, true);
-        drawHollowVectorHandOffset(dc, ox, oy, minAngle,  _r * 0.88f, _r * 0.042f, true);
+        drawAodHand(dc, ox, oy, hourAngle, rf * 0.58f, rf * 0.048f, handShape, hrCol, tipCol);
+        drawAodHand(dc, ox, oy, minAngle,  rf * 0.85f, rf * 0.040f, handShape, mnCol, tipCol);
 
-        dc.setColor(0x5A626C, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(capCol, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
-        dc.drawCircle(ox, oy, (_r * 0.030f).toNumber());
+        var capR = (rf * 0.028f).toNumber();
+        if (capR < 4) { capR = 4; }
+        dc.drawCircle(ox, oy, capR);
     }
 
     // ========================================================================
@@ -1642,72 +1852,66 @@ class OmniChronoView extends WatchUi.WatchFace {
     }
 
     // ========================================================================
-    // 9. AOD용 1px 저휘도 아웃라인 바늘
+    // 9. AOD용 1px 중공 아웃라인 바늘 (dauphine / baton / sword + 선택 야광 팁)
     // ========================================================================
-    private function drawHollowVectorHandOffset(
+    (:iconMenu)
+    private function drawAodHand(
         dc as Dc, ox as Number, oy as Number,
-        angle as Float, length as Float, halfW as Float, aod as Boolean
+        angle as Float, length as Float, halfW as Float,
+        shape as Symbol, col as Number, tipCol as Number
     ) as Void {
-        var outerPts = [
-            [-halfW * 0.55f,  0.0f],
-            [-halfW * 0.90f, -length * 0.18f],
-            [-halfW,         -length * 0.78f],
-            [ 0.0f,          -length],
-            [ halfW,         -length * 0.78f],
-            [ halfW * 0.90f, -length * 0.18f],
-            [ halfW * 0.55f,  0.0f]
-        ] as Array<Graphics.Point2D>;
-        var rotOuter = rotatePolygonAt(outerPts, angle, ox, oy);
-
-        if (aod) {
-            dc.setColor(0x6C747E, Graphics.COLOR_TRANSPARENT);
-            dc.setPenWidth(1);
-            for (var i = 0; i < rotOuter.size(); i++) {
-                var next = (i + 1) % rotOuter.size();
-                dc.drawLine(rotOuter[i][0], rotOuter[i][1], rotOuter[next][0], rotOuter[next][1]);
-            }
-            return;
+        var pts;
+        if (shape == :dauphine) {
+            pts = [
+                [ 0.0f,          length * 0.12f],
+                [-halfW * 1.05f, -length * 0.08f],
+                [ 0.0f,          -length],
+                [ halfW * 1.05f, -length * 0.08f]
+            ] as Array<Graphics.Point2D>;
+        } else if (shape == :baton) {
+            pts = [
+                [-halfW * 0.65f,  0.0f],
+                [-halfW * 0.65f, -length],
+                [ halfW * 0.65f, -length],
+                [ halfW * 0.65f,  0.0f]
+            ] as Array<Graphics.Point2D>;
+        } else {
+            pts = [
+                [-halfW * 0.50f,  0.0f],
+                [-halfW * 0.85f, -length * 0.18f],
+                [-halfW * 0.95f, -length * 0.76f],
+                [ 0.0f,          -length],
+                [ halfW * 0.95f, -length * 0.76f],
+                [ halfW * 0.85f, -length * 0.18f],
+                [ halfW * 0.50f,  0.0f]
+            ] as Array<Graphics.Point2D>;
         }
+        drawHollowPoly(dc, rotatePolygonAt(pts, angle, ox, oy), col);
 
-        var leftRail = [
-            [-halfW * 0.55f,  0.0f],
-            [-halfW * 0.90f, -length * 0.18f],
-            [-halfW * 0.98f, -length * 0.54f],
-            [-halfW * 0.52f, -length * 0.54f],
-            [-halfW * 0.36f, -length * 0.16f]
-        ] as Array<Graphics.Point2D>;
-        var rightRail = [
-            [ halfW * 0.55f,  0.0f],
-            [ halfW * 0.36f, -length * 0.16f],
-            [ halfW * 0.52f, -length * 0.54f],
-            [ halfW * 0.98f, -length * 0.54f],
-            [ halfW * 0.90f, -length * 0.18f]
-        ] as Array<Graphics.Point2D>;
-        var tipBase = [
-            [-halfW * 0.98f, -length * 0.52f],
-            [-halfW,         -length * 0.78f],
-            [ 0.0f,          -length],
-            [ halfW,         -length * 0.78f],
-            [ halfW * 0.98f, -length * 0.52f]
-        ] as Array<Graphics.Point2D>;
-        var lumePts = [
-            [-halfW * 0.54f, -length * 0.56f],
-            [-halfW * 0.56f, -length * 0.80f],
-            [ 0.0f,          -length * 0.94f],
-            [ halfW * 0.56f, -length * 0.80f],
-            [ halfW * 0.54f, -length * 0.56f]
-        ] as Array<Graphics.Point2D>;
-
-        dc.setColor(0xD6DCE4, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon(rotatePolygonAt(leftRail, angle, ox, oy));
-        dc.setColor(0x969EA8, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon(rotatePolygonAt(rightRail, angle, ox, oy));
-        dc.setColor(0xC8D0DA, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon(rotatePolygonAt(tipBase, angle, ox, oy));
-        dc.setColor(0xC8F0A0, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon(rotatePolygonAt(lumePts, angle, ox, oy));
+        if (tipCol >= 0) {
+            var tipPts = [
+                [-halfW * 0.50f, -length * 0.62f],
+                [-halfW * 0.52f, -length * 0.80f],
+                [ 0.0f,          -length * 0.94f],
+                [ halfW * 0.52f, -length * 0.80f],
+                [ halfW * 0.50f, -length * 0.62f]
+            ] as Array<Graphics.Point2D>;
+            drawHollowPoly(dc, rotatePolygonAt(tipPts, angle, ox, oy), tipCol);
+        }
     }
 
+    (:iconMenu)
+    private function drawHollowPoly(dc as Dc, rot as Array<Graphics.Point2D>, col as Number) as Void {
+        dc.setColor(col, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+        var n = rot.size();
+        for (var i = 0; i < n; i++) {
+            var next = (i + 1) % n;
+            dc.drawLine(rot[i][0], rot[i][1], rot[next][0], rot[next][1]);
+        }
+    }
+
+    (:iconMenu)
     private function rotatePolygonAt(pts as Array<Graphics.Point2D>, angle as Float, ox as Number, oy as Number) as Array<Graphics.Point2D> {
         var cosA = Math.cos(angle);
         var sinA = Math.sin(angle);
