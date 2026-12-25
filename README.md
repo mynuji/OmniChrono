@@ -211,7 +211,11 @@ OmniChrono/
 **OmniChrono - Analog Watch Face** is developed and maintained with care for fellow runners and Garmin enthusiasts, completely free to use.
 If you enjoy using OmniChrono, you can support future updates through either option below.
 
+- **ko-fi**: 
+https://ko-fi.com/nujijjang
+
 - **Buy Me a Coffee**: [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji)
+
 - **PayPal.me**: [paypal.me/nuji99](https://paypal.me/nuji99)
 
 <p align="center">
@@ -227,7 +231,11 @@ If you enjoy using OmniChrono, you can support future updates through either opt
 **OmniChrono - Analog Watch Face**는 러너와 가민 사용자분들을 위해 정성껏 만들고 무료로 공유하는 워치페이스입니다.
 OmniChrono가 마음에 드셨다면 아래 방법으로 다음 업데이트를 응원하실 수 있습니다.
 
+- **ko-fi**: 
+https://ko-fi.com/nujijjang
+
 - **Buy Me a Coffee**: [buymeacoffee.com/nuji](https://buymeacoffee.com/nuji)
+
 - **PayPal.me**: [paypal.me/nuji99](https://paypal.me/nuji99)
 
 > 사용해 주시고 응원해 주셔서 진심으로 감사합니다. 즐겁고 안전한 러닝 되세요!
