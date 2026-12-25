@@ -1,13 +1,13 @@
 # OmniChrono - Analog Watch Face
 
 <p align="center">
-  <img src="docs/screenshots/omnichrono_hero_1440x720.png" alt="OmniChrono - Analog Watch Face v1.1.0 Hero" width="100%" />
+  <img src="docs/screenshots/omnichrono_hero_1440x720.png" alt="OmniChrono - Analog Watch Face v1.2.1 Hero" width="100%" />
 </p>
 
 <p align="center">
   <strong>Mechanical Chronograph Style with Running, Health, Weather &amp; World Time</strong><br/>
   러닝·건강·날씨·세계 시간을 담은 아날로그 크로노그래프 워치페이스<br/>
-  <sub>API Level 4.2.0+ · Forerunner 970 (454×454 AMOLED) &amp; 72 Garmin Devices across 12 Resolution Packs</sub>
+  <sub>Version 1.2.1 · API Level 4.2.0+ · Forerunner 970 (454×454 AMOLED) &amp; 72 Garmin Devices across 12 Resolution Packs</sub>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 ---
 
 <a id="screenshots"></a>
-## Screenshots — 8 Theme Presets & Multi-Language Gallery (v1.1.0)
+## Screenshots — 8 Theme Presets & Multi-Language Gallery
 
 All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution showcasing dark/light dials, numeric & baton indices, custom hand sets, and multi-language localization:
 
@@ -50,7 +50,7 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 | **12 o'clock Upper Center** | **Date & Live Weather**: crisp day/date (`MON 07 DEC`) paired with custom multi-state weather icons (Sun, Partly Cloudy, Cloud, Rain, Snow) and current temperature (`°C` / `°F`). |
 | **9 o'clock Subdial *(Customizable)*** | **Body Battery & Recovery (default)**, **Watch Battery (+ Est. Days)**, **Stress + 24-pt Graph**, **Daily Steps**, **Weekly Run**, or **Off**: adapts track geometry automatically (`270°` gauge or `120°` top arc + 24-point shaded trend chart). |
 | **3 o'clock Subdial *(Customizable)*** | **VO2 MAX + Heart Rate + 24-pt Trend (default)**, **Stress + 24-pt Trend**, **Body Battery**, **Watch Battery**, or **Off**: Garmin 5-zone VO2 MAX or 4-zone Stress color scale (`≤25` Blue Rest / `26–50` Amber Low / `51–75` Orange Med / `76+` Red High) with 24-point shaded chart. |
-| **6 o'clock Subdial *(Customizable)*** | **Daily Steps + Sun (default)**, **Watch Battery + Sun**, **Body Battery + Sun**, **Sunrise / Sunset Only**, or **Off (Bi-Compax Mode)**: `200° → 340°` progress arc with dynamic goal scale and automatic upcoming **Sunrise (↑) / Sunset (↓)** indicator. |
+| **6 o'clock Subdial *(Customizable)*** | **Daily Steps + Sun (default)**, **Watch Battery + Sun**, **Body Battery + Sun**, **Sunrise / Sunset Only**, or **Off (Bi-Compax Mode)**: `200° → 340°` progress arc with dynamic goal scale and a unified dynamic **radiating half-sun Sunrise (gold ↑) / Sunset (sunset coral ↓)** indicator across every theme. |
 | **7:30 Corner** | **World Dual Time (Optional)**: displays a second city/timezone (`NYC 20:09`) from **81 choices** — 45 major global cities with automatic DST rules plus `UTC-12` to `UTC+14` (including 30/45-min offsets). Completely hidden when set to `Off`. |
 | **4:30 Corner *(Customizable)*** | **Battery % + BT (default)**, **BT Disconnect Only**, or **Off**: clean battery gauge + `%` readout (turns **full red** at **≤10%**) and disconnected Bluetooth alert icon — can be turned off completely when displaying Watch Battery inside a subdial. |
 | **Analog Hands** | **8 Customizable Hand Styles & 6 Second Hand Styles**: choose from Skeleton Sword (`H1`), Faceted Dauphine (`H2`), Mercedes Diver (`H3`), Snowflake Sport (`H4`), Cathedral Vintage (`H5`), Modern Baton (`H6`), Syringe Chrono (`H7`), and Broad Arrow (`H8`) in **10 metallic/painted finishes** (`HC0–HC9`), paired with **6 second hand designs** (`S1–S6`) in **8 colors** (`SC1–SC8`) supporting **8Hz Smooth Sweep**, **1s Tick**, or **Off**. |
@@ -65,17 +65,17 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 > [!TIP]
 > **Battery Saving Recommendation**: For longer battery life, change **Second Hand Movement** from `Smooth Sweep (8Hz)` to **`1 sec (Tick) — 1Hz`** (or turn **Show Second Hand** `Off`) in settings.
 
-- **Single `Time.now()` per frame** with multi-tier TTL caching (Activity 1s with 5s HR-history fallback backoff, Battery/Stress 15s, Body Battery/Language 60s, HR & Stress History 180s with 30s empty backoff, Weather/Sun/VO2 600s) and **zero-allocation 8Hz hot-loop rendering** (reusable scratch polygon buffers in `HandRenderer`, quantized 0.2° `AffineTransform` & option-dict caching, pre-resolved text colors, cached HR/Stress polygons and formatted strings).
-- **Flash-Backed On-Demand Resources & Dynamic Graphics Pool**: static label/preset/timezone tables live in flash (`Rez.JsonData`) and load strictly on demand (~27 KB permanent RAM saved), while static dial bitmaps, offscreen custom dial `BufferedBitmap`, and hand bitmaps load mutually exclusively to run comfortably inside 128 KB AMOLED and 64 KB MIP watchface limits.
+- **Single `Time.now()` per frame & Selective Subscriptions**: multi-tier TTL caching (Activity 1s with 5s HR-history fallback backoff, Battery 15s, Stress 30s, Body Battery/Language 60s, HR & Stress History 180s with 30s empty backoff, Weather/Sun/VO2 600s), **selective Complication subscriptions** (only subscribing to metrics active in current slots), automatic sunrise/sunset probe skip when the 6h subdial is hidden, and **zero-allocation 8Hz hot-loop rendering** (reusable scratch polygon buffers in `HandRenderer`, quantized 0.2° `AffineTransform` & option-dict caching, pre-resolved text colors, separate 9h/3h Stress polygons & 9h/6h step-font caches, and cached formatted strings).
+- **Flash-Backed On-Demand Resources & Minimal Flash I/O**: static label/preset/timezone tables live in flash (`Rez.JsonData`) and load strictly on demand (~27 KB permanent RAM saved), `onShow()` avoids redundant settings reloads on notification/glance return, and static dial bitmaps, offscreen custom dial `BufferedBitmap`, and hand bitmaps load mutually exclusively to run comfortably inside 128 KB AMOLED and 64 KB MIP watchface limits.
 - **Automatic Low-Battery Protection (≤15%)**: automatically hides the second hand, pauses the 8Hz sweep timer, and switches bright dials (`D1–D3`) to a dark power-saving dial on AMOLED displays until recharged.
-- **5 Dedicated AMOLED AOD Designs (`A1–A5`, default `A5. Tactical Radar`)**: in sleep mode on AMOLED displays (`requiresBurnInProtection`), switches to a pure-black (`#000000`) standalone AOD face independent of the active watch theme — no subdials, showing clean 1px hollow hour/minute hands, date/day, and optional World Time with **8-step non-overlapping pixel shifting** (`|dx| ≥ 4px, |dy| ≥ 3px`, <2.1% lit pixels). MIP watches keep the full dial visible without the second hand.
+- **5 Dedicated AMOLED AOD Designs (`A1–A5`, default `A5. Tactical Radar`)**: in sleep mode on AMOLED displays (`requiresBurnInProtection`), switches to a pure-black (`#000000`) standalone AOD face independent of the active watch theme — no subdials, showing clean 1px hollow hour/minute hands, trig-free 12-hour markers, date/day, and optional World Time with **8-step non-overlapping pixel shifting** (`|dx| ≥ 4px, |dy| ≥ 3px`, <2.1% lit pixels). MIP watches keep the full dial visible without the second hand.
 - **Privacy & Stability**: cached GPS coordinates (for offline sunrise/sunset fallback) are quantized to coarse `0.1°` (~11 km) precision with automatic corruption recovery and strict input bounds validation.
 
 ### Customization (Garmin Connect Mobile & On-Watch Vector Icon Menu)
 
 - **General**: UI Language (`System`, `EN`, `KO`, `JA`, `ZH`, `ES`, `DE`, `FR`), `24h` / `12h` format, `°C` / `°F`, Second Hand Movement (`8Hz Sweep` default / `1s Tick`), Show/Hide Second Hand.
 - **World Time & Travel**: 81 Dual Time regions (45 DST-aware cities + full UTC offset range + Off).
-- **Data Slots Studio (v1.2.0 — 5 Independent Slots)**:
+- **Data Slots Studio (5 Independent Slots)**:
   - Customize **12h Top Arc**, **9h Subdial**, **3h Subdial**, **6h Subdial**, and **4:30 Corner** completely independently of Theme Presets (`P1–P8`) — including Watch Battery (with estimated days), Stress + 24-pt trend graph, Bi-Compax (`6h Off`), and clean hide options.
 - **Dial & Hands Design Studio (12 Options + 8 One-Tap Presets)**:
   - **Theme Presets (`P0–P8`)**: `P0. Custom`, `P1. Classic Dark`, `P2. White Panda`, `P3. Navy Gold`, `P4. Champagne Blue`, `P5. Submariner Diver`, `P6. Pilot Flieger`, `P7. British Racing`, `P8. Glacier Sport` — presets stay reliably locked when editing data slots, world time, or goals in Garmin Connect; choose `P0. Custom` (or edit any individual design option on-watch) for full manual customization.
@@ -103,7 +103,7 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 | **12시 상단 중앙** | **날짜 & 실시간 날씨**: 선명한 요일/날짜(`MON 07 DEC` / 한글 `12/07(월)` 등 7개 언어 자동 지원) + 커스텀 날씨 아이콘(맑음·구름조금·흐림·비·눈) 및 기온(`°C` / `°F`). |
 | **9시 서브다이얼 *(변경 가능)*** | **바디 배터리 & 회복 시간(기본)** · **워치 배터리(270° 게이지 + 예상 잔여일수)** · **스트레스 + 24포인트 그래프** · **일일 걸음 수** · **주간 러닝 거리** · **끄기**: 선택한 데이터 종류에 맞춰 270° 게이지 또는 120° 상단 호 + 24포인트 추이 그래프 트랙으로 자동 전환됩니다. |
 | **3시 서브다이얼 *(변경 가능)*** | **VO2 MAX · 실시간 심박수 · 24포인트 추이(기본)** · **스트레스 + 24포인트 추이** · **바디 배터리** · **워치 배터리** · **끄기**: Garmin 5구간 VO2 MAX 또는 4구간 스트레스 컬러(`≤25` 블루 휴식 / `26–50` 앰버 낮음 / `51–75` 오렌지 보통 / `76+` 레드 높음)와 24포인트 면적 그래프 지원. |
-| **6시 서브다이얼 *(변경 가능)*** | **일일 걸음 수 + 일출/일몰(기본)** · **워치 배터리 + 일출/일몰** · **바디 배터리 + 일출/일몰** · **일출/일몰만 표시** · **끄기(Bi-Compax 모드)**: `200° → 340°` 아크와 다가오는 **일출(↑) / 일몰(↓)** 자동 표시. |
+| **6시 서브다이얼 *(변경 가능)*** | **일일 걸음 수 + 일출/일몰(기본)** · **워치 배터리 + 일출/일몰** · **바디 배터리 + 일출/일몰** · **일출/일몰만 표시** · **끄기(Bi-Compax 모드)**: `200° → 340°` 아크와 전 테마 공통 동적 **방사형 반원 태양 일출(골드 ↑) / 일몰(선셋 코랄 ↓)** 자동 표시. |
 | **7:30 코너** | **세계 듀얼 타임 (선택)**: 전 세계 **81개 옵션** — 서머타임(DST)이 자동 반영되는 주요 45개 도시 + `UTC-12`~`UTC+14`(30/45분 단위 포함) 지원. `표시 안 함` 선택 시 깔끔하게 숨김. |
 | **4:30 코너 *(변경 가능)*** | **배터리 % + 블루투스(기본)** · **블루투스 끊김만** · **끄기**: 10% 이하 빨간색 경고 표시와 연결 끊김 아이콘을 제공하며, 서브다이얼에 워치 배터리를 배치했을 때 깔끔하게 숨길 수 있습니다. |
 | **아날로그 바늘** | **시침·분침 8종 & 초침 6종 풀 커스터마이징**: 스켈레톤 소드(`H1`), 도핀(`H2`), 메르세데스 다이버(`H3`), 스노우플레이크(`H4`), 캐시드럴(`H5`), 모던 바톤(`H6`), 시린지(`H7`), 브로드 애로우(`H8`) 8종 × **10가지 색상(`HC0–HC9`)** 및 **초침 6종(`S1–S6`) × 8가지 색상(`SC1–SC8`)** 조합, **8Hz 부드러운 스윕 / 1초 틱 / 숨김** 지원. |
@@ -113,9 +113,9 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 - **9시 / 3시 / 6시 서브다이얼 길게 누르기** → 각 슬롯에 현재 배치된 데이터 종류에 맞는 가민 기본 상세 위젯(`Complications.exitTo`)을 동적으로 실행 (**바디 배터리 · 워치 배터리 · 스트레스 · 심박수 · 걸음 수 · 주간 러닝 거리**). 숨김 처리된 슬롯은 바늘 숨김 토글로 동작합니다.
 - **그 외 영역(중앙·상단 등) 길게 누르기** → 바늘에 가려진 데이터를 볼 수 있도록 **4초간 시침·분침·초침 일시 숨김** (다시 길게 누르면 즉시 복귀)
 
-### 데이터 슬롯 & 디자인 커스터마이징 (v1.2.0 / v1.1.0)
+### 데이터 슬롯 & 디자인 커스터마이징
 
-- **5개 데이터 슬롯 풀 커스터마이징 (v1.2.0 신규)**: **12시 상단 아크**, **9시/3시/6시 서브다이얼**, **4:30 코너 표시**를 활성 테마 프리셋(`P1–P8`)과 완전히 독립적으로 자유 조합할 수 있습니다. 워치 배터리(예상 잔여일수 포함), 스트레스 + 24포인트 그래프, Bi-Compax(6시 숨김), 4:30 코너 숨김 등을 지원합니다.
+- **5개 데이터 슬롯 풀 커스터마이징**: **12시 상단 아크**, **9시/3시/6시 서브다이얼**, **4:30 코너 표시**를 활성 테마 프리셋(`P1–P8`)과 완전히 독립적으로 자유 조합할 수 있습니다. 워치 배터리(예상 잔여일수 포함), 스트레스 + 24포인트 그래프, 일출/일몰 전용, Bi-Compax(6시 숨김), 4:30 코너 숨김 등을 지원합니다.
 - **원터치 테마 프리셋 (`P0–P8`)**: `P1. 클래식 다크`~`P8. 글래시어 스포츠` 프리셋 선택 시 11개 디자인·색상 항목이 자동 적용되며, 이후 데이터 슬롯·세계시간·목표 등 다른 설정을 변경해도 프리셋 테마가 그대로 유지됩니다 (`P0. 사용자 지정` 선택 또는 워치 내 개별 항목 수정 시 자유 조합 가능).
 - **바탕화면 & 시간·분 눈금/숫자**: 어두운 톤부터 밝은 화이트·아이보리·실버까지 **바탕화면 8종(`D1–D8`)**, 눈금/숫자 디자인 **8종(`I1–I8`)**, 눈금 색상 **8종(`IC1–IC8`)** 지원. **바탕화면과 동일·저대비 눈금 색상은 자동 차단 및 고대비 보정**됩니다.
 - **서브다이얼 테두리 & 구역별 글자 색상**: 서브다이얼 테두리 링 **8종(`SR1–SR8`)**과 상단·서브다이얼·하단 3개 영역별 독립 글자 색상(`T0. 자동 대비` 포함 8종)을 개별 지정할 수 있습니다.
@@ -127,10 +127,10 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 > [!TIP]
 > **배터리 절약 권장 설정**: 배터리를 더 오래 사용하려면 설정에서 **초침 이동 방식**을 `부드러운 이동 (8Hz)` 대신 **`1초 단위 (1Hz)`**로 변경해 사용하세요. (초침을 `숨김`으로 설정하면 배터리를 더욱 절약할 수 있습니다.)
 
-- **멀티 티어 TTL 캐싱 & 8Hz 제로 할당 렌더링**: 프레임당 `Time.now()` 1회 호출, 센서별 최적 갱신 주기(활동 1초·심박 이력 폴백 5초 백오프 · 배터리/스트레스 15초 · 바디배터리/언어 60초 · 심박/스트레스 이력 180초 · 날씨/일출일몰/VO2 600초), `HandRenderer` 재사용 스크래치 버퍼 및 0.2° 양자화 변환행렬·텍스트 색상·심박/스트레스 폴리곤 캐싱으로 8Hz 스윕 중 불필요한 힙 할당을 제거했습니다.
-- **플래시 기반 온디맨드 리소스(`Rez.JsonData`) & 동적 Graphics Pool 관리**: 정적 라벨·프리셋·다국어·46개 도시 시간대 테이블을 플래시 온디맨드 리소스로 분리해 상시 RAM 점유를 ~27 KB 절감했으며, 정적/커스텀 다이얼·바늘 비트맵을 상호 배타적으로 관리해 128KB AMOLED와 64KB MIP 전 기종에서 안정적으로 동작합니다.
+- **멀티 티어 TTL 캐싱 · 선택적 Complication 구독 · 8Hz 제로 할당**: 프레임당 `Time.now()` 1회 호출, 센서별 최적 갱신 주기(활동 1초·심박 폴백 5초 백오프 · 배터리 15초 · 스트레스 30초 · 바디배터리/언어 60초 · 심박/스트레스 이력 180초 · 날씨/일출일몰/VO2 600초), **활성 슬롯에 필요한 Complication만 선택 구독**, 6시 숨김 시 일출/일몰 조회 자동 스킵, `HandRenderer` 스크래치 버퍼 및 0.2° 양자화 변환행렬·좌/우 분리 스트레스 폴리곤·문자열 캐싱으로 8Hz 중 불필요한 힙 할당을 제거했습니다.
+- **플래시 기반 온디맨드 리소스(`Rez.JsonData`) & 플래시 I/O 최소화**: 정적 라벨·프리셋·다국어·46개 도시 시간대 테이블을 플래시 온디맨드 리소스로 분리해 상시 RAM 점유를 ~27 KB 절감하고, `onShow()` 중복 설정 재로드를 제거했으며, 정적/커스텀 다이얼·바늘 비트맵을 상호 배타적으로 관리해 128KB AMOLED와 64KB MIP 전 기종에서 안정적으로 동작합니다.
 - **저배터리 자동 보호 (15% 이하)**: 배터리가 15% 이하로 떨어지면 초침과 8Hz 스윕 타이머를 자동 중단하고, AMOLED 기기에서 밝은 다이얼(`D1–D3`) 사용 시 다크 절전 다이얼로 자동 전환합니다.
-- **AMOLED 번인 방지 전용 AOD (5종 선택)**: 절전 모드 진입 시 순수 블랙 배경 + 1px 중공 아웃라인(점등 면적 2.1% 미만) + 매분 **X ≥ 4px, Y ≥ 3px 8단계 비중첩 픽셀 시프트**를 적용합니다. MIP 디스플레이 기기는 초침만 숨긴 채 전체 다이얼을 유지합니다.
+- **AMOLED 번인 방지 전용 AOD (5종 선택)**: 절전 모드 진입 시 순수 블랙 배경 + 1px 중공 아웃라인(점등 면적 2.1% 미만) + 삼각함수 없는 12시 마커 + 매분 **X ≥ 4px, Y ≥ 3px 8단계 비중첩 픽셀 시프트**를 적용합니다. MIP 디스플레이 기기는 초침만 숨긴 채 전체 다이얼을 유지합니다.
 - **프라이버시 & 안정성**: 오프라인 일출/일몰 계산용 마지막 위치는 `0.1°`(약 11 km) 단위로 거칠게 양자화해 저장하며, 모든 설정·센서 입력에 범위 검증과 예외 처리를 적용했습니다.
 
 ---
@@ -158,9 +158,8 @@ OmniChrono/
 ├── resources/json/data.xml    # Flash-backed on-demand JSON lookup tables (labels, presets, zones)
 ├── resources*/                # 12 resolution asset packs + custom BMFonts + localization
 ├── docs/
-│   ├── omnichrono_banner.png    # 1440×720 store hero image
 │   ├── STORE_GUIDE.md           # Connect IQ Store listing & visual guide (EN/KO)
-│   └── screenshots/             # Real Forerunner 970 simulator captures (device frame & EN/KO/ZH/ES)
+│   └── screenshots/             # Hero banner (1440×720) & <150 KB store-optimized preset screenshots (P1–P8)
 └── tools/
     ├── generate_assets.swift    # macOS CoreGraphics/CoreText 4× supersampled asset generator
     └── generate_assets.sh       # Automated multi-resolution build wrapper
@@ -193,8 +192,9 @@ OmniChrono/
 ### Changelog
 
 - **v1.2.1**:
-  - Upgraded the 6 o'clock Sunrise/Sunset indicator (both standard and Sun-Only modes) with a **radiating half-sun vector icon** (two-tone glowing dome, 4 radial sunbeams, horizon reflection, and directional up/down arrow).
+  - Unified the 6 o'clock Sunrise/Sunset indicator across **all themes (`P1–P8` & custom)** by removing the baked static icon from `dial_bg.png` across all 12 resolution packs and rendering a single dynamic **5-ray radiating half-sun vector icon** (two-tone glowing dome + horizon + dynamic sunrise-gold / sunset-coral palette + directional up/down arrow) in `OmniChronoView.mc` for both standard and Sun-Only modes.
   - Deep **battery & stability optimizations**: selective Complication subscriptions for only active data slots (avoiding idle Stress/VO2 callbacks), removed redundant `reloadSettings()` flash reads in `onShow()`, zero-allocation 8Hz string/polygon caches across all new slots (including separate 9h/3h Stress polygon & 9h/6h step-font caches), trig-free AOD 12-hour markers, and automatic sunrise/sunset probe skip when 6h subdial is hidden.
+  - Optimized all 8 Connect IQ Store preset screenshots (`454×454`) and `500×500` cover image to strictly under **150 KB** while preserving crisp PNG quality.
 - **v1.2.0**:
   - Added **Full 5-Slot Data Customization** completely independent of Theme Presets (`P1–P8`) across both Garmin Connect app settings and on-watch `Menu2`:
     - **12h Top Arc (`TopArcMode`)**: Weekly Run Distance (default), Daily Steps, Watch Battery, Body Battery, or Off (date & weather shift cleanly upward when hidden).
