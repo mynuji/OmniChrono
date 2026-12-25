@@ -94,10 +94,23 @@ class ColorSwatchDrawable extends WatchUi.Drawable {
 class PresetSwatchDrawable extends WatchUi.Drawable {
 
     private var _presetId as Number;
+    private var _dialId as Number = 0;
+    private var _idxColId as Number = 1;
+    private var _ringId as Number = 0;
+    private var _handCol as Number = 0;
+    private var _secCol as Number = 0xFF6600;
 
     function initialize(presetId as Number) {
         Drawable.initialize({});
         _presetId = presetId;
+        var p = ThemeConfig.loadPresetRow(presetId);
+        if (p != null) {
+            _dialId   = p[0];
+            _idxColId = p[2];
+            _ringId   = p[3];
+            _handCol  = p[8];
+            _secCol   = p[10];
+        }
     }
 
     function draw(dc as Dc) as Void {
@@ -112,7 +125,7 @@ class PresetSwatchDrawable extends WatchUi.Drawable {
             dc.setAntiAlias(true);
         }
 
-        if (_presetId < 1 || _presetId >= ThemeConfig.PRESET_DATA.size()) {
+        if (_presetId < 1 || _presetId >= ThemeConfig.PRESET_COUNT) {
             // P0. Custom: 4색 팔레트 도트 심볼
             dc.setColor(0x1E293B, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(cx, cy, r);
@@ -133,38 +146,32 @@ class PresetSwatchDrawable extends WatchUi.Drawable {
             return;
         }
 
-        var p = ThemeConfig.PRESET_DATA[_presetId];
-        var dialId   = p[0];
-        var idxColId = p[2];
-        var ringId   = p[3];
-        var handCol  = p[8];
-        var secCol   = p[10];
-        var isLight  = ThemeConfig.isLightDial(dialId);
+        var isLight = ThemeConfig.isLightDial(_dialId);
 
         // 1. 미니 다이얼 바탕
-        dc.setColor(ThemeConfig.getDialHex(dialId), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(ThemeConfig.getDialHex(_dialId), Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(cx, cy, r);
 
         // 2. 눈금 색상 외곽 링
-        dc.setColor(ThemeConfig.getIndexColorHex(idxColId), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(ThemeConfig.getIndexColorHex(_idxColId), Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
         dc.drawCircle(cx, cy, r);
 
         // 3. 6시 미니 서브다이얼 링
         var subR = (r * 28) / 100;
         if (subR < 3) { subR = 3; }
-        dc.setColor(ThemeConfig.getSubdialRingHex(ringId), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(ThemeConfig.getSubdialRingHex(_ringId), Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         dc.drawCircle(cx, cy + (r * 46) / 100, subR);
 
         // 4. 10:10 미니 시침·분침
-        dc.setColor(ThemeConfig.getHandMetalLight(handCol, isLight), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(ThemeConfig.getHandMetalLight(_handCol, isLight), Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
         dc.drawLine(cx, cy, cx - (r * 45) / 100, cy - (r * 28) / 100);
         dc.drawLine(cx, cy, cx + (r * 58) / 100, cy - (r * 36) / 100);
 
         // 5. 미니 초침 & 중앙 도트
-        dc.setColor(secCol, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_secCol, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(1);
         dc.drawLine(cx, cy, cx + (r * 42) / 100, cy + (r * 52) / 100);
         dc.fillCircle(cx, cy, 2);

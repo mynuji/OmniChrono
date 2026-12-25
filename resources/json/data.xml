@@ -1,0 +1,59 @@
+<resources>
+    <!-- DataManager on-demand localized date & world time tables (zero permanent RAM when idle) -->
+    <jsonData id="DowByLang">[
+        ["","SUN","MON","TUE","WED","THU","FRI","SAT"],
+        ["","일","월","화","수","목","금","토"],
+        ["","日","月","火","水","木","金","土"],
+        ["","DOM","LUN","MAR","MIE","JUE","VIE","SAB"],
+        ["","SO","MO","DI","MI","DO","FR","SA"],
+        ["","DIM","LUN","MAR","MER","JEU","VEN","SAM"]
+    ]</jsonData>
+    <jsonData id="MonByLang">[
+        ["","JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],
+        ["","ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"],
+        ["","JAN","FEB","MAR","APR","MAI","JUN","JUL","AUG","SEP","OKT","NOV","DEZ"],
+        ["","JAN","FEV","MAR","AVR","MAI","JUN","JUL","AOU","SEP","OCT","NOV","DEC"]
+    ]</jsonData>
+    <jsonData id="ZoneOffsetMin">[0,540,540,540,480,480,480,480,480,480,480,480,420,420,420,420,330,240,180,180,120,120,120,60,60,60,60,60,60,60,60,0,0,-180,-300,-300,-360,-360,-480,-480,-480,-600,600,600,600,720]</jsonData>
+    <jsonData id="ZoneDstRule">[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,2,2,2,0,2,2,2,0,0,3,3,4]</jsonData>
+    <jsonData id="ZoneCodesEn">["","SEL","TYO","OSA","TPE","HKG","BJS","SHA","SIN","KUL","MNL","DPS","JKT","BKK","HAN","SGN","DEL","DXB","DOH","IST","CAI","JNB","ATH","BER","PAR","ROM","MAD","ZRH","PRG","VIE","AMS","LON","LIS","SAO","NYC","YYZ","CHI","MEX","LAX","SFO","YVR","HNL","GUM","SYD","MEL","AKL"]</jsonData>
+    <jsonData id="ZoneCodesKo">["","서울","도쿄","오사카","타이베이","홍콩","베이징","상하이","싱가포르","쿠알라","마닐라","발리","자카르타","방콕","하노이","호치민","델리","두바이","도하","이스탄불","카이로","요하네스","아테네","베를린","파리","로마","마드리드","취리히","프라하","빈","암스텔","런던","리스본","상파울루","뉴욕","토론토","시카고","멕시코","LA","샌프란","밴쿠버","하와이","괌","시드니","멜버른","오클랜드"]</jsonData>
+    <jsonData id="FracUtcMin">[-210,210,270,330,345,390,570,630]</jsonData>
+    <jsonData id="FracZoneCodes">["YYT","THR","KBL","DEL","KTM","RGN","DRW","LDH"]</jsonData>
+
+    <!-- ThemeConfig on-demand preset matrix & label lists -->
+    <jsonData id="PresetData">[
+        [0,0,1,0,0,0,0,0,0,0,16737792],
+        [0,0,1,0,0,0,0,0,0,0,16737792],
+        [1,2,2,2,0,0,0,1,3,2,16724787],
+        [5,3,3,3,4,0,0,1,5,3,14201444],
+        [2,1,2,3,2,2,2,6,4,3,49151],
+        [0,4,6,1,0,0,0,2,1,1,65382],
+        [4,5,0,1,1,0,0,4,2,5,16737792],
+        [6,6,3,3,4,0,0,7,5,2,16758784],
+        [3,0,2,5,2,2,2,3,3,4,16737792]
+    ]</jsonData>
+    <jsonData id="PresetNames">["P0. Custom","P1. Classic Dark","P2. White Panda","P3. Navy Gold","P4. Champagne Blue","P5. Submariner Diver","P6. Pilot Flieger","P7. British Racing","P8. Glacier Sport"]</jsonData>
+    <jsonData id="DialNames">["D8. Obsidian Black","D1. Polar White","D2. Champagne Silver","D3. Glacier Ice","D4. Warm Titanium","D5. Deep Navy","D6. Racing Green","D7. Burgundy Wine"]</jsonData>
+    <jsonData id="IndexStyleNames">["I1. Baton Classic","I2. Arabic Full (1-12)","I3. Cardinal (12/3/6/9)","I4. Roman Classic","I5. Diver Luminescent","I6. Pilot Flieger (05-60)","I7. Sport Wedge","I8. Minimalist Dots"]</jsonData>
+    <jsonData id="IndexColorNames">["IC1. Pure White","IC2. Metallic Silver","IC3. Carbon Black","IC4. Vintage Gold","IC5. Tactical Orange","IC6. Runner Cyan","IC7. Lume Mint","IC8. Racing Red"]</jsonData>
+    <jsonData id="SubRingNames">["SR1. Gunmetal Steel","SR2. Polished Silver","SR3. Matte Black","SR4. Vintage Gold","SR5. Tactical Orange","SR6. Runner Cyan","SR7. Emerald Green","SR8. Racing Red"]</jsonData>
+    <jsonData id="TextColorNames">["T0. Auto Contrast","T1. Pure White","T2. Charcoal Black","T3. Silver Gray","T4. Champagne Gold","T5. Tactical Orange","T6. Runner Cyan","T7. Emerald Green"]</jsonData>
+    <jsonData id="HandStyleNames">["H1. Skeleton Sword","H2. Dauphine Faceted","H3. Mercedes Diver","H4. Snowflake Sport","H5. Cathedral Vintage","H6. Modern Baton","H7. Syringe Chrono","H8. Broad Arrow"]</jsonData>
+    <jsonData id="HandColorNames">["HC0. Auto Contrast","HC1. Brushed Silver","HC2. Pure White","HC3. Carbon Black","HC4. Blued Steel","HC5. Vintage Gold","HC6. Rose Gold","HC7. Tactical Orange","HC8. Runner Cyan","HC9. Racing Red"]</jsonData>
+    <jsonData id="SecondStyleNames">["S1. Classic Needle","S2. Lollipop Dot","S3. Arrow Tip","S4. Ring Counterweight","S5. Lightning Bolt","S6. Dual-Tone Racing"]</jsonData>
+    <jsonData id="AodStyleNames">["A1. Dress Minimal","A2. Night Lume Pilot","A3. Bauhaus Ring","A4. Vintage Amber","A5. Tactical Radar"]</jsonData>
+    <jsonData id="TopArcNames">["Off (Hidden)","Weekly Run Distance","Daily Steps","Watch Battery","Body Battery"]</jsonData>
+    <jsonData id="Sub9DataNames">["Off (Hidden)","Body Battery","Watch Battery","Stress + Graph","Daily Steps","Weekly Run"]</jsonData>
+    <jsonData id="Sub3DataNames">["Off (Hidden)","Heart Rate + VO2","Stress + Graph","Body Battery","Watch Battery"]</jsonData>
+    <jsonData id="Sub6DataNames">["Off (Hidden)","Steps + Sun","Watch Battery + Sun","Body Battery + Sun","Sunrise / Sunset"]</jsonData>
+    <jsonData id="CornerRightNames">["Off (Hidden)","Battery % + BT","BT Disconnect Only"]</jsonData>
+
+    <!-- SettingsMenu on-demand label lists (loaded only when SettingsMenu opens) -->
+    <jsonData id="LangNames">["System","English","한국어","日本語","中文","Español","Deutsch","Français"]</jsonData>
+    <jsonData id="ZoneLabels">["","GMT+9 (Seoul)","GMT+9 (Tokyo)","GMT+9 (Osaka)","GMT+8 (Taipei)","GMT+8 (Hong Kong)","GMT+8 (Beijing)","GMT+8 (Shanghai)","GMT+8 (Singapore)","GMT+8 (Kuala Lumpur)","GMT+8 (Manila)","GMT+8 (Bali)","GMT+7 (Jakarta)","GMT+7 (Bangkok)","GMT+7 (Hanoi)","GMT+7 (Ho Chi Minh)","GMT+5:30 (Delhi)","GMT+4 (Dubai)","GMT+3 (Doha)","GMT+3 (Istanbul)","GMT+2 (Cairo)","GMT+2 (Johannesburg)","GMT+2 (Athens)","GMT+1 (Berlin)","GMT+1 (Paris)","GMT+1 (Rome)","GMT+1 (Madrid)","GMT+1 (Zurich)","GMT+1 (Prague)","GMT+1 (Vienna)","GMT+1 (Amsterdam)","GMT+0 (London)","GMT+0 (Lisbon)","GMT-3 (Sao Paulo)","GMT-5 (New York)","GMT-5 (Toronto)","GMT-6 (Chicago)","GMT-6 (Mexico City)","GMT-8 (Los Angeles)","GMT-8 (San Francisco)","GMT-8 (Vancouver)","GMT-10 (Honolulu)","GMT+10 (Guam)","GMT+10 (Sydney)","GMT+10 (Melbourne)","GMT+12 (Auckland)"]</jsonData>
+    <jsonData id="UtcRegionLabels">["Baker Island","Pago Pago","Honolulu","Anchorage","Los Angeles","Phoenix","Guatemala City","Bogota","Caracas","Buenos Aires","Fernando de Noronha","Praia","Accra","Algiers","Cairo","Riyadh","Dubai","Karachi","Dhaka","Bangkok","Singapore","Tokyo","Port Moresby","Noumea","Suva","Apia","Kiritimati"]</jsonData>
+    <jsonData id="FracZoneLabels">["GMT-3:30 (St. John's)","GMT+3:30 (Tehran)","GMT+4:30 (Kabul)","GMT+5:30 (Delhi)","GMT+5:45 (Kathmandu)","GMT+6:30 (Yangon)","GMT+9:30 (Darwin)","GMT+10:30 (Lord Howe)"]</jsonData>
+    <jsonData id="DualZoneUtcIds">[101,102,103,104,105,106,107,108,109,130,110,111,112,113,114,115,116,131,117,132,118,133,134,119,135,120,121,122,136,123,137,124,125,126,127]</jsonData>
+    <jsonData id="AccentColorNames">["SC1. Tactical Orange","SC2. Runner Cyan","SC3. Neon Green","SC4. Racing Red","SC5. Pure White","SC6. Vintage Gold","SC7. Solar Amber","SC8. Carbon Black"]</jsonData>
+</resources>

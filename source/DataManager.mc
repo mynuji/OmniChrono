@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
+import Toybox.Application;
 import Toybox.Application.Storage;
 import Toybox.Complications;
 import Toybox.Lang;
@@ -13,60 +14,16 @@ import Toybox.Weather;
 
 class DataManager {
 
-    // 언어 코드: 0=System, 1=EN, 2=KO, 3=JA, 4=ZH, 5=ES, 6=DE, 7=FR
-    private const DOW_EN  = [ "", "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" ];
-    private const MON_EN  = [ "", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" ];
-    private const DOW_KO  = [ "", "일",  "월",  "화",  "수",  "목",  "금",  "토" ];
-    private const DOW_CJK = [ "", "日",  "月",  "火",  "水",  "木",  "金",  "土" ];
-    private const DOW_ES  = [ "", "DOM", "LUN", "MAR", "MIE", "JUE", "VIE", "SAB" ];
-    private const MON_ES  = [ "", "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC" ];
-    private const DOW_DE  = [ "", "SO",  "MO",  "DI",  "MI",  "DO",  "FR",  "SA" ];
-    private const MON_DE  = [ "", "JAN", "FEB", "MAR", "APR", "MAI", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEZ" ];
-    private const DOW_FR  = [ "", "DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM" ];
-    private const MON_FR  = [ "", "JAN", "FEV", "MAR", "AVR", "MAI", "JUN", "JUL", "AOU", "SEP", "OCT", "NOV", "DEC" ];
-
-    // 세계 주요 여행 국가/도시 시간대 테이블 (0=System/Off, 1..45)
-    private const ZONE_OFFSET_MIN = [
-        0,
-        540, 540, 540, 480, 480, 480, 480,
-        480, 480, 480, 480, 420, 420, 420, 420, 330,
-        240, 180, 180, 120, 120,
-        120, 60, 60, 60, 60, 60, 60, 60, 60, 0, 0,
-        -180, -300, -300, -360, -360, -480, -480, -480, -600,
-        600, 600, 600, 720
-    ];
-    // DST 규칙: 0=없음, 1=유럽/영국, 2=미국/캐나다, 3=호주(시드니/멜버른), 4=뉴질랜드(오클랜드)
-    private const ZONE_DST_RULE = [
-        0,
-        0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0,
-        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-        0, 2, 2, 2, 0, 2, 2, 2, 0,
-        0, 3, 3, 4
-    ];
-    private const ZONE_CODES_EN = [
-        "",
-        "SEL", "TYO", "OSA", "TPE", "HKG", "BJS", "SHA",
-        "SIN", "KUL", "MNL", "DPS", "JKT", "BKK", "HAN", "SGN", "DEL",
-        "DXB", "DOH", "IST", "CAI", "JNB",
-        "ATH", "BER", "PAR", "ROM", "MAD", "ZRH", "PRG", "VIE", "AMS", "LON", "LIS",
-        "SAO", "NYC", "YYZ", "CHI", "MEX", "LAX", "SFO", "YVR", "HNL",
-        "GUM", "SYD", "MEL", "AKL"
-    ];
-    private const ZONE_CODES_KO = [
-        "",
-        "서울", "도쿄", "오사카", "타이베이", "홍콩", "베이징", "상하이",
-        "싱가포르", "쿠알라", "마닐라", "발리", "자카르타", "방콕", "하노이", "호치민", "델리",
-        "두바이", "도하", "이스탄불", "카이로", "요하네스",
-        "아테네", "베를린", "파리", "로마", "마드리드", "취리히", "프라하", "빈", "암스텔", "런던", "리스본",
-        "상파울루", "뉴욕", "토론토", "시카고", "멕시코", "LA", "샌프란", "밴쿠버", "하와이",
-        "괌", "시드니", "멜버른", "오클랜드"
-    ];
-    // 30분/45분 단위 특수 UTC 오프셋 (zoneId 130..137)
-    private const FRAC_UTC_MIN     = [ -210, 210, 270, 330, 345, 390, 570, 630 ];
-    private const FRAC_ZONE_LABELS = [ "YYT", "THR", "KBL", "DEL", "KTM", "RGN", "DRW", "LDH" ];
     private const SUN_DAY_OFFSETS  = [ -86400, 0, 86400 ];
+    private const ZONE_CITY_COUNT  = 46; // 0=Off, 1..45=세계 주요 도시
+    private const FRAC_ZONE_COUNT  = 8;  // 130..137=분단위 UTC 오프셋
+
+    // 선택된 단일 듀얼타임 지역 스칼라 캐시 (전체 46도시 테이블 상주 제거 -> 힙 대폭 절약)
+    private var _dzMetaZoneId as Number = -1;
+    private var _dzMetaLang as Number = -1;
+    private var _dzMetaOffsetMin as Number = 0;
+    private var _dzMetaDstRule as Number = 0;
+    private var _dzMetaShortName as String = "";
 
     // 사용자 설정 캐시
     private var _languagePref as Number = 0; // 0=System
@@ -78,6 +35,7 @@ class DataManager {
     public var weeklyRunKm as Float = 0.0f;
     public var vo2Max as Number? = null;
     private var _compBodyBattery as Number? = null;
+    private var _compStress as Number? = null;
 
     // 단계별 배터리 최적화용 다중 TTL 캐시 (8Hz 스윕 시 센서/시스템/플래시 과호출 차단)
     private var _frameMoment as Time.Moment? = null;
@@ -106,12 +64,18 @@ class DataManager {
     private var _cachedBodyBattery as Number? = null;
 
     private var _lastBatRefreshSec as Number = -1;
-    private var _cachedBatteryDict as Dictionary = { :pct => 100, :connected => true };
+    private var _cachedBatteryDict as Dictionary = { :pct => 100, :connected => true, :days => null };
     private var _cachedBatteryPct as Number = 100;
 
     private var _lastHrRefreshSec as Number = -1;
     private var _cachedHrHistory as Array<Number> = [] as Array<Number>;
     public var hrHistoryVersion as Number = 0;
+
+    private var _lastStressValSec as Number = -1;
+    private var _cachedStress as Number? = null;
+    private var _lastStressHistSec as Number = -1;
+    private var _cachedStressHistory as Array<Number> = [] as Array<Number>;
+    public var stressHistoryVersion as Number = 0;
 
     private var _lastWeatherRefreshSec as Number = -1;
     private var _cachedSunEventSec as Number = -1;
@@ -121,7 +85,9 @@ class DataManager {
         :icon      => :partly,
         :sunTime   => "--:--",
         :sunAmPm   => "",
-        :isSunrise => false
+        :isSunrise => false,
+        :riseTime  => "--:--",
+        :setTime   => "--:--"
     };
     private var _lastVo2RefreshSec as Number = -1;
 
@@ -208,6 +174,26 @@ class DataManager {
         return resolved;
     }
 
+    private function lookupDowName(lang as Number, dow as Number) as String {
+        var idx = 0;
+        if (lang == 2) { idx = 1; }
+        else if (lang == 3 || lang == 4) { idx = 2; }
+        else if (lang == 5) { idx = 3; }
+        else if (lang == 6) { idx = 4; }
+        else if (lang == 7) { idx = 5; }
+        var tbl = Application.loadResource(Rez.JsonData.DowByLang) as Array<Array<String>>;
+        return tbl[idx][dow];
+    }
+
+    private function lookupMonName(lang as Number, mon as Number) as String {
+        var idx = 0;
+        if (lang == 5) { idx = 1; }
+        else if (lang == 6) { idx = 2; }
+        else if (lang == 7) { idx = 3; }
+        var tbl = Application.loadResource(Rez.JsonData.MonByLang) as Array<Array<String>>;
+        return tbl[idx][mon];
+    }
+
     // 12시 날짜 문자열 (한글: "12.6  일", 영문: "SUN 06 DEC" 등 — 일자/언어 단위 캐싱)
     function formatDateString(now as Gregorian.Info) as String {
         var dow = (now.day_of_week instanceof Number) ? (now.day_of_week as Number) : 1;
@@ -223,20 +209,10 @@ class DataManager {
             return _cachedDateStr;
         }
 
-        var result = "";
-        if (lang == 2) {
-            result = mon.format("%d") + "." + day.format("%d") + "  " + DOW_KO[dow];
-        } else if (lang == 3 || lang == 4) {
-            result = mon.format("%d") + "." + day.format("%d") + "  " + DOW_CJK[dow];
-        } else if (lang == 5) {
-            result = DOW_ES[dow] + " " + day.format("%02d") + " " + MON_ES[mon];
-        } else if (lang == 6) {
-            result = DOW_DE[dow] + " " + day.format("%02d") + " " + MON_DE[mon];
-        } else if (lang == 7) {
-            result = DOW_FR[dow] + " " + day.format("%02d") + " " + MON_FR[mon];
-        } else {
-            result = DOW_EN[dow] + " " + day.format("%02d") + " " + MON_EN[mon];
-        }
+        var dowStr = lookupDowName(lang, dow);
+        var result = (lang == 2 || lang == 3 || lang == 4)
+            ? (mon.format("%d") + "." + day.format("%d") + "  " + dowStr)
+            : (dowStr + " " + day.format("%02d") + " " + lookupMonName(lang, mon));
         _cachedDateKey = key;
         _cachedDateStr = result;
         return result;
@@ -267,25 +243,10 @@ class DataManager {
             return _cachedAodDateDict;
         }
 
-        if (lang == 2) {
-            _cachedAodDateDict[:dow] = DOW_KO[dow];
-            _cachedAodDateDict[:md]  = mon.format("%d") + "." + day.format("%d");
-        } else if (lang == 3 || lang == 4) {
-            _cachedAodDateDict[:dow] = DOW_CJK[dow];
-            _cachedAodDateDict[:md]  = mon.format("%d") + "." + day.format("%d");
-        } else if (lang == 5) {
-            _cachedAodDateDict[:dow] = DOW_ES[dow];
-            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_ES[mon];
-        } else if (lang == 6) {
-            _cachedAodDateDict[:dow] = DOW_DE[dow];
-            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_DE[mon];
-        } else if (lang == 7) {
-            _cachedAodDateDict[:dow] = DOW_FR[dow];
-            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_FR[mon];
-        } else {
-            _cachedAodDateDict[:dow] = DOW_EN[dow];
-            _cachedAodDateDict[:md]  = day.format("%02d") + " " + MON_EN[mon];
-        }
+        _cachedAodDateDict[:dow] = lookupDowName(lang, dow);
+        _cachedAodDateDict[:md]  = (lang == 2 || lang == 3 || lang == 4)
+            ? (mon.format("%d") + "." + day.format("%d"))
+            : (day.format("%02d") + " " + lookupMonName(lang, mon));
         _cachedAodDateKey = key;
         return _cachedAodDateDict;
     }
@@ -353,25 +314,50 @@ class DataManager {
         return _cachedDualDict;
     }
 
+    // 선택된 단일 듀얼타임 지역 메타데이터만 1회 로드하여 캐싱 (전체 46도시 배열 상주 제거)
+    private function ensureDualZoneMeta(zoneId as Number) as Void {
+        var lang = resolveLanguage();
+        if (_dzMetaZoneId == zoneId && _dzMetaLang == lang) {
+            return;
+        }
+        _dzMetaZoneId = zoneId;
+        _dzMetaLang = lang;
+        _dzMetaOffsetMin = 0;
+        _dzMetaDstRule = 0;
+        _dzMetaShortName = "";
+
+        if (zoneId >= 1 && zoneId < ZONE_CITY_COUNT) {
+            var offs = Application.loadResource(Rez.JsonData.ZoneOffsetMin) as Array<Number>;
+            var dsts = Application.loadResource(Rez.JsonData.ZoneDstRule) as Array<Number>;
+            var names = Application.loadResource((lang == 2) ? Rez.JsonData.ZoneCodesKo : Rez.JsonData.ZoneCodesEn) as Array<String>;
+            _dzMetaOffsetMin = offs[zoneId];
+            _dzMetaDstRule   = dsts[zoneId];
+            _dzMetaShortName = names[zoneId];
+        } else if (zoneId >= 101 && zoneId <= 127) {
+            var offsetHr = zoneId - 113;
+            _dzMetaOffsetMin = offsetHr * 60;
+            _dzMetaShortName = "GMT" + ((offsetHr >= 0) ? "+" : "") + offsetHr.format("%d");
+        } else if (zoneId >= 130 && zoneId < (130 + FRAC_ZONE_COUNT)) {
+            var fOffs = Application.loadResource(Rez.JsonData.FracUtcMin) as Array<Number>;
+            var fNames = Application.loadResource(Rez.JsonData.FracZoneCodes) as Array<String>;
+            var fi = zoneId - 130;
+            _dzMetaOffsetMin = fOffs[fi];
+            _dzMetaShortName = fNames[fi];
+        }
+    }
+
     // 선택한 듀얼 타임 지역(1..45=세계 주요 도시, 101..127=UTC-12..+14, 130..137=분단위 UTC)의 현지 시각 반환
     function getZoneGregorianForMoment(zoneId as Number, moment as Time.Moment) as Gregorian.Info {
-        // 1..45: 주요 세계 도시 (현지 표준시 기준 서머타임 자동 반영)
-        if (zoneId >= 1 && zoneId < ZONE_OFFSET_MIN.size()) {
-            var baseOffsetSec = ZONE_OFFSET_MIN[zoneId] * 60;
-            var stdLocal = Gregorian.utcInfo(new Time.Moment(moment.value() + baseOffsetSec), Time.FORMAT_SHORT);
-            var offsetSec = baseOffsetSec + computeDstOffsetSec(ZONE_DST_RULE[zoneId], stdLocal, ZONE_OFFSET_MIN[zoneId]);
-            var shifted = new Time.Moment(moment.value() + offsetSec);
-            return Gregorian.utcInfo(shifted, Time.FORMAT_SHORT);
-        }
-        // 101..127: 전 세계 정수 UTC 오프셋 (101=UTC-12, 113=UTC+0, 127=UTC+14)
-        if (zoneId >= 101 && zoneId <= 127) {
-            var offsetHr = zoneId - 113;
-            var shifted = new Time.Moment(moment.value() + (offsetHr * 3600));
-            return Gregorian.utcInfo(shifted, Time.FORMAT_SHORT);
-        }
-        // 130..137: 특수 분 단위 UTC 오프셋 (UTC-3:30, +3:30, +4:30, +5:30, +5:45, +6:30, +9:30, +10:30)
-        if (zoneId >= 130 && zoneId < (130 + FRAC_UTC_MIN.size())) {
-            var offsetSec = FRAC_UTC_MIN[zoneId - 130] * 60;
+        if ((zoneId >= 1 && zoneId < ZONE_CITY_COUNT) ||
+            (zoneId >= 101 && zoneId <= 127) ||
+            (zoneId >= 130 && zoneId < (130 + FRAC_ZONE_COUNT))) {
+            ensureDualZoneMeta(zoneId);
+            var baseOffsetSec = _dzMetaOffsetMin * 60;
+            var offsetSec = baseOffsetSec;
+            if (_dzMetaDstRule != 0) {
+                var stdLocal = Gregorian.utcInfo(new Time.Moment(moment.value() + baseOffsetSec), Time.FORMAT_SHORT);
+                offsetSec += computeDstOffsetSec(_dzMetaDstRule, stdLocal, _dzMetaOffsetMin);
+            }
             var shifted = new Time.Moment(moment.value() + offsetSec);
             return Gregorian.utcInfo(shifted, Time.FORMAT_SHORT);
         }
@@ -380,18 +366,11 @@ class DataManager {
 
     // 7:30 듀얼 타임 지역 표시명 (한글 도시명 / 영문 코드 / UTC±N)
     function getZoneShortName(zoneId as Number) as String {
-        if (zoneId >= 1 && zoneId < ZONE_CODES_EN.size()) {
-            if (resolveLanguage() == 2) {
-                return ZONE_CODES_KO[zoneId];
-            }
-            return ZONE_CODES_EN[zoneId];
-        }
-        if (zoneId >= 101 && zoneId <= 127) {
-            var offsetHr = zoneId - 113;
-            return "GMT" + ((offsetHr >= 0) ? "+" : "") + offsetHr.format("%d");
-        }
-        if (zoneId >= 130 && zoneId < (130 + FRAC_ZONE_LABELS.size())) {
-            return FRAC_ZONE_LABELS[zoneId - 130];
+        if ((zoneId >= 1 && zoneId < ZONE_CITY_COUNT) ||
+            (zoneId >= 101 && zoneId <= 127) ||
+            (zoneId >= 130 && zoneId < (130 + FRAC_ZONE_COUNT))) {
+            ensureDualZoneMeta(zoneId);
+            return _dzMetaShortName;
         }
         return "";
     }
@@ -446,6 +425,9 @@ class DataManager {
             ] as Array<Complications.Type>;
             if (Complications has :COMPLICATION_TYPE_VO2MAX_BIKE) {
                 ids.add(Complications.COMPLICATION_TYPE_VO2MAX_BIKE);
+            }
+            if (Complications has :COMPLICATION_TYPE_STRESS) {
+                ids.add(Complications.COMPLICATION_TYPE_STRESS);
             }
 
             for (var i = 0; i < ids.size(); i++) {
@@ -503,6 +485,14 @@ class DataManager {
                     if (bb > 100) { bb = 100; }
                     _compBodyBattery = bb;
                     _cachedBodyBattery = bb;
+                }
+            } else if ((Complications has :COMPLICATION_TYPE_STRESS) && type == Complications.COMPLICATION_TYPE_STRESS) {
+                if (val instanceof Number || val instanceof Float || val instanceof Long || val instanceof Double) {
+                    var sv = val.toNumber();
+                    if (sv >= 0 && sv <= 100) {
+                        _compStress = sv;
+                        _cachedStress = sv;
+                    }
                 }
             }
         } catch (ex) {
@@ -680,6 +670,80 @@ class DataManager {
         return points;
     }
 
+    // 현재 스트레스 지수 (0~100, 15초 캐싱 — Stress 슬롯 활성 시에만 호출)
+    function getCurrentStress() as Number? {
+        var nowSec = getFrameSec();
+        if (_lastStressValSec >= 0 && nowSec >= _lastStressValSec && (nowSec - _lastStressValSec) < 15) {
+            return (_cachedStress != null) ? _cachedStress : _compStress;
+        }
+        var result = _compStress;
+        var info = ActivityMonitor.getInfo();
+        if (info != null && (info has :stressScore)) {
+            var sc = info.stressScore;
+            if (sc instanceof Number && sc >= 0 && sc <= 100) {
+                result = sc;
+            }
+        }
+        if (result == null && (Toybox has :SensorHistory) && (SensorHistory has :getStressHistory)) {
+            try {
+                var iter = SensorHistory.getStressHistory({ :period => 1, :order => SensorHistory.ORDER_NEWEST_FIRST });
+                if (iter != null) {
+                    var sample = iter.next();
+                    if (sample != null) {
+                        var sd = sample.data;
+                        if (sd != null) {
+                            var sv = sd.toNumber();
+                            if (sv >= 0 && sv <= 100) {
+                                result = sv;
+                            }
+                        }
+                    }
+                }
+            } catch (ex) {
+            }
+        }
+        _cachedStress = result;
+        _lastStressValSec = nowSec;
+        return result;
+    }
+
+    // 최근 스트레스 이력 (24포인트 추이 그래프용, 180초 캐싱 / 빈 이력 30초 백오프)
+    function getStressHistoryPoints(maxPoints as Number) as Array<Number> {
+        var nowSec = getFrameSec();
+        var historyTtl = (_cachedStressHistory.size() > 0) ? 180 : 30;
+        if (_lastStressHistSec >= 0 && nowSec >= _lastStressHistSec && (nowSec - _lastStressHistSec) < historyTtl) {
+            return _cachedStressHistory;
+        }
+
+        var points = [] as Array<Number>;
+        if ((Toybox has :SensorHistory) && (SensorHistory has :getStressHistory)) {
+            try {
+                var iter = SensorHistory.getStressHistory({
+                    :period => maxPoints,
+                    :order => SensorHistory.ORDER_OLDEST_FIRST
+                });
+                if (iter != null) {
+                    var sample = iter.next();
+                    while (sample != null) {
+                        var d = sample.data;
+                        if (d != null) {
+                            var v = d.toNumber();
+                            if (v >= 0 && v <= 100) {
+                                points.add(v);
+                            }
+                        }
+                        sample = iter.next();
+                    }
+                }
+            } catch (ex) {
+            }
+        }
+        _lastStressHistSec = nowSec;
+        _cachedStressHistory = points;
+        stressHistoryVersion++;
+        return points;
+    }
+
     // 걸음 수 및 목표 (1초 통합 스냅샷 + 캐시 딕셔너리 재사용)
     function getStepsInfo() as Dictionary {
         refreshActivitySnapshot();
@@ -704,6 +768,8 @@ class DataManager {
         var sunTimeStr = "--:--";
         var sunAmPmStr = "";
         var isSunrise = false;
+        var riseTimeStr = "--:--";
+        var setTimeStr = "--:--";
 
         if (Toybox has :Weather) {
             var cond = null;
@@ -733,16 +799,26 @@ class DataManager {
                 var bestSec = -1;
                 var bestMoment = null;
                 var bestIsSunrise = false;
+                var bestRiseSec = -1;
+                var bestRiseMoment = null;
+                var bestSetSec = -1;
+                var bestSetMoment = null;
                 for (var i = 0; i < SUN_DAY_OFFSETS.size(); i++) {
                     var probe = new Time.Moment(nowSec + SUN_DAY_OFFSETS[i]);
                     try {
                         var sr = Weather.getSunrise(pos, probe);
                         if (sr != null) {
                             var srSec = sr.value();
-                            if (srSec > nowSec && (bestSec < 0 || srSec < bestSec)) {
-                                bestSec = srSec;
-                                bestMoment = sr;
-                                bestIsSunrise = true;
+                            if (srSec > nowSec) {
+                                if (bestSec < 0 || srSec < bestSec) {
+                                    bestSec = srSec;
+                                    bestMoment = sr;
+                                    bestIsSunrise = true;
+                                }
+                                if (bestRiseSec < 0 || srSec < bestRiseSec) {
+                                    bestRiseSec = srSec;
+                                    bestRiseMoment = sr;
+                                }
                             }
                         }
                     } catch (srEx) {
@@ -751,10 +827,16 @@ class DataManager {
                         var ss = Weather.getSunset(pos, probe);
                         if (ss != null) {
                             var ssSec = ss.value();
-                            if (ssSec > nowSec && (bestSec < 0 || ssSec < bestSec)) {
-                                bestSec = ssSec;
-                                bestMoment = ss;
-                                bestIsSunrise = false;
+                            if (ssSec > nowSec) {
+                                if (bestSec < 0 || ssSec < bestSec) {
+                                    bestSec = ssSec;
+                                    bestMoment = ss;
+                                    bestIsSunrise = false;
+                                }
+                                if (bestSetSec < 0 || ssSec < bestSetSec) {
+                                    bestSetSec = ssSec;
+                                    bestSetMoment = ss;
+                                }
                             }
                         }
                     } catch (ssEx) {
@@ -771,6 +853,18 @@ class DataManager {
                 } else {
                     _cachedSunEventSec = -1;
                 }
+                if (bestRiseMoment != null) {
+                    var rt = Gregorian.info(bestRiseMoment, Time.FORMAT_SHORT);
+                    var rf = formatDigitalTime(rt.hour, rt.min);
+                    var rAp = rf[:ampm] as String;
+                    riseTimeStr = (rAp.length() > 0) ? ((rf[:time] as String) + " " + rAp) : (rf[:time] as String);
+                }
+                if (bestSetMoment != null) {
+                    var st2 = Gregorian.info(bestSetMoment, Time.FORMAT_SHORT);
+                    var sf2 = formatDigitalTime(st2.hour, st2.min);
+                    var sAp = sf2[:ampm] as String;
+                    setTimeStr = (sAp.length() > 0) ? ((sf2[:time] as String) + " " + sAp) : (sf2[:time] as String);
+                }
             }
         }
 
@@ -781,6 +875,8 @@ class DataManager {
         _cachedWeatherDict[:sunTime]   = sunTimeStr;
         _cachedWeatherDict[:sunAmPm]   = sunAmPmStr;
         _cachedWeatherDict[:isSunrise] = isSunrise;
+        _cachedWeatherDict[:riseTime]  = riseTimeStr;
+        _cachedWeatherDict[:setTime]   = setTimeStr;
         return _cachedWeatherDict;
     }
 
@@ -951,11 +1047,20 @@ class DataManager {
             return _cachedBatteryDict;
         }
         var pct = _cachedBatteryPct;
+        var days = null;
         var stats = System.getSystemStats();
-        if (stats != null && stats.battery != null) {
-            pct = stats.battery.toNumber();
-            if (pct < 0) { pct = 0; }
-            if (pct > 100) { pct = 100; }
+        if (stats != null) {
+            if (stats.battery != null) {
+                pct = stats.battery.toNumber();
+                if (pct < 0) { pct = 0; }
+                if (pct > 100) { pct = 100; }
+            }
+            if ((stats has :batteryInDays) && stats.batteryInDays != null) {
+                var bd = stats.batteryInDays.toNumber();
+                if (bd >= 0 && bd <= 999) {
+                    days = bd;
+                }
+            }
         }
         var ds = System.getDeviceSettings();
         var connected = (ds != null && (ds has :phoneConnected)) ? ds.phoneConnected : true;
@@ -963,6 +1068,7 @@ class DataManager {
         _lastBatRefreshSec = nowSec;
         _cachedBatteryDict[:pct]       = pct;
         _cachedBatteryDict[:connected] = connected;
+        _cachedBatteryDict[:days]      = days;
         return _cachedBatteryDict;
     }
 

@@ -18,9 +18,14 @@
     <property id="HandColor" type="number">0</property>          <!-- 0=Auto Contrast .. 9=Racing Red -->
     <property id="SecondStyle" type="number">0</property>        <!-- 0=Classic Needle .. 5=Dual-Tone Racing -->
     <property id="AodStyle" type="number">4</property>           <!-- 0=A1 Dress Minimal .. 4=A5 Tactical Radar (Default) -->
+    <property id="TopArcMode" type="number">1</property>         <!-- 0=Off, 1=Weekly Run (Default), 2=Daily Steps, 3=Watch Battery, 4=Body Battery -->
+    <property id="Sub9Data" type="number">1</property>           <!-- 0=Off, 1=Body Battery (Default), 2=Watch Battery, 3=Stress Graph, 4=Steps, 5=Weekly Run -->
+    <property id="Sub3Data" type="number">1</property>           <!-- 0=Off, 1=HR+VO2 (Default), 2=Stress Graph, 3=Body Battery, 4=Watch Battery -->
+    <property id="Sub6Data" type="number">1</property>           <!-- 0=Off, 1=Steps+Sun (Default), 2=Watch Battery+Sun, 3=Body Battery+Sun, 4=Sun Only -->
+    <property id="CornerRightMode" type="number">1</property>    <!-- 0=Off, 1=Battery+BT (Default), 2=BT Disconnect Only -->
     <property id="WeeklyGoalKm" type="number">40</property>
     <property id="StepGoal" type="number">10000</property>
     <property id="DevName" type="string">myjunu@naver.com</property>
-    <property id="AppVersion" type="string">1.1.1</property>
+    <property id="AppVersion" type="string">1.2.0</property>
     <property id="DevWebsite" type="string">https://github.com/mynuji/OmniChrono</property>
 </properties>

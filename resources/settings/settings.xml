@@ -124,6 +124,52 @@
         </settingConfig>
     </setting>
 
+    <!-- Data Slots / 데이터 슬롯 (v1.2.0) -->
+    <setting propertyKey="@Properties.TopArcMode" title="@Strings.TopArcModeTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.TopArcWeekly</listEntry>
+            <listEntry value="2">@Strings.TopArcSteps</listEntry>
+            <listEntry value="3">@Strings.TopArcBattery</listEntry>
+            <listEntry value="4">@Strings.TopArcBodyBatt</listEntry>
+            <listEntry value="0">@Strings.SlotOff</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Sub9Data" title="@Strings.Sub9DataTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.SubBodyBatt</listEntry>
+            <listEntry value="2">@Strings.SubWatchBatt</listEntry>
+            <listEntry value="3">@Strings.SubStressGraph</listEntry>
+            <listEntry value="4">@Strings.SubSteps</listEntry>
+            <listEntry value="5">@Strings.SubWeekly</listEntry>
+            <listEntry value="0">@Strings.SlotOff</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Sub3Data" title="@Strings.Sub3DataTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.SubHrVo2</listEntry>
+            <listEntry value="2">@Strings.SubStressGraph</listEntry>
+            <listEntry value="3">@Strings.SubBodyBatt</listEntry>
+            <listEntry value="4">@Strings.SubWatchBatt</listEntry>
+            <listEntry value="0">@Strings.SlotOff</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Sub6Data" title="@Strings.Sub6DataTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.Sub6StepsSun</listEntry>
+            <listEntry value="2">@Strings.Sub6BattSun</listEntry>
+            <listEntry value="3">@Strings.Sub6BbSun</listEntry>
+            <listEntry value="4">@Strings.Sub6SunOnly</listEntry>
+            <listEntry value="0">@Strings.SlotOff</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.CornerRightMode" title="@Strings.CornerRightModeTitle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.CornerBatBt</listEntry>
+            <listEntry value="2">@Strings.CornerBtOnly</listEntry>
+            <listEntry value="0">@Strings.SlotOff</listEntry>
+        </settingConfig>
+    </setting>
+
     <!-- Design & Colors / 디자인 · 색상 (v1.1.0) -->
     <setting propertyKey="@Properties.DesignPreset" title="@Strings.DesignPresetTitle">
         <settingConfig type="list">

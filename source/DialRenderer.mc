@@ -43,7 +43,10 @@ class DialRenderer {
         accentColor as Number,
         fontSmall as Graphics.FontType,
         fontMicro as Graphics.FontType,
-        hasAntiAlias as Boolean
+        hasAntiAlias as Boolean,
+        sub9Track as Number,
+        sub3Track as Number,
+        sub6Track as Number
     ) as Void {
         if (hasAntiAlias) {
             dc.setAntiAlias(true);
@@ -69,35 +72,54 @@ class DialRenderer {
         // 2. 시간·분 표시 눈금 / 숫자 디자인 (I1..I8)
         drawIndices(dc, cx, cy, r, indexStyle, idxHex, accentColor, isLight, fontSmall, fontMicro);
 
-        // 3. 9시·3시·6시 서브다이얼 배경 + 커스텀 테두리 + 트랙 베이스
+        // 3. 9시·3시·6시 서브다이얼 배경 + 커스텀 테두리 + 슬롯별 트랙 베이스 (0=숨김, 1=270°, 2=120°, 3=220°, 4=링만)
         var trackBgCol = isLight ? 0xB4BFCC : 0x222832;
         var innerBevelCol = isLight ? 0xC4CDD8 : 0x1A2028;
 
-        drawSubdialBase(dc, sub9X, sub9Y, subR, subBgHex, ringHex, innerBevelCol);
-        drawSubdialBase(dc, sub3X, sub3Y, subR, subBgHex, ringHex, innerBevelCol);
-        drawSubdialBase(dc, sub6X, sub6Y, subR, subBgHex, ringHex, innerBevelCol);
+        drawSubdialSlotBase(dc, sub9X, sub9Y, subR, subBgHex, ringHex, innerBevelCol, trackBgCol, sub9Track);
+        drawSubdialSlotBase(dc, sub3X, sub3Y, subR, subBgHex, ringHex, innerBevelCol, trackBgCol, sub3Track);
+        drawSubdialSlotBase(dc, sub6X, sub6Y, subR, subBgHex, ringHex, innerBevelCol, trackBgCol, sub6Track);
+        dc.setPenWidth(1);
+    }
 
-        // 9시 바디배터리 270° 베이스 트랙 (225° -> 315° 시계방향)
-        var t9R = (subR * 0.815f).toNumber();
-        var t9W = (subR * 0.060f).toNumber();
-        if (t9W < 2) { t9W = 2; }
-        dc.setColor(trackBgCol, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(t9W);
-        dc.drawArc(sub9X, sub9Y, t9R, Graphics.ARC_CLOCKWISE, 225, 315);
-
-        // 3시 VO2 MAX 120° 베이스 트랙 (150° -> 30° 시계방향)
-        var t3R = (subR * 0.819f).toNumber();
-        var t3W = (subR * 0.052f).toNumber();
-        if (t3W < 2) { t3W = 2; }
-        dc.setPenWidth(t3W);
-        dc.drawArc(sub3X, sub3Y, t3R, Graphics.ARC_CLOCKWISE, 150, 30);
-
-        // 6시 걸음 수 220° 베이스 트랙 (200° -> 340° 시계방향)
-        var t6R = (subR * 0.805f).toNumber();
-        var t6W = (subR * 0.048f).toNumber();
-        if (t6W < 2) { t6W = 2; }
-        dc.setPenWidth(t6W);
-        dc.drawArc(sub6X, sub6Y, t6R, Graphics.ARC_CLOCKWISE, 200, 340);
+    private static function drawSubdialSlotBase(
+        dc as Dc,
+        sx as Number,
+        sy as Number,
+        subR as Number,
+        bgHex as Number,
+        ringHex as Number,
+        innerBevelHex as Number,
+        trackBgHex as Number,
+        trackType as Number
+    ) as Void {
+        if (trackType <= 0) {
+            return;
+        }
+        drawSubdialBase(dc, sx, sy, subR, bgHex, ringHex, innerBevelHex);
+        if (trackType == 4) {
+            return;
+        }
+        dc.setColor(trackBgHex, Graphics.COLOR_TRANSPARENT);
+        if (trackType == 1) {
+            var tR = (subR * 0.815f).toNumber();
+            var tW = (subR * 0.060f).toNumber();
+            if (tW < 2) { tW = 2; }
+            dc.setPenWidth(tW);
+            dc.drawArc(sx, sy, tR, Graphics.ARC_CLOCKWISE, 225, 315);
+        } else if (trackType == 2) {
+            var tR2 = (subR * 0.819f).toNumber();
+            var tW2 = (subR * 0.052f).toNumber();
+            if (tW2 < 2) { tW2 = 2; }
+            dc.setPenWidth(tW2);
+            dc.drawArc(sx, sy, tR2, Graphics.ARC_CLOCKWISE, 150, 30);
+        } else if (trackType == 3) {
+            var tR3 = (subR * 0.805f).toNumber();
+            var tW3 = (subR * 0.048f).toNumber();
+            if (tW3 < 2) { tW3 = 2; }
+            dc.setPenWidth(tW3);
+            dc.drawArc(sx, sy, tR3, Graphics.ARC_CLOCKWISE, 200, 340);
+        }
         dc.setPenWidth(1);
     }
 

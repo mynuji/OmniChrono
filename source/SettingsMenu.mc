@@ -4,94 +4,16 @@ import Toybox.Application.Storage;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+(:iconMenu)
 class SettingsMenu extends WatchUi.Menu2 {
 
     private static const LAST_MENU_STORAGE_KEY = "SettingsLastMenu";
     private static const LEGACY_CYAN_COLOR = 48895; // 0x00BEFF (이전 settings.xml 오타 호환)
+    private static const ZONE_CITY_COUNT = 46;
 
-    public static const LANG_NAMES = [
-        "System", "English", "한국어", "日本語", "中文", "Español", "Deutsch", "Français"
-    ];
-    public static const ZONE_LABELS = [
-        "",
-        "GMT+9 (Seoul)",
-        "GMT+9 (Tokyo)",
-        "GMT+9 (Osaka)",
-        "GMT+8 (Taipei)",
-        "GMT+8 (Hong Kong)",
-        "GMT+8 (Beijing)",
-        "GMT+8 (Shanghai)",
-        "GMT+8 (Singapore)",
-        "GMT+8 (Kuala Lumpur)",
-        "GMT+8 (Manila)",
-        "GMT+8 (Bali)",
-        "GMT+7 (Jakarta)",
-        "GMT+7 (Bangkok)",
-        "GMT+7 (Hanoi)",
-        "GMT+7 (Ho Chi Minh)",
-        "GMT+5:30 (Delhi)",
-        "GMT+4 (Dubai)",
-        "GMT+3 (Doha)",
-        "GMT+3 (Istanbul)",
-        "GMT+2 (Cairo)",
-        "GMT+2 (Johannesburg)",
-        "GMT+2 (Athens)",
-        "GMT+1 (Berlin)",
-        "GMT+1 (Paris)",
-        "GMT+1 (Rome)",
-        "GMT+1 (Madrid)",
-        "GMT+1 (Zurich)",
-        "GMT+1 (Prague)",
-        "GMT+1 (Vienna)",
-        "GMT+1 (Amsterdam)",
-        "GMT+0 (London)",
-        "GMT+0 (Lisbon)",
-        "GMT-3 (Sao Paulo)",
-        "GMT-5 (New York)",
-        "GMT-5 (Toronto)",
-        "GMT-6 (Chicago)",
-        "GMT-6 (Mexico City)",
-        "GMT-8 (Los Angeles)",
-        "GMT-8 (San Francisco)",
-        "GMT-8 (Vancouver)",
-        "GMT-10 (Honolulu)",
-        "GMT+10 (Guam)",
-        "GMT+10 (Sydney)",
-        "GMT+10 (Melbourne)",
-        "GMT+12 (Auckland)"
-    ];
-    public static const UTC_REGION_LABELS = [
-        "Baker Island", "Pago Pago", "Honolulu", "Anchorage", "Los Angeles",
-        "Phoenix", "Guatemala City", "Bogota", "Caracas", "Buenos Aires",
-        "Fernando de Noronha", "Praia", "Accra", "Algiers", "Cairo",
-        "Riyadh", "Dubai", "Karachi", "Dhaka", "Bangkok",
-        "Singapore", "Tokyo", "Port Moresby", "Noumea", "Suva",
-        "Apia", "Kiritimati"
-    ];
-    public static const FRAC_ZONE_LABELS = [
-        "GMT-3:30 (St. John's)", "GMT+3:30 (Tehran)", "GMT+4:30 (Kabul)", "GMT+5:30 (Delhi)",
-        "GMT+5:45 (Kathmandu)", "GMT+6:30 (Yangon)", "GMT+9:30 (Darwin)", "GMT+10:30 (Lord Howe)"
-    ];
-    // settings.xml과 동일한 UTC 오프셋 순열
-    public static const DUAL_ZONE_UTC_IDS = [
-        101, 102, 103, 104, 105, 106, 107, 108, 109, 130,
-        110, 111, 112, 113, 114, 115, 116, 131, 117, 132,
-        118, 133, 134, 119, 135, 120, 121, 122, 136, 123,
-        137, 124, 125, 126, 127
-    ];
     public static const ACCENT_COLORS = [
         0xFF6600, 0x00BFFF, 0x00FF66, 0xFF3333, 0xFFFFFF, 0xD8B264, 0xFFB800, 0x14181F
-    ];
-    public static const ACCENT_COLOR_NAMES = [
-        "SC1. Tactical Orange", "SC2. Runner Cyan", "SC3. Neon Green", "SC4. Racing Red",
-        "SC5. Pure White", "SC6. Vintage Gold", "SC7. Solar Amber", "SC8. Carbon Black"
-    ];
-    public static const WEEKLY_GOALS = [
-        10, 20, 30, 40, 50, 60, 80, 100
-    ];
-    public static const STEP_GOALS = [
-        5000, 8000, 10000, 12000, 15000, 20000
-    ];
+    ] as Array<Number>;
 
     function initialize() {
         Menu2.initialize({ :title => "OmniChrono Settings" });
@@ -105,7 +27,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         }
 
         // 1~5. 기본 설정
-        addItem(new WatchUi.MenuItem("Language", getLanguageName(), :language, null));
+        addItem(new WatchUi.MenuItem("Language", getListName("Language", Rez.JsonData.LangNames, 0), :language, null));
         addItem(new WatchUi.MenuItem("Time Format", getTimeFormatName(), :timeFormat, null));
         addItem(new WatchUi.MenuItem("Temperature Unit", getTempUnitName(), :tempUnit, null));
         addItem(new WatchUi.MenuItem("Second Hand Movement", getSecondModeName(), :secondMode, null));
@@ -115,21 +37,29 @@ class SettingsMenu extends WatchUi.Menu2 {
         addItem(new WatchUi.MenuItem("--- World Time ---", null, :divTravel, null));
         addItem(new WatchUi.MenuItem("Dual Time Region", getDualZoneLabel(), :dualZone, null));
 
-        // 구분줄 — 디자인 & 색상 (v1.1.0, 경량 벡터 스와치·아이콘 적용 / 모노크롬 64KB 모델은 텍스트 폴백)
+        // 구분줄 — 데이터 슬롯 (v1.2.0)
+        addItem(new WatchUi.MenuItem("--- Data Slots ---", null, :divData, null));
+        addItem(new WatchUi.MenuItem("12h Top Arc", getListName("TopArcMode", Rez.JsonData.TopArcNames, 1), :topArcMode, null));
+        addItem(new WatchUi.MenuItem("9h Subdial", getListName("Sub9Data", Rez.JsonData.Sub9DataNames, 1), :sub9Data, null));
+        addItem(new WatchUi.MenuItem("3h Subdial", getListName("Sub3Data", Rez.JsonData.Sub3DataNames, 1), :sub3Data, null));
+        addItem(new WatchUi.MenuItem("6h Subdial", getListName("Sub6Data", Rez.JsonData.Sub6DataNames, 1), :sub6Data, null));
+        addItem(new WatchUi.MenuItem("4:30 Corner", getListName("CornerRightMode", Rez.JsonData.CornerRightNames, 1), :cornerRightMode, null));
+
+        // 구분줄 — 디자인 & 색상 (v1.1.0, 경량 벡터 스와치·아이콘 적용)
         addItem(new WatchUi.MenuItem("--- Dial & Hands ---", null, :divDesign, null));
-        addDesignItem("Theme Preset", getDesignPresetName(), :designPreset, "DesignPreset");
-        addDesignItem("Dial Background", getDialColorName(), :dialColor, "DialColor");
-        addDesignItem("Index Style", getIndexStyleName(), :indexStyle, "IndexStyle");
+        addDesignItem("Theme Preset", getListName("DesignPreset", Rez.JsonData.PresetNames, 0), :designPreset, "DesignPreset");
+        addDesignItem("Dial Background", getListName("DialColor", Rez.JsonData.DialNames, 0), :dialColor, "DialColor");
+        addDesignItem("Index Style", getListName("IndexStyle", Rez.JsonData.IndexStyleNames, 0), :indexStyle, "IndexStyle");
         addDesignItem("Index Color", getIndexColorName(), :indexColor, "IndexColor");
-        addDesignItem("Subdial Border", getSubRingColorName(), :subRingColor, "SubdialRingColor");
-        addDesignItem("Top Text Color", getTextColorName("TopTextColor"), :topTextColor, "TopTextColor");
-        addDesignItem("Subdial Text Color", getTextColorName("SubTextColor"), :subTextColor, "SubTextColor");
-        addDesignItem("Bottom Text Color", getTextColorName("CornerTextColor"), :cornerTextColor, "CornerTextColor");
-        addDesignItem("Hour & Min Hands", getHandStyleName(), :handStyle, "HandStyle");
-        addDesignItem("Hand Color", getHandColorName(), :handColor, "HandColor");
-        addDesignItem("Second Hand Style", getSecondStyleName(), :secondStyle, "SecondStyle");
+        addDesignItem("Subdial Border", getListName("SubdialRingColor", Rez.JsonData.SubRingNames, 0), :subRingColor, "SubdialRingColor");
+        addDesignItem("Top Text Color", getListName("TopTextColor", Rez.JsonData.TextColorNames, 0), :topTextColor, "TopTextColor");
+        addDesignItem("Subdial Text Color", getListName("SubTextColor", Rez.JsonData.TextColorNames, 0), :subTextColor, "SubTextColor");
+        addDesignItem("Bottom Text Color", getListName("CornerTextColor", Rez.JsonData.TextColorNames, 0), :cornerTextColor, "CornerTextColor");
+        addDesignItem("Hour & Min Hands", getListName("HandStyle", Rez.JsonData.HandStyleNames, 0), :handStyle, "HandStyle");
+        addDesignItem("Hand Color", getListName("HandColor", Rez.JsonData.HandColorNames, 0), :handColor, "HandColor");
+        addDesignItem("Second Hand Style", getListName("SecondStyle", Rez.JsonData.SecondStyleNames, 0), :secondStyle, "SecondStyle");
         addDesignItem("Second Hand Color", getColorName(), :accentColor, "AccentColor");
-        addDesignItem("AOD Style", getAodStyleName(), :aodStyle, "AodStyle");
+        addDesignItem("AOD Style", getListName("AodStyle", Rez.JsonData.AodStyleNames, 4), :aodStyle, "AodStyle");
 
         // 구분줄 — 목표
         addItem(new WatchUi.MenuItem("--- Goals ---", null, :divGoals, null));
@@ -192,6 +122,11 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (id == :secondMode) { return "secondMode"; }
         if (id == :showSeconds) { return "showSeconds"; }
         if (id == :dualZone) { return "dualZone"; }
+        if (id == :topArcMode) { return "topArcMode"; }
+        if (id == :sub9Data) { return "sub9Data"; }
+        if (id == :sub3Data) { return "sub3Data"; }
+        if (id == :sub6Data) { return "sub6Data"; }
+        if (id == :cornerRightMode) { return "cornerRightMode"; }
         if (id == :designPreset) { return "designPreset"; }
         if (id == :dialColor) { return "dialColor"; }
         if (id == :indexStyle) { return "indexStyle"; }
@@ -217,6 +152,11 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (key.equals("secondMode")) { return :secondMode; }
         if (key.equals("showSeconds")) { return :showSeconds; }
         if (key.equals("dualZone")) { return :dualZone; }
+        if (key.equals("topArcMode")) { return :topArcMode; }
+        if (key.equals("sub9Data")) { return :sub9Data; }
+        if (key.equals("sub3Data")) { return :sub3Data; }
+        if (key.equals("sub6Data")) { return :sub6Data; }
+        if (key.equals("cornerRightMode")) { return :cornerRightMode; }
         if (key.equals("designPreset")) { return :designPreset; }
         if (key.equals("dialColor")) { return :dialColor; }
         if (key.equals("indexStyle")) { return :indexStyle; }
@@ -237,7 +177,7 @@ class SettingsMenu extends WatchUi.Menu2 {
 
     public static function normalizeDualZone(v as Object?) as Number {
         if (v instanceof Number) {
-            if (v == 0 || (v >= 1 && v < ZONE_LABELS.size()) || (v >= 101 && v <= 127) || (v >= 130 && v <= 137)) {
+            if (v == 0 || (v >= 1 && v < ZONE_CITY_COUNT) || (v >= 101 && v <= 127) || (v >= 130 && v <= 137)) {
                 return v;
             }
         }
@@ -262,74 +202,56 @@ class SettingsMenu extends WatchUi.Menu2 {
 
     public static function formatZoneMenuLabel(zoneId as Number) as String {
         if (zoneId == 0) { return "Off"; }
-        if (zoneId >= 1 && zoneId < ZONE_LABELS.size()) {
-            return ZONE_LABELS[zoneId];
+        if (zoneId >= 1 && zoneId < ZONE_CITY_COUNT) {
+            var zLabels = ThemeConfig.loadNameList(Rez.JsonData.ZoneLabels);
+            return zLabels[zoneId];
         }
         if (zoneId >= 101 && zoneId <= 127) {
             var hr = zoneId - 113;
-            var regionName = UTC_REGION_LABELS[hr + 12];
-            return "GMT" + ((hr >= 0) ? "+" : "") + hr.format("%d") + " (" + regionName + ")";
+            var regions = ThemeConfig.loadNameList(Rez.JsonData.UtcRegionLabels);
+            return "GMT" + ((hr >= 0) ? "+" : "") + hr.format("%d") + " (" + regions[hr + 12] + ")";
         }
-        if (zoneId >= 130 && zoneId <= 137) { return FRAC_ZONE_LABELS[zoneId - 130]; }
+        if (zoneId >= 130 && zoneId <= 137) {
+            var fLabels = ThemeConfig.loadNameList(Rez.JsonData.FracZoneLabels);
+            return fLabels[zoneId - 130];
+        }
         return "Off";
-    }
-
-    private function getLanguageName() as String {
-        var v = Properties.getValue("Language");
-        if (v instanceof Number && v >= 0 && v < LANG_NAMES.size()) {
-            return LANG_NAMES[v];
-        }
-        return LANG_NAMES[0];
     }
 
     private function getTimeFormatName() as String {
         var v = Properties.getValue("TimeFormat");
-        if (v instanceof Number && v == 1) {
-            return "12-Hour (12h)";
-        }
-        return "24-Hour (24h)";
+        return (v instanceof Number && v == 1) ? "12-Hour (12h)" : "24-Hour (24h)";
     }
 
     private function getTempUnitName() as String {
         var v = Properties.getValue("TempUnit");
-        if (v instanceof Number && v == 1) {
-            return "Fahrenheit (°F)";
-        }
-        return "Celsius (°C)";
+        return (v instanceof Number && v == 1) ? "Fahrenheit (°F)" : "Celsius (°C)";
     }
 
     private function getWeeklyGoalName() as String {
         var v = Properties.getValue("WeeklyGoalKm");
-        if (v instanceof Number && v > 0) {
-            return v.format("%d") + " km";
-        }
-        return "40 km";
+        return (v instanceof Number && v > 0) ? (v.format("%d") + " km") : "40 km";
     }
 
     private function getStepGoalName() as String {
         var v = Properties.getValue("StepGoal");
-        if (v instanceof Number && v > 0) {
-            return v.format("%d");
-        }
-        return "10000";
+        return (v instanceof Number && v > 0) ? v.format("%d") : "10000";
     }
 
     private function getSecondModeName() as String {
         var v = Properties.getValue("SecondMode");
-        if (v instanceof Number && v == 0) {
-            return "1 sec (Tick)";
-        }
-        return "Smooth Sweep (8Hz)";
+        return (v instanceof Number && v == 0) ? "1 sec (Tick)" : "Smooth Sweep (8Hz)";
     }
 
     private function getColorName() as String {
         var c = normalizeAccentColor(Properties.getValue("AccentColor"));
+        var names = ThemeConfig.loadNameList(Rez.JsonData.AccentColorNames);
         for (var i = 0; i < ACCENT_COLORS.size(); i++) {
             if (ACCENT_COLORS[i] == c) {
-                return ACCENT_COLOR_NAMES[i];
+                return names[i];
             }
         }
-        return ACCENT_COLOR_NAMES[0];
+        return names[0];
     }
 
     private static function safeProp(key as String) as Object? {
@@ -340,86 +262,38 @@ class SettingsMenu extends WatchUi.Menu2 {
         }
     }
 
-    public static function getDesignPresetName() as String {
-        var id = ThemeConfig.clampId(safeProp("DesignPreset"), ThemeConfig.PRESET_NAMES.size(), 0);
-        return ThemeConfig.PRESET_NAMES[id];
-    }
-
-    public static function getDialColorName() as String {
-        var id = ThemeConfig.clampId(safeProp("DialColor"), ThemeConfig.DIAL_NAMES.size(), 0);
-        return ThemeConfig.DIAL_NAMES[id];
-    }
-
-    public static function getIndexStyleName() as String {
-        var id = ThemeConfig.clampId(safeProp("IndexStyle"), ThemeConfig.INDEX_STYLE_NAMES.size(), 0);
-        return ThemeConfig.INDEX_STYLE_NAMES[id];
+    public static function getListName(propKey as String, resId as Lang.ResourceId, fallback as Number) as String {
+        var names = ThemeConfig.loadNameList(resId);
+        var id = ThemeConfig.clampId(safeProp(propKey), names.size(), fallback);
+        return names[id];
     }
 
     public static function getIndexColorName() as String {
         var dialId = ThemeConfig.clampId(safeProp("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
-        var raw = ThemeConfig.clampId(safeProp("IndexColor"), ThemeConfig.INDEX_COLOR_NAMES.size(), 1);
+        var names = ThemeConfig.loadNameList(Rez.JsonData.IndexColorNames);
+        var raw = ThemeConfig.clampId(safeProp("IndexColor"), names.size(), 1);
         var safe = ThemeConfig.resolveSafeIndexColor(dialId, raw);
-        return ThemeConfig.INDEX_COLOR_NAMES[safe];
+        return names[safe];
     }
 
-    public static function getSubRingColorName() as String {
-        var id = ThemeConfig.clampId(safeProp("SubdialRingColor"), ThemeConfig.SUBDIAL_RING_NAMES.size(), 0);
-        return ThemeConfig.SUBDIAL_RING_NAMES[id];
-    }
-
-    public static function getTextColorName(propKey as String) as String {
-        var id = ThemeConfig.clampId(safeProp(propKey), ThemeConfig.TEXT_COLOR_NAMES.size(), 0);
-        return ThemeConfig.TEXT_COLOR_NAMES[id];
-    }
-
-    public static function getHandStyleName() as String {
-        var id = ThemeConfig.clampId(safeProp("HandStyle"), ThemeConfig.HAND_STYLE_NAMES.size(), 0);
-        return ThemeConfig.HAND_STYLE_NAMES[id];
-    }
-
-    public static function getHandColorName() as String {
-        var id = ThemeConfig.clampId(safeProp("HandColor"), ThemeConfig.HAND_COLOR_NAMES.size(), 0);
-        return ThemeConfig.HAND_COLOR_NAMES[id];
-    }
-
-    public static function getSecondStyleName() as String {
-        var id = ThemeConfig.clampId(safeProp("SecondStyle"), ThemeConfig.SECOND_STYLE_NAMES.size(), 0);
-        return ThemeConfig.SECOND_STYLE_NAMES[id];
-    }
-
-    public static function getAodStyleName() as String {
-        var id = ThemeConfig.clampId(safeProp("AodStyle"), ThemeConfig.AOD_STYLE_NAMES.size(), 4);
-        return ThemeConfig.AOD_STYLE_NAMES[id];
-    }
-
-    (:iconMenu)
     private function addDesignItem(label as String, subLabel as String, id as Symbol, propKey as String) as Void {
         addItem(new WatchUi.IconMenuItem(label, subLabel, id, makeIconForKey(propKey), null));
     }
 
-    (:noIconMenu)
-    private function addDesignItem(label as String, subLabel as String, id as Symbol, propKey as String) as Void {
-        addItem(new WatchUi.MenuItem(label, subLabel, id, null));
-    }
-
-    (:iconMenu)
     public static function makeIconForKey(propKey as String) as WatchUi.Drawable {
         if (propKey.equals("DesignPreset")) {
-            var pId = ThemeConfig.clampId(safeProp("DesignPreset"), ThemeConfig.PRESET_NAMES.size(), 0);
-            return new PresetSwatchDrawable(pId);
+            return new PresetSwatchDrawable(ThemeConfig.clampId(safeProp("DesignPreset"), ThemeConfig.PRESET_COUNT, 0));
         }
         if (propKey.equals("DialColor")) {
             var dId = ThemeConfig.clampId(safeProp("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
             return new ColorSwatchDrawable(:solid, ThemeConfig.getDialHex(dId), 0);
         }
         if (propKey.equals("IndexStyle")) {
-            var isId = ThemeConfig.clampId(safeProp("IndexStyle"), ThemeConfig.INDEX_STYLE_NAMES.size(), 0);
-            return new DesignGlyphDrawable(:index, isId);
+            return new DesignGlyphDrawable(:index, ThemeConfig.clampId(safeProp("IndexStyle"), ThemeConfig.INDEX_STYLE_COUNT, 0));
         }
         if (propKey.equals("IndexColor")) {
             var dId2 = ThemeConfig.clampId(safeProp("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
-            var rawI = ThemeConfig.clampId(safeProp("IndexColor"), ThemeConfig.INDEX_COLOR_HEX.size(), 1);
-            var safeI = ThemeConfig.resolveSafeIndexColor(dId2, rawI);
+            var safeI = ThemeConfig.resolveSafeIndexColor(dId2, ThemeConfig.clampId(safeProp("IndexColor"), ThemeConfig.INDEX_COLOR_HEX.size(), 1));
             return new ColorSwatchDrawable(:solid, ThemeConfig.getIndexColorHex(safeI), 0);
         }
         if (propKey.equals("SubdialRingColor")) {
@@ -432,23 +306,19 @@ class SettingsMenu extends WatchUi.Menu2 {
             return new ColorSwatchDrawable(:solid, ThemeConfig.TEXT_COLOR_HEX[tId], 0);
         }
         if (propKey.equals("HandStyle")) {
-            var hsId = ThemeConfig.clampId(safeProp("HandStyle"), ThemeConfig.HAND_STYLE_NAMES.size(), 0);
-            return new DesignGlyphDrawable(:hand, hsId);
+            return new DesignGlyphDrawable(:hand, ThemeConfig.clampId(safeProp("HandStyle"), ThemeConfig.HAND_STYLE_COUNT, 0));
         }
         if (propKey.equals("HandColor")) {
             var hcId = ThemeConfig.clampId(safeProp("HandColor"), ThemeConfig.HAND_COLOR_LIGHT.size(), 0);
             return new ColorSwatchDrawable(:duotone, ThemeConfig.HAND_COLOR_LIGHT[hcId], ThemeConfig.HAND_COLOR_DARK[hcId]);
         }
         if (propKey.equals("SecondStyle")) {
-            var ssId = ThemeConfig.clampId(safeProp("SecondStyle"), ThemeConfig.SECOND_STYLE_NAMES.size(), 0);
-            return new DesignGlyphDrawable(:second, ssId);
+            return new DesignGlyphDrawable(:second, ThemeConfig.clampId(safeProp("SecondStyle"), ThemeConfig.SECOND_STYLE_COUNT, 0));
         }
         if (propKey.equals("AodStyle")) {
-            var aodId = ThemeConfig.clampId(safeProp("AodStyle"), ThemeConfig.AOD_STYLE_NAMES.size(), 4);
-            return new DesignGlyphDrawable(:aod, aodId);
+            return new DesignGlyphDrawable(:aod, ThemeConfig.clampId(safeProp("AodStyle"), ThemeConfig.AOD_STYLE_COUNT, 4));
         }
-        var ac = normalizeAccentColor(safeProp("AccentColor"));
-        return new ColorSwatchDrawable(:solid, ac, 0);
+        return new ColorSwatchDrawable(:solid, normalizeAccentColor(safeProp("AccentColor")), 0);
     }
 
     public function syncIndexColorSubLabel() as Void {
@@ -456,25 +326,24 @@ class SettingsMenu extends WatchUi.Menu2 {
     }
 
     public function syncDesignPresetSubLabel() as Void {
-        setItemSubLabelAndIcon(:designPreset, getDesignPresetName(), "DesignPreset");
+        setItemSubLabelAndIcon(:designPreset, getListName("DesignPreset", Rez.JsonData.PresetNames, 0), "DesignPreset");
     }
 
     public function syncAllDesignSubLabels() as Void {
-        setItemSubLabelAndIcon(:designPreset,    getDesignPresetName(),               "DesignPreset");
-        setItemSubLabelAndIcon(:dialColor,       getDialColorName(),                  "DialColor");
-        setItemSubLabelAndIcon(:indexStyle,      getIndexStyleName(),                 "IndexStyle");
-        setItemSubLabelAndIcon(:indexColor,      getIndexColorName(),                 "IndexColor");
-        setItemSubLabelAndIcon(:subRingColor,    getSubRingColorName(),               "SubdialRingColor");
-        setItemSubLabelAndIcon(:topTextColor,    getTextColorName("TopTextColor"),    "TopTextColor");
-        setItemSubLabelAndIcon(:subTextColor,    getTextColorName("SubTextColor"),    "SubTextColor");
-        setItemSubLabelAndIcon(:cornerTextColor, getTextColorName("CornerTextColor"), "CornerTextColor");
-        setItemSubLabelAndIcon(:handStyle,       getHandStyleName(),                  "HandStyle");
-        setItemSubLabelAndIcon(:handColor,       getHandColorName(),                  "HandColor");
-        setItemSubLabelAndIcon(:secondStyle,     getSecondStyleName(),                "SecondStyle");
-        setItemSubLabelAndIcon(:accentColor,     getColorName(),                      "AccentColor");
+        setItemSubLabelAndIcon(:designPreset,    getListName("DesignPreset", Rez.JsonData.PresetNames, 0),          "DesignPreset");
+        setItemSubLabelAndIcon(:dialColor,       getListName("DialColor", Rez.JsonData.DialNames, 0),               "DialColor");
+        setItemSubLabelAndIcon(:indexStyle,      getListName("IndexStyle", Rez.JsonData.IndexStyleNames, 0),        "IndexStyle");
+        setItemSubLabelAndIcon(:indexColor,      getIndexColorName(),                                               "IndexColor");
+        setItemSubLabelAndIcon(:subRingColor,    getListName("SubdialRingColor", Rez.JsonData.SubRingNames, 0),     "SubdialRingColor");
+        setItemSubLabelAndIcon(:topTextColor,    getListName("TopTextColor", Rez.JsonData.TextColorNames, 0),       "TopTextColor");
+        setItemSubLabelAndIcon(:subTextColor,    getListName("SubTextColor", Rez.JsonData.TextColorNames, 0),       "SubTextColor");
+        setItemSubLabelAndIcon(:cornerTextColor, getListName("CornerTextColor", Rez.JsonData.TextColorNames, 0),    "CornerTextColor");
+        setItemSubLabelAndIcon(:handStyle,       getListName("HandStyle", Rez.JsonData.HandStyleNames, 0),          "HandStyle");
+        setItemSubLabelAndIcon(:handColor,       getListName("HandColor", Rez.JsonData.HandColorNames, 0),          "HandColor");
+        setItemSubLabelAndIcon(:secondStyle,     getListName("SecondStyle", Rez.JsonData.SecondStyleNames, 0),      "SecondStyle");
+        setItemSubLabelAndIcon(:accentColor,     getColorName(),                                                    "AccentColor");
     }
 
-    (:iconMenu)
     private function setItemSubLabelAndIcon(itemId as Symbol, text as String, propKey as String) as Void {
         var idx = findItemById(itemId);
         if (idx >= 0) {
@@ -484,17 +353,6 @@ class SettingsMenu extends WatchUi.Menu2 {
                 if (it instanceof WatchUi.IconMenuItem) {
                     it.setIcon(makeIconForKey(propKey));
                 }
-            }
-        }
-    }
-
-    (:noIconMenu)
-    private function setItemSubLabelAndIcon(itemId as Symbol, text as String, propKey as String) as Void {
-        var idx = findItemById(itemId);
-        if (idx >= 0) {
-            var it = getItem(idx);
-            if (it != null) {
-                it.setSubLabel(text);
             }
         }
     }
@@ -516,6 +374,7 @@ class SettingsMenu extends WatchUi.Menu2 {
     }
 }
 
+(:iconMenu)
 class SettingOptionMenu extends WatchUi.Menu2 {
 
     private var _count as Number = 0;
@@ -534,7 +393,6 @@ class SettingOptionMenu extends WatchUi.Menu2 {
         _count += 1;
     }
 
-    (:iconMenu)
     function addDesignOption(
         label as String,
         value as Number,
@@ -559,18 +417,6 @@ class SettingOptionMenu extends WatchUi.Menu2 {
         _count += 1;
     }
 
-    (:noIconMenu)
-    function addDesignOption(
-        label as String,
-        value as Number,
-        selectedValue as Number,
-        kind as Symbol,
-        argA as Number,
-        argB as Number
-    ) as Void {
-        addOption(label, value, selectedValue);
-    }
-
     function applyFocus() as Void {
         if (_count > 0) {
             setFocus(_focusIdx);
@@ -578,6 +424,7 @@ class SettingOptionMenu extends WatchUi.Menu2 {
     }
 }
 
+(:iconMenu)
 class SettingOptionDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _propKey as String;
@@ -609,39 +456,40 @@ class SettingOptionDelegate extends WatchUi.Menu2InputDelegate {
                         }
                     }
                 } else {
-                    ThemeConfig.saveLastAppliedPreset(0);
                     if (SettingsMenu.saveProperty("DesignPreset", 0)) {
                         _parentItem.setSubLabel(item.getLabel());
                         updateParentIcon();
                     }
                 }
-            } else if (SettingsMenu.saveProperty(_propKey, id)) {
-                _parentItem.setSubLabel(item.getLabel());
-                updateParentIcon();
-                // 바탕화면 변경 시 눈금 색상과 충돌하면 자동으로 고대비 색상 전환 및 메뉴 갱신
-                if (_propKey.equals("DialColor")) {
-                    var rawIdx = 1;
-                    try {
-                        var v = Properties.getValue("IndexColor");
-                        if (v instanceof Number) { rawIdx = v; }
-                    } catch (ex) {
-                    }
-                    var safeIdx = ThemeConfig.resolveSafeIndexColor(id, rawIdx);
-                    if (safeIdx != rawIdx) {
-                        SettingsMenu.saveProperty("IndexColor", safeIdx);
-                    }
-                    if (root != null) {
-                        root.syncIndexColorSubLabel();
-                    }
-                }
-                // 개별 디자인 항목 변경 시 테마 프리셋을 P0. Custom으로 동기화
-                if (SettingsMenu.isIndividualDesignKey(_propKey)) {
-                    ThemeConfig.saveLastAppliedPreset(0);
+            } else {
+                // 워치에서 개별 디자인 항목 수정 시 먼저 DesignPreset을 P0. Custom으로 전환해야
+                // saveProperty -> onSettingsChanged -> reloadSettings가 프리셋을 재적용하지 않음
+                var isIndivDesign = SettingsMenu.isIndividualDesignKey(_propKey);
+                if (isIndivDesign) {
                     try {
                         Properties.setValue("DesignPreset", 0);
                     } catch (ex) {
                     }
-                    if (root != null) {
+                }
+                if (SettingsMenu.saveProperty(_propKey, id)) {
+                    _parentItem.setSubLabel(item.getLabel());
+                    updateParentIcon();
+                    if (_propKey.equals("DialColor")) {
+                        var rawIdx = 1;
+                        try {
+                            var v = Properties.getValue("IndexColor");
+                            if (v instanceof Number) { rawIdx = v; }
+                        } catch (ex) {
+                        }
+                        var safeIdx = ThemeConfig.resolveSafeIndexColor(id, rawIdx);
+                        if (safeIdx != rawIdx) {
+                            SettingsMenu.saveProperty("IndexColor", safeIdx);
+                        }
+                        if (root != null) {
+                            root.syncIndexColorSubLabel();
+                        }
+                    }
+                    if (isIndivDesign && root != null) {
                         root.syncDesignPresetSubLabel();
                     }
                 }
@@ -650,7 +498,6 @@ class SettingOptionDelegate extends WatchUi.Menu2InputDelegate {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
 
-    (:iconMenu)
     private function updateParentIcon() as Void {
         if (_parentItem instanceof WatchUi.IconMenuItem &&
             (_propKey.equals("DesignPreset") || _propKey.equals("AodStyle") || SettingsMenu.isIndividualDesignKey(_propKey))) {
@@ -658,15 +505,12 @@ class SettingOptionDelegate extends WatchUi.Menu2InputDelegate {
         }
     }
 
-    (:noIconMenu)
-    private function updateParentIcon() as Void {
-    }
-
     function onBack() as Void {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
 }
 
+(:iconMenu)
 class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _rootMenu as SettingsMenu?;
@@ -678,97 +522,93 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
-        if (id == :divTravel || id == :divDesign || id == :divGoals) {
+        if (id == :divTravel || id == :divData || id == :divDesign || id == :divGoals) {
             return;
         }
 
         SettingsMenu.saveLastMenuId(id);
 
         if (id == :language) {
-            var raw = Properties.getValue("Language");
-            var cur = (raw instanceof Number && raw >= 0 && raw < SettingsMenu.LANG_NAMES.size()) ? raw : 0;
+            var names = ThemeConfig.loadNameList(Rez.JsonData.LangNames);
+            var cur = ThemeConfig.clampId(getPropSafe("Language"), names.size(), 0);
             var sub = new SettingOptionMenu("Language");
-            for (var i = 0; i < SettingsMenu.LANG_NAMES.size(); i++) {
-                sub.addOption(SettingsMenu.LANG_NAMES[i], i, cur);
+            for (var i = 0; i < names.size(); i++) {
+                sub.addOption(names[i], i, cur);
             }
             pushSubMenu(sub, "Language", item);
         } else if (id == :timeFormat) {
-            var raw = Properties.getValue("TimeFormat");
-            var cur = (raw instanceof Number && raw == 1) ? 1 : 0;
-            var sub = new SettingOptionMenu("Time Format");
-            sub.addOption("24-Hour (24h)", 0, cur);
-            sub.addOption("12-Hour (12h)", 1, cur);
-            pushSubMenu(sub, "TimeFormat", item);
+            pushBinaryOptions("Time Format", "TimeFormat", "24-Hour (24h)", "12-Hour (12h)", 0, item);
         } else if (id == :tempUnit) {
-            var raw = Properties.getValue("TempUnit");
-            var cur = (raw instanceof Number && raw == 1) ? 1 : 0;
-            var sub = new SettingOptionMenu("Temperature Unit");
-            sub.addOption("Celsius (°C)", 0, cur);
-            sub.addOption("Fahrenheit (°F)", 1, cur);
-            pushSubMenu(sub, "TempUnit", item);
+            pushBinaryOptions("Temperature Unit", "TempUnit", "Celsius (°C)", "Fahrenheit (°F)", 0, item);
         } else if (id == :secondMode) {
-            var raw = Properties.getValue("SecondMode");
-            var cur = (raw instanceof Number && raw == 0) ? 0 : 1;
-            var sub = new SettingOptionMenu("Second Hand Movement");
-            sub.addOption("1 sec (Tick)", 0, cur);
-            sub.addOption("Smooth Sweep (8Hz)", 1, cur);
-            pushSubMenu(sub, "SecondMode", item);
+            pushBinaryOptions("Second Hand Movement", "SecondMode", "1 sec (Tick)", "Smooth Sweep (8Hz)", 1, item);
         } else if (id == :showSeconds && item instanceof WatchUi.ToggleMenuItem) {
-            var enabled = item.isEnabled();
-            SettingsMenu.saveProperty("ShowSecondHand", enabled ? 1 : 0);
+            SettingsMenu.saveProperty("ShowSecondHand", item.isEnabled() ? 1 : 0);
         } else if (id == :dualZone) {
-            var cur = SettingsMenu.normalizeDualZone(Properties.getValue("DualZone"));
+            var cur = SettingsMenu.normalizeDualZone(getPropSafe("DualZone"));
             var sub = new SettingOptionMenu("Dual Time Region");
             sub.addOption("Off", 0, cur);
-            for (var i = 1; i < SettingsMenu.ZONE_LABELS.size(); i++) {
-                sub.addOption(SettingsMenu.ZONE_LABELS[i], i, cur);
+            var zLabels = ThemeConfig.loadNameList(Rez.JsonData.ZoneLabels);
+            for (var i = 1; i < zLabels.size(); i++) {
+                sub.addOption(zLabels[i], i, cur);
             }
-            for (var j = 0; j < SettingsMenu.DUAL_ZONE_UTC_IDS.size(); j++) {
-                var zoneId = SettingsMenu.DUAL_ZONE_UTC_IDS[j];
-                sub.addOption(SettingsMenu.formatZoneMenuLabel(zoneId), zoneId, cur);
+            var utcIds = Application.loadResource(Rez.JsonData.DualZoneUtcIds) as Array<Number>;
+            var regions = ThemeConfig.loadNameList(Rez.JsonData.UtcRegionLabels);
+            var fLabels = ThemeConfig.loadNameList(Rez.JsonData.FracZoneLabels);
+            for (var j = 0; j < utcIds.size(); j++) {
+                var zoneId = utcIds[j];
+                var lbl = "Off";
+                if (zoneId >= 101 && zoneId <= 127) {
+                    var hr = zoneId - 113;
+                    lbl = "GMT" + ((hr >= 0) ? "+" : "") + hr.format("%d") + " (" + regions[hr + 12] + ")";
+                } else if (zoneId >= 130 && zoneId <= 137) {
+                    lbl = fLabels[zoneId - 130];
+                }
+                sub.addOption(lbl, zoneId, cur);
             }
             pushSubMenu(sub, "DualZone", item);
+        } else if (id == :topArcMode) {
+            pushSlotOptions("12h Top Arc", "TopArcMode", Rez.JsonData.TopArcNames, 1, item);
+        } else if (id == :sub9Data) {
+            pushSlotOptions("9h Subdial", "Sub9Data", Rez.JsonData.Sub9DataNames, 1, item);
+        } else if (id == :sub3Data) {
+            pushSlotOptions("3h Subdial", "Sub3Data", Rez.JsonData.Sub3DataNames, 1, item);
+        } else if (id == :sub6Data) {
+            pushSlotOptions("6h Subdial", "Sub6Data", Rez.JsonData.Sub6DataNames, 1, item);
+        } else if (id == :cornerRightMode) {
+            pushSlotOptions("4:30 Corner", "CornerRightMode", Rez.JsonData.CornerRightNames, 1, item);
         } else if (id == :designPreset) {
-            var curP = ThemeConfig.clampId(getPropSafe("DesignPreset"), ThemeConfig.PRESET_NAMES.size(), 0);
-            var sub = new SettingOptionMenu("Theme Preset");
-            for (var i = 0; i < ThemeConfig.PRESET_NAMES.size(); i++) {
-                sub.addDesignOption(ThemeConfig.PRESET_NAMES[i], i, curP, :preset, i, 0);
-            }
-            pushSubMenu(sub, "DesignPreset", item);
+            pushGlyphOptions("Theme Preset", "DesignPreset", Rez.JsonData.PresetNames, 0, :preset, item);
         } else if (id == :dialColor) {
-            var curDial = ThemeConfig.clampId(getPropSafe("DialColor"), ThemeConfig.DIAL_NAMES.size(), 0);
+            var names = ThemeConfig.loadNameList(Rez.JsonData.DialNames);
+            var curDial = ThemeConfig.clampId(getPropSafe("DialColor"), names.size(), 0);
             var sub = new SettingOptionMenu("Dial Background");
             for (var i = 0; i < ThemeConfig.DIAL_MENU_ORDER.size(); i++) {
                 var dVal = ThemeConfig.DIAL_MENU_ORDER[i];
-                sub.addDesignOption(ThemeConfig.DIAL_NAMES[dVal], dVal, curDial, :solid, ThemeConfig.getDialHex(dVal), 0);
+                sub.addDesignOption(names[dVal], dVal, curDial, :solid, ThemeConfig.getDialHex(dVal), 0);
             }
             pushSubMenu(sub, "DialColor", item);
         } else if (id == :indexStyle) {
-            var curIs = ThemeConfig.clampId(getPropSafe("IndexStyle"), ThemeConfig.INDEX_STYLE_NAMES.size(), 0);
-            var sub = new SettingOptionMenu("Index Style");
-            for (var i = 0; i < ThemeConfig.INDEX_STYLE_NAMES.size(); i++) {
-                sub.addDesignOption(ThemeConfig.INDEX_STYLE_NAMES[i], i, curIs, :index, i, 0);
-            }
-            pushSubMenu(sub, "IndexStyle", item);
+            pushGlyphOptions("Index Style", "IndexStyle", Rez.JsonData.IndexStyleNames, 0, :index, item);
         } else if (id == :indexColor) {
-            // 시계 바탕화면 색상과 동일·저대비 색상은 선택지 자체에서 제외 + 원형 색상 스와치 표시
             var dialId = ThemeConfig.clampId(getPropSafe("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
-            var rawIdx = ThemeConfig.clampId(getPropSafe("IndexColor"), ThemeConfig.INDEX_COLOR_NAMES.size(), 1);
-            var curIdx = ThemeConfig.resolveSafeIndexColor(dialId, rawIdx);
+            var names = ThemeConfig.loadNameList(Rez.JsonData.IndexColorNames);
+            var curIdx = ThemeConfig.resolveSafeIndexColor(dialId, ThemeConfig.clampId(getPropSafe("IndexColor"), names.size(), 1));
             var sub = new SettingOptionMenu("Index Color");
-            for (var i = 0; i < ThemeConfig.INDEX_COLOR_NAMES.size(); i++) {
+            for (var i = 0; i < names.size(); i++) {
                 if (!ThemeConfig.isIndexColorConflict(dialId, i)) {
-                    sub.addDesignOption(ThemeConfig.INDEX_COLOR_NAMES[i], i, curIdx, :solid, ThemeConfig.getIndexColorHex(i), 0);
+                    sub.addDesignOption(names[i], i, curIdx, :solid, ThemeConfig.getIndexColorHex(i), 0);
                 }
             }
             pushSubMenu(sub, "IndexColor", item);
         } else if (id == :subRingColor) {
             var dialId2 = ThemeConfig.clampId(getPropSafe("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
             var subBgHex = ThemeConfig.getSubdialBgHex(dialId2);
-            var curSr = ThemeConfig.clampId(getPropSafe("SubdialRingColor"), ThemeConfig.SUBDIAL_RING_NAMES.size(), 0);
+            var names = ThemeConfig.loadNameList(Rez.JsonData.SubRingNames);
+            var curSr = ThemeConfig.clampId(getPropSafe("SubdialRingColor"), names.size(), 0);
             var sub = new SettingOptionMenu("Subdial Border");
-            for (var i = 0; i < ThemeConfig.SUBDIAL_RING_NAMES.size(); i++) {
-                sub.addDesignOption(ThemeConfig.SUBDIAL_RING_NAMES[i], i, curSr, :ring, ThemeConfig.getSubdialRingHex(i), subBgHex);
+            for (var i = 0; i < names.size(); i++) {
+                sub.addDesignOption(names[i], i, curSr, :ring, ThemeConfig.getSubdialRingHex(i), subBgHex);
             }
             pushSubMenu(sub, "SubdialRingColor", item);
         } else if (id == :topTextColor) {
@@ -778,48 +618,35 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id == :cornerTextColor) {
             pushTextColorOptions("Bottom Text Color", "CornerTextColor", item);
         } else if (id == :handStyle) {
-            var curHs = ThemeConfig.clampId(getPropSafe("HandStyle"), ThemeConfig.HAND_STYLE_NAMES.size(), 0);
-            var sub = new SettingOptionMenu("Hour & Min Hands");
-            for (var i = 0; i < ThemeConfig.HAND_STYLE_NAMES.size(); i++) {
-                sub.addDesignOption(ThemeConfig.HAND_STYLE_NAMES[i], i, curHs, :hand, i, 0);
-            }
-            pushSubMenu(sub, "HandStyle", item);
+            pushGlyphOptions("Hour & Min Hands", "HandStyle", Rez.JsonData.HandStyleNames, 0, :hand, item);
         } else if (id == :handColor) {
-            var curHc = ThemeConfig.clampId(getPropSafe("HandColor"), ThemeConfig.HAND_COLOR_NAMES.size(), 0);
+            var names = ThemeConfig.loadNameList(Rez.JsonData.HandColorNames);
+            var curHc = ThemeConfig.clampId(getPropSafe("HandColor"), names.size(), 0);
             var sub = new SettingOptionMenu("Hand Color");
-            for (var i = 0; i < ThemeConfig.HAND_COLOR_NAMES.size(); i++) {
-                sub.addDesignOption(ThemeConfig.HAND_COLOR_NAMES[i], i, curHc, :duotone, ThemeConfig.HAND_COLOR_LIGHT[i], ThemeConfig.HAND_COLOR_DARK[i]);
+            for (var i = 0; i < names.size(); i++) {
+                sub.addDesignOption(names[i], i, curHc, :duotone, ThemeConfig.HAND_COLOR_LIGHT[i], ThemeConfig.HAND_COLOR_DARK[i]);
             }
             pushSubMenu(sub, "HandColor", item);
         } else if (id == :secondStyle) {
-            var curSs = ThemeConfig.clampId(getPropSafe("SecondStyle"), ThemeConfig.SECOND_STYLE_NAMES.size(), 0);
-            var sub = new SettingOptionMenu("Second Hand Style");
-            for (var i = 0; i < ThemeConfig.SECOND_STYLE_NAMES.size(); i++) {
-                sub.addDesignOption(ThemeConfig.SECOND_STYLE_NAMES[i], i, curSs, :second, i, 0);
-            }
-            pushSubMenu(sub, "SecondStyle", item);
+            pushGlyphOptions("Second Hand Style", "SecondStyle", Rez.JsonData.SecondStyleNames, 0, :second, item);
         } else if (id == :accentColor) {
-            var cur = SettingsMenu.normalizeAccentColor(Properties.getValue("AccentColor"));
+            var cur = SettingsMenu.normalizeAccentColor(getPropSafe("AccentColor"));
+            var names = ThemeConfig.loadNameList(Rez.JsonData.AccentColorNames);
             var sub = new SettingOptionMenu("Second Hand Color");
             for (var i = 0; i < SettingsMenu.ACCENT_COLORS.size(); i++) {
-                sub.addDesignOption(SettingsMenu.ACCENT_COLOR_NAMES[i], SettingsMenu.ACCENT_COLORS[i], cur, :solid, SettingsMenu.ACCENT_COLORS[i], 0);
+                sub.addDesignOption(names[i], SettingsMenu.ACCENT_COLORS[i], cur, :solid, SettingsMenu.ACCENT_COLORS[i], 0);
             }
             pushSubMenu(sub, "AccentColor", item);
         } else if (id == :aodStyle) {
-            var curAod = ThemeConfig.clampId(getPropSafe("AodStyle"), ThemeConfig.AOD_STYLE_NAMES.size(), 4);
-            var sub = new SettingOptionMenu("AOD Style");
-            for (var i = 0; i < ThemeConfig.AOD_STYLE_NAMES.size(); i++) {
-                sub.addDesignOption(ThemeConfig.AOD_STYLE_NAMES[i], i, curAod, :aod, i, 0);
-            }
-            pushSubMenu(sub, "AodStyle", item);
+            pushGlyphOptions("AOD Style", "AodStyle", Rez.JsonData.AodStyleNames, 4, :aod, item);
         } else if (id == :weeklyGoal) {
-            var raw = Properties.getValue("WeeklyGoalKm");
+            var raw = getPropSafe("WeeklyGoalKm");
             var cur = (raw instanceof Number && raw > 0) ? raw : 40;
-            pushNumericOptions("Weekly Goal (km)", "WeeklyGoalKm", SettingsMenu.WEEKLY_GOALS, cur, " km", item);
+            pushNumericOptions("Weekly Goal (km)", "WeeklyGoalKm", [10, 20, 30, 40, 50, 60, 80, 100] as Array<Number>, cur, " km", item);
         } else if (id == :stepGoal) {
-            var raw = Properties.getValue("StepGoal");
+            var raw = getPropSafe("StepGoal");
             var cur = (raw instanceof Number && raw > 0) ? raw : 10000;
-            pushNumericOptions("Daily Step Goal", "StepGoal", SettingsMenu.STEP_GOALS, cur, "", item);
+            pushNumericOptions("Daily Step Goal", "StepGoal", [5000, 8000, 10000, 12000, 15000, 20000] as Array<Number>, cur, "", item);
         }
     }
 
@@ -831,15 +658,67 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         }
     }
 
+    private function pushBinaryOptions(
+        title as String,
+        propKey as String,
+        lbl0 as String,
+        lbl1 as String,
+        fallback as Number,
+        parentItem as WatchUi.MenuItem
+    ) as Void {
+        var raw = getPropSafe(propKey);
+        var cur = (raw instanceof Number && (raw == 0 || raw == 1)) ? raw : fallback;
+        var sub = new SettingOptionMenu(title);
+        sub.addOption(lbl0, 0, cur);
+        sub.addOption(lbl1, 1, cur);
+        pushSubMenu(sub, propKey, parentItem);
+    }
+
+    private function pushGlyphOptions(
+        title as String,
+        propKey as String,
+        resId as Lang.ResourceId,
+        fallback as Number,
+        kind as Symbol,
+        parentItem as WatchUi.MenuItem
+    ) as Void {
+        var names = ThemeConfig.loadNameList(resId);
+        var cur = ThemeConfig.clampId(getPropSafe(propKey), names.size(), fallback);
+        var sub = new SettingOptionMenu(title);
+        for (var i = 0; i < names.size(); i++) {
+            sub.addDesignOption(names[i], i, cur, kind, i, 0);
+        }
+        pushSubMenu(sub, propKey, parentItem);
+    }
+
+    private function pushSlotOptions(
+        title as String,
+        propKey as String,
+        resId as Lang.ResourceId,
+        fallback as Number,
+        parentItem as WatchUi.MenuItem
+    ) as Void {
+        var names = ThemeConfig.loadNameList(resId);
+        var cur = ThemeConfig.clampId(getPropSafe(propKey), names.size(), fallback);
+        var sub = new SettingOptionMenu(title);
+        // 기본값(1..N-1) 먼저 표시하고 0(Off)을 맨 아래에 배치
+        for (var i = 1; i < names.size(); i++) {
+            sub.addOption(names[i], i, cur);
+        }
+        sub.addOption(names[0], 0, cur);
+        pushSubMenu(sub, propKey, parentItem);
+    }
+
     private function pushTextColorOptions(
         title as String,
         propKey as String,
         parentItem as WatchUi.MenuItem
     ) as Void {
-        var cur = ThemeConfig.clampId(getPropSafe(propKey), ThemeConfig.TEXT_COLOR_NAMES.size(), 0);
+        var names = ThemeConfig.loadNameList(Rez.JsonData.TextColorNames);
+        var cur = ThemeConfig.clampId(getPropSafe(propKey), names.size(), 0);
         var sub = new SettingOptionMenu(title);
-        for (var i = 0; i < ThemeConfig.TEXT_COLOR_NAMES.size(); i++) {
-            sub.addDesignOption(ThemeConfig.TEXT_COLOR_NAMES[i], i, cur, :solid, ThemeConfig.TEXT_COLOR_HEX[i], 0);
+        for (var i = 0; i < names.size(); i++) {
+            sub.addDesignOption(names[i], i, cur, :solid, ThemeConfig.TEXT_COLOR_HEX[i], 0);
         }
         pushSubMenu(sub, propKey, parentItem);
     }

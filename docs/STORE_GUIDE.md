@@ -51,23 +51,23 @@ OmniChrono - Analog Watch Face — Mechanical Chronograph Style for Runners
 
 OmniChrono - Analog Watch Face combines a mechanical chronograph-inspired design with running, health, weather and world-time information. Its detailed dial and skeleton hands are designed for clear reading across 72 supported Garmin watches.
 
-KEY FEATURES
-• 12 o'clock Weekly Running Arch: Bold progress arc (turns emerald green at 100%+), dashed remaining track, curved distance readout, and an arc-aligned running icon.
+KEY FEATURES (v1.2.0 — 5 CUSTOMIZABLE DATA SLOTS)
+• 12 o'clock Outer Arch (Customizable): Weekly Running Distance (default), Daily Steps, Watch Battery, Body Battery, or Off — bold progress arc (turns emerald green at 100%+), dashed remaining track, curved readout, and arc-aligned icon. Date & Weather automatically shift upward when Off.
 • Date & Live Weather: Day/date display with multi-state custom weather icons and live temperature (°C / °F).
-• 9 o'clock Subdial — Body Battery & Recovery: 270° clockwise gauge with Garmin color zones (Cyan ≥50, Amber 26–49, Red ≤25) and recovery time.
-• 3 o'clock Subdial — VO2 MAX & Heart Rate: Top 120° VO2 MAX gauge using the Garmin 5-zone color scale, live heart rate, and a 24-point shaded HR trend chart.
-• 6 o'clock Subdial — Daily Steps & Sun: 220° steps progress arc with custom goal scale (0–Max) and automatic upcoming Sunrise (↑) / Sunset (↓) indicator.
+• 9 o'clock Subdial (Customizable): Body Battery & Recovery (default), Watch Battery (270° gauge + est. days remaining), Stress + 24-pt Trend Graph, Daily Steps, Weekly Run, or Off.
+• 3 o'clock Subdial (Customizable): VO2 MAX + Heart Rate + 24-pt Trend (default), Stress + 24-pt Trend Graph, Body Battery, Watch Battery, or Off.
+• 6 o'clock Subdial (Customizable): Daily Steps + Sun (default), Watch Battery + Sun, Body Battery + Sun, Sunrise / Sunset Only, or Off (Bi-Compax mode).
 • 7:30 World Dual Time (Optional): 81 selectable regions — 45 major world cities with automatic DST plus UTC-12 to UTC+14 (30/45-min offsets included). Hidden when Off.
-• 4:30 Battery & Connection: Battery gauge + % (turns full red at ≤10%) and a subtle Bluetooth disconnect icon only when phone connection is lost.
+• 4:30 Corner (Customizable): Battery % + BT (default, turns full red at ≤10%), BT Disconnect Only, or Off (ideal when displaying Watch Battery in a subdial).
 
 TOUCH & HOLD GESTURES
-• Long-press 9h / 3h / 6h subdial: Launch native Body Battery, Heart Rate, or Steps glance.
+• Long-press 9h / 3h / 6h subdial: Dynamically launches the native Garmin glance matching each subdial's active data type (Body Battery, Watch Battery, Stress, Heart Rate, Steps, or Weekly Run).
 • Long-press anywhere else: Temporarily hide hands for 4 seconds to inspect data underneath.
 
-CUSTOMIZATION STUDIO (v1.1.0)
-• 8 One-Tap Theme Presets (P1–P8 + P0 Custom): Classic Dark, White Panda, Navy Gold, Champagne Blue, Submariner Diver, Pilot Flieger, British Racing, and Glacier Sport.
+CUSTOMIZATION STUDIO
+• 8 One-Tap Theme Presets (P1–P8 + P0 Custom): Classic Dark, White Panda, Navy Gold, Champagne Blue, Submariner Diver, Pilot Flieger, British Racing, and Glacier Sport — all 5 data slots stay 100% independent of your active preset.
 • Full Dial & Hands Design: 8 dial backgrounds (dark to bright white/ivory/ice), 8 index/numeral designs (with automatic dial-contrast protection), 8 subdial border rings, per-zone text colors, 8 hour/minute hand styles × 10 finishes, and 6 second hand styles × 8 colors.
-• On-Watch Vector Swatch & Icon Menu: visual color swatches, miniature preset emblems, and hand/index glyphs right inside on-watch Menu2 settings on color AMOLED & MIP models.
+• On-Watch Vector Swatch & Icon Menu: visual color swatches, miniature preset emblems, hand/index glyphs, and Data Slots section right inside on-watch Menu2 settings on color AMOLED & MIP models.
 
 BATTERY & AMOLED AOD OPTIMIZATION
 • Tip: For longer battery life, switch Second Hand Movement from 8Hz Smooth Sweep to 1 sec (Tick) (1Hz) or Second Hand Off in settings.
@@ -76,6 +76,18 @@ BATTERY & AMOLED AOD OPTIMIZATION
 • Built-in 7 UI languages: English, Korean, Japanese, Chinese, Spanish, German, French.
 
 User guide & updates: https://github.com/mynuji/OmniChrono
+```
+
+### What's New (v1.2.0 — Store Release Notes)
+
+```text
+v1.2.0 — Full 5-Slot Data Customization & Memory Optimization
+• Customizable 12h Top Arc: Switch between Weekly Run Distance (default), Daily Steps, Watch Battery, Body Battery, or Off.
+• Customizable 9h & 3h Subdials: Assign Body Battery, Watch Battery (with estimated days remaining), Stress + 24-point trend graph, Heart Rate + VO2 MAX, Daily Steps, Weekly Run, or Off.
+• Customizable 6h Subdial: Switch between Daily Steps + Sun, Watch Battery + Sun, Body Battery + Sun, Sunrise/Sunset Only, or Off (Bi-Compax layout).
+• Customizable 4:30 Corner: Show Battery % + BT (default), BT Disconnect Only, or hide completely when battery is shown in a subdial.
+• Dynamic Touch & Hold: Long-pressing any subdial opens the native Garmin glance matching its currently assigned data type.
+• Theme Preset Protection & RAM Optimization: Presets stay reliably intact when editing data slots or general settings in Garmin Connect, and flash-backed on-demand resources save ~27 KB of RAM across all supported watches.
 ```
 
 ---
@@ -87,23 +99,23 @@ OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크�
 
 기계식 크로노그래프 스타일의 다이얼에 러닝·건강·날씨·세계 시간 정보를 담은 가민 워치페이스입니다. Forerunner 970을 비롯한 72개 지원 기기와 12개 해상도 팩에 맞춰 표시됩니다.
 
-주요 기능
-• 12시 주간 러닝 목표 아크: 두툼한 진행 아크(100% 달성 시 녹색 전환), 미달성 점선 트랙, 곡선 거리 텍스트 및 아크 방향 러닝 아이콘
+주요 기능 (v1.2.0 — 5개 데이터 슬롯 풀 커스터마이징)
+• 12시 상단 아크 (변경 가능): 주간 러닝 거리(기본) / 일일 걸음 수 / 워치 배터리 / 바디 배터리 / 끄기(숨김 시 날짜·날씨 상단 정렬)
 • 날짜 & 실시간 날씨: 7개 언어 요일/날짜, 커스텀 날씨 아이콘(맑음·구름·비·눈), 현재 기온(°C/°F)
-• 9시 바디 배터리 & 회복 시간: Garmin 구간별 색상(50↑ 시안 / 26–49 앰버 / 25↓ 레드) 270° 게이지 + 회복 시간
-• 3시 VO2 MAX & 심박 추이: Garmin 5구간 컬러 120° VO2 MAX 아크 + 실시간 심박수 + 24포인트 심박 추이 그래프
-• 6시 일일 걸음 수 & 일출/일몰: 사용자 목표 연동 220° 아크 + 0~목표 눈금 + 다가오는 일출(↑)/일몰(↓) 자동 전환
+• 9시 서브다이얼 (변경 가능): 바디 배터리(기본) / 워치 배터리(270° 게이지 + 잔여일수) / 스트레스 + 24포인트 그래프 / 걸음 수 / 주간 러닝 거리 / 끄기
+• 3시 서브다이얼 (변경 가능): VO2 MAX + 심박수 + 24포인트 추이(기본) / 스트레스 + 24포인트 그래프 / 바디 배터리 / 워치 배터리 / 끄기
+• 6시 서브다이얼 (변경 가능): 걸음 수 + 일출/일몰(기본) / 워치 배터리 + 일출/일몰 / 바디 배터리 + 일출/일몰 / 일출·일몰만 / 끄기(Bi-Compax 모드)
 • 7:30 세계 듀얼 타임 (선택): 서머타임 자동 반영 45개 주요 도시 + 전 세계 UTC 오프셋 총 81개 지원 (끄기 시 숨김)
-• 4:30 배터리 & 블루투스: 10% 이하 빨간색 경고 표시, 스마트폰 연결 끊김 시에만 미니 BT 아이콘 표시
+• 4:30 코너 표시 (변경 가능): 배터리 % + 블루투스(기본, 10% 이하 빨간색 경고) / 블루투스 끊김만 / 끄기
 
 터치 길게 누르기 (Touch & Hold)
-• 9시 / 3시 / 6시 다이얼 길게 누르기 → 가민 기본 바디배터리 / 심박 / 걸음 위젯 바로 열기
+• 9시 / 3시 / 6시 다이얼 길게 누르기 → 각 슬롯에 현재 배치된 데이터(바디배터리·워치배터리·스트레스·심박·걸음·주간러닝)의 가민 기본 위젯 동적 실행
 • 그 외 영역 길게 누르기 → 바늘 4초 일시 숨김 (다시 길게 누르면 즉시 복귀)
 
-디자인 & 색상 커스터마이징 (v1.1.0)
-• 원터치 테마 프리셋 8종 (P1–P8 + P0 사용자 지정): 클래식 다크, 화이트 판다, 네이비 골드, 샴페인 블루, 서브마리너 다이버, 파일럿 플리거, 브리티시 레이싱, 글래시어 스포츠
+디자인 & 색상 커스터마이징
+• 원터치 테마 프리셋 8종 (P1–P8 + P0 사용자 지정): 클래식 다크, 화이트 판다, 네이비 골드, 샴페인 블루, 서브마리너 다이버, 파일럿 플리거, 브리티시 레이싱, 글래시어 스포츠 (5개 데이터 슬롯과 완전 독립 유지)
 • 다이얼·바늘 풀 커스터마이징: 바탕화면 8종, 눈금/숫자 디자인 8종, 눈금 색상 8종(바탕색 동일·저대비 자동 차단), 서브다이얼 테두리 8종, 구역별 글자 색상, 시침·분침 8종×10색, 초침 6종×8색
-• 시계 내 벡터 색상 스와치·아이콘 설정 메뉴: 컬러 AMOLED/MIP 워치 본체에서 색상 스와치, 프리셋 엠블럼, 바늘/눈금 아이콘을 보며 직관적으로 설정
+• 시계 내 벡터 색상 스와치·아이콘 설정 메뉴: 컬러 AMOLED/MIP 워치 본체에서 색상 스와치, 프리셋 엠블럼, 바늘/눈금 아이콘과 데이터 슬롯 메뉴를 직관적으로 설정
 
 배터리 & AMOLED 번인 방지
 • 배터리 절약 팁: 더 긴 배터리 사용을 원하시면 설정에서 [초침 이동 방식]을 '1초 단위 (1Hz)' 또는 '초침 숨김'으로 변경해 사용하세요.
@@ -112,6 +124,18 @@ OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크�
 • 7개 언어 내장: 한국어, 영어, 일본어, 중국어, 스페인어, 독일어, 프랑스어
 
 상세 가이드 및 업데이트: https://github.com/mynuji/OmniChrono
+```
+
+### 업데이트 내역 (v1.2.0 한글)
+
+```text
+v1.2.0 — 5개 데이터 슬롯 풀 커스터마이징 & 메모리 최적화
+• 12시 상단 아크 변경: 주간 러닝 거리(기본) / 일일 걸음 수 / 워치 배터리 / 바디 배터리 / 끄기 선택 가능
+• 9시·3시 서브다이얼 자유 배치: 바디 배터리, 워치 배터리(예상 잔여일수 포함), 스트레스 + 24포인트 그래프, 심박수 + VO2 MAX, 걸음 수, 주간 러닝 거리, 끄기 지원
+• 6시 서브다이얼 변경: 걸음 수 + 일출/일몰, 워치 배터리 + 일출/일몰, 바디 배터리 + 일출/일몰, 일출/일몰만 표시, 끄기(Bi-Compax 모드) 지원
+• 4:30 코너 표시 옵션: 배터리 % + 블루투스(기본), 블루투스 끊김만, 완전 끄기 지원
+• 동적 Touch & Hold: 서브다이얼 길게 누르기 시 현재 배치된 데이터 종류의 가민 기본 위젯 실행
+• 프리셋 보호 & 메모리 절감: Garmin Connect에서 데이터 슬롯 변경 시 기존 테마 프리셋이 유지되도록 개선하고, 온디맨드 리소스 전환으로 ~27 KB의 상시 RAM을 절감했습니다.
 ```
 
 ---
