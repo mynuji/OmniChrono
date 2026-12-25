@@ -84,7 +84,7 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
   - **Hands**: 8 Hour/Minute Hand Styles (`H1–H8`), 10 Hand Colors (`HC0–HC9`), 6 Second Hand Styles (`S1–S6`), and 8 Second Hand Colors (`SC1–SC8`).
   - **Dedicated AMOLED AOD Styles (`A1–A5`)**: `A1. Dress Minimal`, `A2. Night Lume Pilot`, `A3. Bauhaus Ring`, `A4. Vintage Amber`, and `A5. Tactical Radar` (default) — completely independent of the active dial theme/preset, with miniature pure-black AOD preview icons in the on-watch menu.
   - **On-Watch Vector Swatch & Icon Menu**: color AMOLED/MIP watches display zero-PNG vector color swatches, miniature preset preview emblems, and hand/index/AOD glyphs right inside the on-watch `Menu2` settings (monochrome 64KB Instinct models support 100% of watchface rendering features and configure all options via the Garmin Connect mobile app).
-- **Goals & About**: Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`), developer info, version (`1.2.0`), and read-only GitHub link.
+- **Goals & About**: Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`), developer info, version (`1.2.1`), and read-only GitHub link.
 
 ---
 
@@ -192,6 +192,9 @@ OmniChrono/
 
 ### Changelog
 
+- **v1.2.1**:
+  - Upgraded the 6 o'clock Sunrise/Sunset indicator (both standard and Sun-Only modes) with a **radiating half-sun vector icon** (two-tone glowing dome, 4 radial sunbeams, horizon reflection, and directional up/down arrow).
+  - Deep **battery & stability optimizations**: selective Complication subscriptions for only active data slots (avoiding idle Stress/VO2 callbacks), removed redundant `reloadSettings()` flash reads in `onShow()`, zero-allocation 8Hz string/polygon caches across all new slots (including separate 9h/3h Stress polygon & 9h/6h step-font caches), trig-free AOD 12-hour markers, and automatic sunrise/sunset probe skip when 6h subdial is hidden.
 - **v1.2.0**:
   - Added **Full 5-Slot Data Customization** completely independent of Theme Presets (`P1–P8`) across both Garmin Connect app settings and on-watch `Menu2`:
     - **12h Top Arc (`TopArcMode`)**: Weekly Run Distance (default), Daily Steps, Watch Battery, Body Battery, or Off (date & weather shift cleanly upward when hidden).
@@ -202,8 +205,6 @@ OmniChrono/
   - Upgraded **Touch & Hold (`Complications.exitTo`)** to dynamically launch the native Garmin glance matching each subdial's active data type (including Watch Battery, Stress, Weekly Run, Body Battery, Heart Rate, and Steps).
   - Fixed Theme Preset persistence when editing non-design settings (e.g., 12h Top Arc or subdials) from Garmin Connect Mobile / Simulator so active presets (`P1–P8`) are never overwritten by stale form defaults.
   - Migrated static label, preset, multilingual date, and 46-city world time tables to flash-backed on-demand `Rez.JsonData` ([resources/json/data.xml](resources/json/data.xml)), saving **~27 KB of permanent watchface RAM** across all 128 KB AMOLED and 64 KB MIP watches.
-  - Upgraded the 6 o'clock Sunrise/Sunset indicator (both standard and Sun-Only modes) with a **radiating half-sun vector icon** (two-tone glowing dome, 4 radial sunbeams, horizon reflection, and directional up/down arrow).
-  - Deep **v1.2.0 battery & stability polish**: selective Complication subscriptions for only active data slots (avoiding idle Stress/VO2 callbacks), removed redundant `reloadSettings()` flash reads in `onShow()`, zero-allocation 8Hz string/polygon caches across all new slots (including separate 9h/3h Stress polygon & 9h/6h step-font caches), trig-free AOD 12-hour markers, and automatic sunrise/sunset probe skip when 6h subdial is hidden.
 - **v1.1.1**:
   - Added **5 standalone AMOLED AOD designs (`A1–A5`)** completely independent of the active watch face theme/presets (`A5. Tactical Radar` as default, plus `A1. Dress Minimal`, `A2. Night Lume Pilot`, `A3. Bauhaus Ring`, `A4. Vintage Amber`) featuring clean 1px hollow hour/minute hands, date/day, and optional World Time with zero subdials and <2.1% lit pixels.
   - Added `[Design] AOD Style` to both Connect IQ app settings and the on-watch vector-icon `Menu2` settings with dedicated miniature pure-black AOD preview glyphs.
