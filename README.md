@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="#screenshots">Screenshots</a> ·
+  <a href="#customization-catalog">Design &amp; Color Catalog</a> ·
   <a href="#english">English Guide</a> ·
   <a href="#한국어">한국어 안내</a> ·
   <a href="#faq--troubleshooting">FAQ</a> ·
@@ -134,6 +135,109 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 - **저배터리 자동 보호 (15% 이하)**: 배터리가 15% 이하로 떨어지면 초침과 8Hz 스윕 타이머를 자동 중단하고, AMOLED 기기에서 밝은 다이얼(`D1–D3`) 사용 시 다크 절전 다이얼로 자동 전환합니다.
 - **AMOLED 번인 방지 전용 AOD (5종 선택)**: 절전 모드 진입 시 순수 블랙 배경 + 1px 중공 아웃라인(점등 면적 2.1% 미만) + 삼각함수 없는 12시 마커 + 매분 **X ≥ 4px, Y ≥ 3px 8단계 비중첩 픽셀 시프트**를 적용합니다. MIP 디스플레이 기기는 초침만 숨긴 채 전체 다이얼을 유지합니다.
 - **프라이버시 & 안정성**: 오프라인 일출/일몰 계산용 마지막 위치는 `0.1°`(약 11 km) 단위로 거칠게 양자화해 저장하며, 모든 설정·센서 입력에 범위 검증과 예외 처리를 적용했습니다.
+
+---
+
+<a id="customization-catalog"></a>
+## Design &amp; Color Visual Catalog / 설정 디자인·색상 비주얼 카탈로그
+
+Garmin Connect 앱 설정 및 워치 내 설정 메뉴(`Menu2`)에서 자유롭게 조합할 수 있는 모든 **디자인 요소·색상 팔레트·AOD 스타일**의 실제 렌더링 프리뷰와 코드별 상세 안내입니다.
+
+### 1. 시·분 눈금/숫자 디자인 (`I1–I8` · Index &amp; Numeral Styles)
+
+| <img src="docs/catalog/i1.png" alt="I1 Baton Classic" width="150" /> | <img src="docs/catalog/i2.png" alt="I2 Arabic Full" width="150" /> | <img src="docs/catalog/i3.png" alt="I3 Cardinal" width="150" /> | <img src="docs/catalog/i4.png" alt="I4 Roman Classic" width="150" /> |
+| :---: | :---: | :---: | :---: |
+| **`I1. 바톤 클래식` *(기본)***<br/>`Baton Classic`<br/><sub>12시 역삼각 포인트 + 3·6·9 굵은 바톤 + 60분 미세 눈금의 정통 크로노그래프</sub> | **`I2. 아라비아 숫자 전체`**<br/>`Arabic Full (1–12)`<br/><sub>1~12 전 시간 아라비아 숫자 배치. 상단 아크 위 11·12·1시는 배경 아웃라인으로 가독성 보호</sub> | **`I3. 카디널 숫자`**<br/>`Cardinal (12·3·6·9)`<br/><sub>12·3·6·9시 주요 방위만 숫자로 강조하고 나머지 시간은 슬림 바톤으로 균형 배치</sub> | **`I4. 로마 숫자 클래식`**<br/>`Roman Classic (I–XII)`<br/><sub>이중 레일로드 분 트랙 링 + 클래식 세리프 로마 숫자(`XII, I–XI`) 드레스 워치 스타일</sub> |
+| <img src="docs/catalog/i5.png" alt="I5 Diver Luminescent" width="150" /> | <img src="docs/catalog/i6.png" alt="I6 Pilot Flieger" width="150" /> | <img src="docs/catalog/i7.png" alt="I7 Sport Wedge" width="150" /> | <img src="docs/catalog/i8.png" alt="I8 Modern Minimal" width="150" /> |
+| **`I5. 다이버 야광`**<br/>`Diver Luminescent`<br/><sub>12시 대형 삼각 마커 + 3·6·9 와이드 바 + 대형 원형 도트의 고시인성 다이버 다이얼</sub> | **`I6. 파일럿 플리거`**<br/>`Pilot Flieger (05–60)`<br/><sub>12시 항공 삼각·양옆 도트 + `05~55` 5분 단위 항공 계기판 숫자 표기</sub> | **`I7. 스포츠 쐐기형`**<br/>`Sport Wedge`<br/><sub>바깥쪽이 넓고 중심부로 갈수록 날렵하게 좁아지는 입체형 스포티 쐐기 인덱스</sub> | **`I8. 모던 미니멀`**<br/>`Minimalist Dots`<br/><sub>60분 눈금을 비우고 3·6·9·12 슬림 바 + 미니 도트만 남긴 초미니멀 레이아웃</sub> |
+
+### 2. 시침·분침 디자인 (`H1–H8` · Hour &amp; Minute Hand Styles)
+
+| <img src="docs/catalog/h1.png" alt="H1 Skeleton Sword" width="150" /> | <img src="docs/catalog/h2.png" alt="H2 Dauphine Faceted" width="150" /> | <img src="docs/catalog/h3.png" alt="H3 Mercedes Diver" width="150" /> | <img src="docs/catalog/h4.png" alt="H4 Snowflake Sport" width="150" /> |
+| :---: | :---: | :---: | :---: |
+| **`H1. 스켈레톤 소드` *(기본)***<br/>`Skeleton Sword`<br/><sub>중앙을 개방해 서브다이얼 가림을 줄이고 야광 팁을 더한 대표 입체 스켈레톤 바늘</sub> | **`H2. 도핀 메탈릭`**<br/>`Dauphine Faceted`<br/><sub>좌/우 명암이 갈리는 양면 패싯 커팅의 정교한 마름모형 드레스 크로노 바늘</sub> | **`H3. 메르세데스 다이버`**<br/>`Mercedes Diver`<br/><sub>시침의 상징적인 3분할 야광 서클 + 직선 분침 조합의 정통 다이버 바늘</sub> | **`H4. 스노우플레이크 스포츠`**<br/>`Snowflake Sport`<br/><sub>시침 다이아몬드 야광 헤드와 스퀘어 분침으로 시·분 구분이 뚜렷한 스포츠 바늘</sub> |
+| <img src="docs/catalog/h5.png" alt="H5 Cathedral Vintage" width="150" /> | <img src="docs/catalog/h6.png" alt="H6 Modern Baton" width="150" /> | <img src="docs/catalog/h7.png" alt="H7 Syringe Chrono" width="150" /> | <img src="docs/catalog/h8.png" alt="H8 Broad Arrow" width="150" /> |
+| **`H5. 캐시드럴 빈티지`**<br/>`Cathedral Vintage`<br/><sub>고딕 성당 스테인드글라스 실루엣에 넓은 야광을 채운 빈티지 파일럿 바늘</sub> | **`H6. 모던 바톤`**<br/>`Modern Baton`<br/><sub>군더더기 없는 직선형 바 본체에 슬림 야광 라인을 넣은 모던 컨템포러리 바늘</sub> | **`H7. 시린지 크로노`**<br/>`Syringe Chrono`<br/><sub>끝부분이 가늘고 정교한 주사바늘 팁으로 분 눈금을 정확히 지시하는 크로노 바늘</sub> | **`H8. 브로드 애로우`**<br/>`Broad Arrow`<br/><sub>시침의 대형 화살촉 야광 헤드와 날렵한 분침이 돋보이는 헤리티지 툴워치 바늘</sub> |
+
+### 3. 초침 디자인 (`S1–S6` · Second Hand Styles)
+
+| <img src="docs/catalog/s1.png" alt="S1 Classic Needle" width="145" /> | <img src="docs/catalog/s2.png" alt="S2 Lollipop Dot" width="145" /> | <img src="docs/catalog/s3.png" alt="S3 Arrow Tip" width="145" /> |
+| :---: | :---: | :---: |
+| **`S1. 슬림 니들` *(기본)***<br/>`Classic Needle`<br/><sub>깔끔한 일자형 균형 추 니들 초침</sub> | **`S2. 롤리팝 도트`**<br/>`Lollipop Dot`<br/><sub>상단 원형 화이트 도트가 돋보이는 다이버 초침</sub> | **`S3. 애로우 팁`**<br/>`Arrow Tip`<br/><sub>끝단 삼각 화살촉으로 초 눈금을 강조하는 스포티 초침</sub> |
+| <img src="docs/catalog/s4.png" alt="S4 Ring Counterweight" width="145" /> | <img src="docs/catalog/s5.png" alt="S5 Lightning Bolt" width="145" /> | <img src="docs/catalog/s6.png" alt="S6 Dual-Tone Racing" width="145" /> |
+| **`S4. 링 카운터웨이트`**<br/>`Ring Counterweight`<br/><sub>하단 원형 링 균형추가 매력적인 클래식 크로노 초침</sub> | **`S5. 번개 볼트`**<br/>`Lightning Bolt`<br/><sub>강렬한 지그재그 번개 실루엣의 개성 있는 포인트 초침</sub> | **`S6. 투톤 레이싱`**<br/>`Dual-Tone Racing`<br/><sub>실버/다크 몸체에 팁 끝단만 강조 색상을 입힌 레이싱 초침</sub> |
+
+### 4. 통합 단일 색상 (`U0–U8` · Unified Single Color)
+
+> 활성화(`U1–U8`) 시 **상단 아크·날짜·단색 벡터 날씨 아이콘·눈금·바늘·야광 코어·서브다이얼 링/게이지/그래프·일출/일몰·코너 표시 전체**를 하나의 조화로운 단색 톤으로 통일합니다. 배경과 명암 충돌 시 자동 보정되며, `U0` 선택 시 기존 멀티 컬러로 즉시 복원됩니다.
+
+| <img src="docs/catalog/u0.png" alt="U0 Off Multi-Color" width="145" /> | <img src="docs/catalog/u1.png" alt="U1 Pure White" width="145" /> | <img src="docs/catalog/u2.png" alt="U2 Metallic Silver" width="145" /> |
+| :---: | :---: | :---: |
+| **`U0. 끄기 (멀티 컬러)` *(기본)***<br/>`Off (Multi-Color)`<br/><sub>각 지표별 고유 컬러 게이지·컬러 아이콘 유지</sub> | **`U1. 퓨어 화이트`**<br/>`Pure White` (`#F4F7FA`)<br/><sub>다크 다이얼 위 가장 선명한 고대비 화이트 모노</sub> | **`U2. 메탈릭 실버`**<br/>`Metallic Silver` (`#CBD5E1`)<br/><sub>차분하고 고급스러운 스틸 실버 원톤</sub> |
+| <img src="docs/catalog/u3.png" alt="U3 Charcoal Black" width="145" /> | <img src="docs/catalog/u4.png" alt="U4 Champagne Gold" width="145" /> | <img src="docs/catalog/u5.png" alt="U5 Tactical Orange" width="145" /> |
+| **`U3. 차콜 블랙`**<br/>`Charcoal Black` (`#141923`)<br/><sub>화이트·아이보리·아이스 등 밝은 바탕 전용 딥 모노</sub> | **`U4. 샴페인 골드`**<br/>`Champagne Gold` (`#E2C174`)<br/><sub>은은한 럭셔리 드레스 워치 감성의 골드 원톤</sub> | **`U5. 택티컬 오렌지`**<br/>`Tactical Orange` (`#FF7A1A`)<br/><sub>강렬한 아웃도어·러닝 가시성의 오렌지 원톤</sub> |
+| <img src="docs/catalog/u6.png" alt="U6 Runner Cyan" width="145" /> | <img src="docs/catalog/u7.png" alt="U7 Lume Mint" width="145" /> | <img src="docs/catalog/u8.png" alt="U8 Racing Red" width="145" /> |
+| **`U6. 러너 시안`**<br/>`Runner Cyan` (`#38BDF8`)<br/><sub>시원하고 하이테크한 스카이 시안 원톤</sub> | **`U7. 야광 민트`**<br/>`Lume Mint` (`#6EE7B7`)<br/><sub>야간 야광(Super-LumiNova) 느낌의 민트 원톤</sub> | **`U8. 레이싱 레드`**<br/>`Racing Red` (`#F85149`)<br/><sub>모터스포츠 계기판 감성의 스포티 레드 원톤</sub> |
+
+### 5. 시계 바탕화면 색상 (`D1–D8` · Dial Background Colors)
+
+| <img src="docs/catalog/d1.png" alt="D1 Polar White" width="125" /> | <img src="docs/catalog/d2.png" alt="D2 Champagne Silver" width="125" /> | <img src="docs/catalog/d3.png" alt="D3 Glacier Ice" width="125" /> | <img src="docs/catalog/d4.png" alt="D4 Warm Titanium" width="125" /> |
+| :---: | :---: | :---: | :---: |
+| **`D1. 폴라 화이트`**<br/>`Polar White` (`#F3F5F8`)<br/><sub>밝고 깔끔한 판다 다이얼 화이트</sub> | **`D2. 샴페인 실버`**<br/>`Champagne Silver` (`#E7E0D0`)<br/><sub>따뜻한 아이보리 샴페인 톤</sub> | **`D3. 글레이셔 아이스`**<br/>`Glacier Ice` (`#D4E4F2`)<br/><sub>청량한 스카이 아이스 블루</sub> | **`D4. 티타늄 그레이`**<br/>`Warm Titanium` (`#434A54`)<br/><sub>무광 건메탈 티타늄 그레이</sub> |
+| <img src="docs/catalog/d5.png" alt="D5 Deep Navy" width="125" /> | <img src="docs/catalog/d6.png" alt="D6 Racing Green" width="125" /> | <img src="docs/catalog/d7.png" alt="D7 Burgundy Wine" width="125" /> | <img src="docs/catalog/d8.png" alt="D8 Obsidian Black" width="125" /> |
+| **`D5. 마린 네이비`**<br/>`Deep Navy` (`#0F1F3D`)<br/><sub>깊은 심해 블루 네이비</sub> | **`D6. 레이싱 그린`**<br/>`Racing Green` (`#0D291E`)<br/><sub>클래식 브리티시 레이싱 그린</sub> | **`D7. 버건디 와인`**<br/>`Burgundy Wine` (`#2F111A`)<br/><sub>중후한 딥 버건디 와인</sub> | **`D8. 옵시디언 블랙` *(기본)***<br/>`Obsidian Black` (`#0B0D11`)<br/><sub>AMOLED 절전에 최적인 딥 블랙</sub> |
+
+### 6. 시·분 눈금 색상 (`IC1–IC8` · Index Colors)
+
+> 시계 바탕화면(`D1–D8`)과 동일하거나 명도 차이가 55 미만인 저대비 색상은 메뉴에서 자동 차단·보정됩니다.
+
+| <img src="docs/catalog/ic1.png" alt="IC1 Pure White" width="105" /> | <img src="docs/catalog/ic2.png" alt="IC2 Metallic Silver" width="105" /> | <img src="docs/catalog/ic3.png" alt="IC3 Carbon Black" width="105" /> | <img src="docs/catalog/ic4.png" alt="IC4 Vintage Gold" width="105" /> |
+| :---: | :---: | :---: | :---: |
+| **`IC1. 퓨어 화이트`**<br/>`Pure White` (`#FFFFFF`) | **`IC2. 메탈릭 실버` *(기본)***<br/>`Metallic Silver` (`#C6CFDC`) | **`IC3. 카본 블랙`**<br/>`Carbon Black` (`#14181F`) | **`IC4. 빈티지 골드`**<br/>`Vintage Gold` (`#D8B264`) |
+| <img src="docs/catalog/ic5.png" alt="IC5 Tactical Orange" width="105" /> | <img src="docs/catalog/ic6.png" alt="IC6 Runner Cyan" width="105" /> | <img src="docs/catalog/ic7.png" alt="IC7 Lume Mint" width="105" /> | <img src="docs/catalog/ic8.png" alt="IC8 Racing Red" width="105" /> |
+| **`IC5. 택티컬 오렌지`**<br/>`Tactical Orange` (`#FF6600`) | **`IC6. 러너 시안`**<br/>`Runner Cyan` (`#00BFFF`) | **`IC7. 야광 민트`**<br/>`Lume Mint` (`#B4EE96`) | **`IC8. 레이싱 레드`**<br/>`Racing Red` (`#FF3B30`) |
+
+### 7. 서브다이얼 테두리 색상 (`SR1–SR8` · Subdial Border Rings)
+
+| <img src="docs/catalog/sr1.png" alt="SR1 Gunmetal Steel" width="105" /> | <img src="docs/catalog/sr2.png" alt="SR2 Polished Silver" width="105" /> | <img src="docs/catalog/sr3.png" alt="SR3 Matte Black" width="105" /> | <img src="docs/catalog/sr4.png" alt="SR4 Vintage Gold" width="105" /> |
+| :---: | :---: | :---: | :---: |
+| **`SR1. 건메탈 스틸` *(기본)***<br/>`Gunmetal Steel` (`#5D6674`) | **`SR2. 폴리시드 실버`**<br/>`Polished Silver` (`#CFD8E3`) | **`SR3. 매트 블랙 (판다)`**<br/>`Matte Black` (`#181C24`) | **`SR4. 빈티지 골드`**<br/>`Vintage Gold` (`#CFA358`) |
+| <img src="docs/catalog/sr5.png" alt="SR5 Tactical Orange" width="105" /> | <img src="docs/catalog/sr6.png" alt="SR6 Runner Cyan" width="105" /> | <img src="docs/catalog/sr7.png" alt="SR7 Emerald Green" width="105" /> | <img src="docs/catalog/sr8.png" alt="SR8 Racing Red" width="105" /> |
+| **`SR5. 택티컬 오렌지`**<br/>`Tactical Orange` (`#FF6600`) | **`SR6. 러너 시안`**<br/>`Runner Cyan` (`#00BFFF`) | **`SR7. 에메랄드 그린`**<br/>`Emerald Green` (`#2ED573`) | **`SR8. 레이싱 레드`**<br/>`Racing Red` (`#E53935`) |
+
+### 8. 영역별 글자 색상 (`T0–T7` · Top / Subdial / Bottom Text Colors)
+
+> **상단(날짜·기온·주간)**, **서브다이얼 수치**, **하단(배터리·세계시간)** 3개 구역에 각각 독립적으로 적용할 수 있습니다.
+
+| <img src="docs/catalog/t0.png" alt="T0 Auto Contrast" width="130" /> | <img src="docs/catalog/t1.png" alt="T1 Pure White" width="130" /> | <img src="docs/catalog/t2.png" alt="T2 Charcoal Black" width="130" /> | <img src="docs/catalog/t3.png" alt="T3 Silver Gray" width="130" /> |
+| :---: | :---: | :---: | :---: |
+| **`T0. 자동 대비` *(기본)***<br/>`Auto Contrast`<br/><sub>다크/라이트 배경 자동 적응</sub> | **`T1. 화이트`**<br/>`Pure White` (`#F4F7FA`) | **`T2. 차콜 블랙`**<br/>`Charcoal Black` (`#141923`) | **`T3. 실버 그레이`**<br/>`Silver Gray` (`#AEB6C2`) |
+| <img src="docs/catalog/t4.png" alt="T4 Champagne Gold" width="130" /> | <img src="docs/catalog/t5.png" alt="T5 Tactical Orange" width="130" /> | <img src="docs/catalog/t6.png" alt="T6 Runner Cyan" width="130" /> | <img src="docs/catalog/t7.png" alt="T7 Emerald Green" width="130" /> |
+| **`T4. 샴페인 골드`**<br/>`Champagne Gold` (`#E0BE74`) | **`T5. 택티컬 오렌지`**<br/>`Tactical Orange` (`#FF7A1A`) | **`T6. 러너 시안`**<br/>`Runner Cyan` (`#38BDF8`) | **`T7. 에메랄드 그린`**<br/>`Emerald Green` (`#34D399`) |
+
+### 9. 시침·분침 색상 (`HC0–HC9` · Hand Colors)
+
+| <img src="docs/catalog/hc0.png" alt="HC0 Auto Contrast" width="100" /> | <img src="docs/catalog/hc1.png" alt="HC1 Brushed Silver" width="100" /> | <img src="docs/catalog/hc2.png" alt="HC2 Pure White" width="100" /> | <img src="docs/catalog/hc3.png" alt="HC3 Carbon Black" width="100" /> | <img src="docs/catalog/hc4.png" alt="HC4 Blued Steel" width="100" /> |
+| :---: | :---: | :---: | :---: | :---: |
+| **`HC0. 자동 대비` *(기본)***<br/>`Auto Contrast` | **`HC1. 브러시드 실버`**<br/>`Brushed Silver` | **`HC2. 퓨어 화이트`**<br/>`Pure White` | **`HC3. 카본 블랙`**<br/>`Carbon Black` | **`HC4. 블루드 스틸`**<br/>`Blued Steel` |
+| <img src="docs/catalog/hc5.png" alt="HC5 Vintage Gold" width="100" /> | <img src="docs/catalog/hc6.png" alt="HC6 Rose Gold" width="100" /> | <img src="docs/catalog/hc7.png" alt="HC7 Tactical Orange" width="100" /> | <img src="docs/catalog/hc8.png" alt="HC8 Runner Cyan" width="100" /> | <img src="docs/catalog/hc9.png" alt="HC9 Racing Red" width="100" /> |
+| **`HC5. 빈티지 골드`**<br/>`Vintage Gold` | **`HC6. 로즈 골드`**<br/>`Rose Gold` | **`HC7. 택티컬 오렌지`**<br/>`Tactical Orange` | **`HC8. 러너 시안`**<br/>`Runner Cyan` | **`HC9. 레이싱 레드`**<br/>`Racing Red` |
+
+### 10. 초침 색상 (`SC1–SC8` · Second Hand Colors)
+
+| <img src="docs/catalog/sc1.png" alt="SC1 Tactical Orange" width="105" /> | <img src="docs/catalog/sc2.png" alt="SC2 Runner Cyan" width="105" /> | <img src="docs/catalog/sc3.png" alt="SC3 Neon Green" width="105" /> | <img src="docs/catalog/sc4.png" alt="SC4 Racing Red" width="105" /> |
+| :---: | :---: | :---: | :---: |
+| **`SC1. 택티컬 오렌지` *(기본)***<br/>`Tactical Orange` (`#FF6600`) | **`SC2. 러너 시안`**<br/>`Runner Cyan` (`#00BFFF`) | **`SC3. 네온 그린`**<br/>`Neon Green` (`#00FF66`) | **`SC4. 레이싱 레드`**<br/>`Racing Red` (`#FF3333`) |
+| <img src="docs/catalog/sc5.png" alt="SC5 Pure White" width="105" /> | <img src="docs/catalog/sc6.png" alt="SC6 Vintage Gold" width="105" /> | <img src="docs/catalog/sc7.png" alt="SC7 Solar Amber" width="105" /> | <img src="docs/catalog/sc8.png" alt="SC8 Carbon Black" width="105" /> |
+| **`SC5. 퓨어 화이트`**<br/>`Pure White` (`#FFFFFF`) | **`SC6. 빈티지 골드`**<br/>`Vintage Gold` (`#D8B264`) | **`SC7. 솔라 앰버`**<br/>`Solar Amber` (`#FFB800`) | **`SC8. 카본 블랙`**<br/>`Carbon Black` (`#14181F`) |
+
+### 11. 독립형 AMOLED AOD 스타일 (`A1–A5` · Dedicated AMOLED AOD Styles)
+
+> 활성 워치페이스 테마와 완전히 분리된 순수 블랙(`#000000`) 절전 전용 화면입니다. 서브다이얼·초침을 생략하고 **1px 중공 아웃라인 시·분침 + 날짜/요일 + 세계시간**만 표시하며, 점등 면적 **2.1% 미만** 및 8단계 비중첩 픽셀 시프트로 AMOLED 번인을 방지합니다.
+
+| <img src="docs/catalog/a1.png" alt="A1 Dress Minimal" width="140" /> | <img src="docs/catalog/a2.png" alt="A2 Night Lume Pilot" width="140" /> | <img src="docs/catalog/a3.png" alt="A3 Bauhaus Ring" width="140" /> | <img src="docs/catalog/a4.png" alt="A4 Vintage Amber" width="140" /> | <img src="docs/catalog/a5.png" alt="A5 Tactical Radar" width="140" /> |
+| :---: | :---: | :---: | :---: | :---: |
+| **`A1. 드레스 미니멀`**<br/>`Dress Minimal`<br/><sub>12시 더블 바·도핀 중공 바늘의 단정한 클래식 AOD</sub> | **`A2. 나이트 야광 파일럿`**<br/>`Night Lume Pilot`<br/><sub>야광 그린 12시 삼각·소드 팁의 야간 시인성 특화 AOD</sub> | **`A3. 바우하우스 링`**<br/>`Bauhaus Ring`<br/><sub>외곽 링 + 9시 날짜·3시 세계시간 좌우 대칭 바톤 AOD</sub> | **`A4. 빈티지 앰버`**<br/>`Vintage Amber`<br/><sub>눈부심이 적은 저블루라이트 앰버·로마 숫자 AOD</sub> | **`A5. 택티컬 레이더` *(기본)***<br/>`Tactical Radar`<br/><sub>시안 12시 포인트 + 상·하단 1px 레이더 브래킷 AOD</sub> |
 
 ---
 
