@@ -48,6 +48,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         // 구분줄 — 디자인 & 색상 (v1.1.0, 경량 벡터 스와치·아이콘 적용)
         addItem(new WatchUi.MenuItem("--- Dial & Hands ---", null, :divDesign, null));
         addDesignItem("Theme Preset", getListName("DesignPreset", Rez.JsonData.PresetNames, 0), :designPreset, "DesignPreset");
+        addDesignItem("Unified Color", getUnifiedColorName(), :unifiedColor, "UnifiedColor");
         addDesignItem("Dial Background", getListName("DialColor", Rez.JsonData.DialNames, 0), :dialColor, "DialColor");
         addDesignItem("Index Style", getListName("IndexStyle", Rez.JsonData.IndexStyleNames, 0), :indexStyle, "IndexStyle");
         addDesignItem("Index Color", getIndexColorName(), :indexColor, "IndexColor");
@@ -128,6 +129,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (id == :sub6Data) { return "sub6Data"; }
         if (id == :cornerRightMode) { return "cornerRightMode"; }
         if (id == :designPreset) { return "designPreset"; }
+        if (id == :unifiedColor) { return "unifiedColor"; }
         if (id == :dialColor) { return "dialColor"; }
         if (id == :indexStyle) { return "indexStyle"; }
         if (id == :indexColor) { return "indexColor"; }
@@ -158,6 +160,7 @@ class SettingsMenu extends WatchUi.Menu2 {
         if (key.equals("sub6Data")) { return :sub6Data; }
         if (key.equals("cornerRightMode")) { return :cornerRightMode; }
         if (key.equals("designPreset")) { return :designPreset; }
+        if (key.equals("unifiedColor")) { return :unifiedColor; }
         if (key.equals("dialColor")) { return :dialColor; }
         if (key.equals("indexStyle")) { return :indexStyle; }
         if (key.equals("indexColor")) { return :indexColor; }
@@ -276,6 +279,14 @@ class SettingsMenu extends WatchUi.Menu2 {
         return names[safe];
     }
 
+    public static function getUnifiedColorName() as String {
+        var dialId = ThemeConfig.clampId(safeProp("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
+        var names = ThemeConfig.loadNameList(Rez.JsonData.UnifiedColorNames);
+        var raw = ThemeConfig.clampId(safeProp("UnifiedColor"), names.size(), 0);
+        var safe = ThemeConfig.resolveSafeUnifiedColor(dialId, raw);
+        return names[safe];
+    }
+
     private function addDesignItem(label as String, subLabel as String, id as Symbol, propKey as String) as Void {
         addItem(new WatchUi.IconMenuItem(label, subLabel, id, makeIconForKey(propKey), null));
     }
@@ -283,6 +294,11 @@ class SettingsMenu extends WatchUi.Menu2 {
     public static function makeIconForKey(propKey as String) as WatchUi.Drawable {
         if (propKey.equals("DesignPreset")) {
             return new PresetSwatchDrawable(ThemeConfig.clampId(safeProp("DesignPreset"), ThemeConfig.PRESET_COUNT, 0));
+        }
+        if (propKey.equals("UnifiedColor")) {
+            var dIdU = ThemeConfig.clampId(safeProp("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
+            var safeU = ThemeConfig.resolveSafeUnifiedColor(dIdU, ThemeConfig.clampId(safeProp("UnifiedColor"), ThemeConfig.UNIFIED_COLOR_COUNT, 0));
+            return new ColorSwatchDrawable(:solid, ThemeConfig.UNIFIED_PRIMARY[safeU], 0);
         }
         if (propKey.equals("DialColor")) {
             var dId = ThemeConfig.clampId(safeProp("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
@@ -323,6 +339,7 @@ class SettingsMenu extends WatchUi.Menu2 {
 
     public function syncIndexColorSubLabel() as Void {
         setItemSubLabelAndIcon(:indexColor, getIndexColorName(), "IndexColor");
+        setItemSubLabelAndIcon(:unifiedColor, getUnifiedColorName(), "UnifiedColor");
     }
 
     public function syncDesignPresetSubLabel() as Void {
@@ -331,6 +348,7 @@ class SettingsMenu extends WatchUi.Menu2 {
 
     public function syncAllDesignSubLabels() as Void {
         setItemSubLabelAndIcon(:designPreset,    getListName("DesignPreset", Rez.JsonData.PresetNames, 0),          "DesignPreset");
+        setItemSubLabelAndIcon(:unifiedColor,    getUnifiedColorName(),                                             "UnifiedColor");
         setItemSubLabelAndIcon(:dialColor,       getListName("DialColor", Rez.JsonData.DialNames, 0),               "DialColor");
         setItemSubLabelAndIcon(:indexStyle,      getListName("IndexStyle", Rez.JsonData.IndexStyleNames, 0),        "IndexStyle");
         setItemSubLabelAndIcon(:indexColor,      getIndexColorName(),                                               "IndexColor");
@@ -476,14 +494,21 @@ class SettingOptionDelegate extends WatchUi.Menu2InputDelegate {
                     updateParentIcon();
                     if (_propKey.equals("DialColor")) {
                         var rawIdx = 1;
+                        var rawUni = 0;
                         try {
                             var v = Properties.getValue("IndexColor");
                             if (v instanceof Number) { rawIdx = v; }
+                            var vu = Properties.getValue("UnifiedColor");
+                            if (vu instanceof Number) { rawUni = vu; }
                         } catch (ex) {
                         }
                         var safeIdx = ThemeConfig.resolveSafeIndexColor(id, rawIdx);
                         if (safeIdx != rawIdx) {
                             SettingsMenu.saveProperty("IndexColor", safeIdx);
+                        }
+                        var safeUni = ThemeConfig.resolveSafeUnifiedColor(id, rawUni);
+                        if (safeUni != rawUni) {
+                            SettingsMenu.saveProperty("UnifiedColor", safeUni);
                         }
                         if (root != null) {
                             root.syncIndexColorSubLabel();
@@ -500,7 +525,7 @@ class SettingOptionDelegate extends WatchUi.Menu2InputDelegate {
 
     private function updateParentIcon() as Void {
         if (_parentItem instanceof WatchUi.IconMenuItem &&
-            (_propKey.equals("DesignPreset") || _propKey.equals("AodStyle") || SettingsMenu.isIndividualDesignKey(_propKey))) {
+            (_propKey.equals("DesignPreset") || _propKey.equals("UnifiedColor") || _propKey.equals("AodStyle") || SettingsMenu.isIndividualDesignKey(_propKey))) {
             _parentItem.setIcon(SettingsMenu.makeIconForKey(_propKey));
         }
     }
@@ -579,6 +604,17 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             pushSlotOptions("4:30 Corner", "CornerRightMode", Rez.JsonData.CornerRightNames, 1, item);
         } else if (id == :designPreset) {
             pushGlyphOptions("Theme Preset", "DesignPreset", Rez.JsonData.PresetNames, 0, :preset, item);
+        } else if (id == :unifiedColor) {
+            var dialIdU = ThemeConfig.clampId(getPropSafe("DialColor"), ThemeConfig.DIAL_HEX.size(), 0);
+            var namesU = ThemeConfig.loadNameList(Rez.JsonData.UnifiedColorNames);
+            var curU = ThemeConfig.resolveSafeUnifiedColor(dialIdU, ThemeConfig.clampId(getPropSafe("UnifiedColor"), namesU.size(), 0));
+            var subU = new SettingOptionMenu("Unified Color");
+            for (var i = 0; i < namesU.size(); i++) {
+                if (!ThemeConfig.isUnifiedColorConflict(dialIdU, i)) {
+                    subU.addDesignOption(namesU[i], i, curU, :solid, ThemeConfig.UNIFIED_PRIMARY[i], 0);
+                }
+            }
+            pushSubMenu(subU, "UnifiedColor", item);
         } else if (id == :dialColor) {
             var names = ThemeConfig.loadNameList(Rez.JsonData.DialNames);
             var curDial = ThemeConfig.clampId(getPropSafe("DialColor"), names.size(), 0);

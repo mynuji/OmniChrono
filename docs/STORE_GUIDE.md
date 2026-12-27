@@ -66,6 +66,7 @@ TOUCH & HOLD GESTURES
 
 CUSTOMIZATION STUDIO
 • 8 One-Tap Theme Presets (P1–P8 + P0 Custom): Classic Dark, White Panda, Navy Gold, Champagne Blue, Submariner Diver, Pilot Flieger, British Racing, and Glacier Sport — all 5 data slots stay 100% independent of your active preset.
+• Unified Single Color Mode (U0–U8): Switch from classic Multi-Color (U0) to 8 clean monochrome palettes (Pure White, Metallic Silver, Charcoal Black, Champagne Gold, Tactical Orange, Runner Cyan, Lume Mint, Racing Red) to unify all top elements, clock indices, hands, subdials, monochrome weather icon, and readouts into one uncluttered tone with automatic dial-contrast protection.
 • Full Dial & Hands Design: 8 dial backgrounds (dark to bright white/ivory/ice), 8 index/numeral designs (with automatic dial-contrast protection), 8 subdial border rings, per-zone text colors, 8 hour/minute hand styles × 10 finishes, and 6 second hand styles × 8 colors.
 • On-Watch Vector Swatch & Icon Menu: visual color swatches, miniature preset emblems, hand/index glyphs, and Data Slots section right inside on-watch Menu2 settings on color AMOLED & MIP models.
 
@@ -78,14 +79,14 @@ BATTERY & AMOLED AOD OPTIMIZATION
 User guide & updates: https://github.com/mynuji/OmniChrono
 ```
 
-### What's New (v1.2.1 — Store Release Notes)
+### What's New (v1.2.2 — Store Release Notes)
 
 ```text
-v1.2.1 — Realistic Sunrise/Sunset Icon & Deep Battery Optimization
-• Upgraded 6h Sunrise/Sunset Icon: Added a crisp radiating half-sun vector icon (two-tone glowing dome, 4 radial sunbeams, horizon shimmer, and directional up/down arrow) across both standard and Sunrise/Sunset Only modes.
-• Selective Complication Subscriptions: Subscribes only to Complications used by active data slots, eliminating idle background callbacks (e.g., Stress/VO2 when unused).
-• 8Hz Zero-Allocation & Flash I/O Reduction: Removed redundant settings reloads on glance/notification return, added zero-allocation 8Hz caches across all new slots (Watch Battery days, Steps/Weekly gauges, Stress sparklines), and skipped sunrise/sunset lookups when 6h subdial is hidden.
-• Includes all v1.2.0 features: Full 5-slot data customization (12h Top Arc, 9h/3h/6h subdials, 4:30 corner), dynamic Touch & Hold glance routing, Theme Preset protection, and ~27 KB RAM savings.
+v1.2.2 — Unified Single Color Mode (Monochrome Theme Option)
+• New [Design] Unified Single Color (U0–U8): Unify the top arc, date, weather icon, clock indices/numerals, hands, subdial rings/arcs/graphs, sunrise/sunset icon, and corner readouts into a single clean color for a minimalist, uncluttered look.
+• 8 Monochrome Palettes: U1 Pure White, U2 Metallic Silver, U3 Charcoal Black, U4 Champagne Gold, U5 Tactical Orange, U6 Runner Cyan, U7 Lume Mint, and U8 Racing Red (default U0 Off preserves full multi-color gauges).
+• Monochrome Vector Weather & Contrast Guard: Draws a crisp zero-allocation monochrome vector weather icon in Unified mode, hides clashing multi-color icons, and automatically prevents low-contrast dial/color combinations — while staying 100% independent of your Theme Preset (P1–P8) and 5 Data Slots.
+• Available in both Garmin Connect Mobile app settings and the on-watch Menu2 vector swatch menu.
 ```
 
 ---
@@ -112,6 +113,7 @@ OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크�
 
 디자인 & 색상 커스터마이징
 • 원터치 테마 프리셋 8종 (P1–P8 + P0 사용자 지정): 클래식 다크, 화이트 판다, 네이비 골드, 샴페인 블루, 서브마리너 다이버, 파일럿 플리거, 브리티시 레이싱, 글래시어 스포츠 (5개 데이터 슬롯과 완전 독립 유지)
+• 통합 단일 색상 모드 (U0–U8): 기본 멀티 컬러(U0) 외에 8가지 단색 팔레트(퓨어 화이트·메탈릭 실버·차콜 블랙·샴페인 골드·택티컬 오렌지·러너 시안·루미 민트·레이싱 레드)로 상단 요소, 시계 눈금·바늘, 서브다이얼, 단색 날씨 아이콘, 코너 표시 전체를 미니멀한 단일 톤으로 통일 (배경 명암 자동 보호)
 • 다이얼·바늘 풀 커스터마이징: 바탕화면 8종, 눈금/숫자 디자인 8종, 눈금 색상 8종(바탕색 동일·저대비 자동 차단), 서브다이얼 테두리 8종, 구역별 글자 색상, 시침·분침 8종×10색, 초침 6종×8색
 • 시계 내 벡터 색상 스와치·아이콘 설정 메뉴: 컬러 AMOLED/MIP 워치 본체에서 색상 스와치, 프리셋 엠블럼, 바늘/눈금 아이콘과 데이터 슬롯 메뉴를 직관적으로 설정
 
@@ -124,14 +126,14 @@ OmniChrono - Analog Watch Face — 러닝 데이터를 담은 아날로그 크�
 상세 가이드 및 업데이트: https://github.com/mynuji/OmniChrono
 ```
 
-### 업데이트 내역 (v1.2.1 한글)
+### 업데이트 내역 (v1.2.2 한글)
 
 ```text
-v1.2.1 — 방사형 햇살 일출/일몰 아이콘 & 배터리·안정성 최적화
-• 6시 일출/일몰 아이콘 업그레이드: 발광 투톤 반원 태양 + 4방향 방사형 햇살 + 수면 반사광 지평선 + 상승/하강 화살표 벡터 아이콘을 기본 모드 및 일출/일몰 전용 모드 전체에 적용
-• 선택적 Complication 구독: 현재 배치된 데이터 슬롯에 필요한 Complication만 구독하여 미사용 스트레스·VO2 백그라운드 웨이크업 제거
-• 8Hz 제로 할당 & 플래시 I/O 절감: 알림/위젯 복귀 시 중복 설정 로드 제거, 신규 슬롯(배터리 잔여일수·걸음/주간러닝·스트레스 그래프) 8Hz 캐싱 강화 및 6시 숨김 시 일출/일몰 조회 스킵
-• v1.2.0 전체 기능 포함: 5개 데이터 슬롯 풀 커스터마이징, 동적 Touch & Hold 위젯 실행, 테마 프리셋 보호, ~27 KB 상시 RAM 절감
+v1.2.2 — 통합 단일 색상 모드 (미니멀 단색 테마 옵션)
+• [디자인] 통합 단일 색상 (U0–U8) 신규 추가: 12시 상단 아크, 날짜·날씨, 시/분 눈금·숫자, 시침·분침·초침, 서브다이얼 링/게이지/추이 그래프, 일출/일몰 아이콘, 코너 표시까지 전경 전체를 하나의 깔끔한 톤으로 통일할 수 있습니다.
+• 8가지 단색 팔레트 제공: U1 퓨어 화이트, U2 메탈릭 실버, U3 차콜 블랙, U4 샴페인 골드, U5 택티컬 오렌지, U6 러너 시안, U7 루미 민트, U8 레이싱 레드 (기본값 U0 끄기는 기존 멀티 컬러 유지).
+• 단색 벡터 날씨 아이콘 & 명암 자동 보호: 단일 색상 모드에서는 8Hz 무할당 단색 벡터 날씨 아이콘을 표시하고 이질적인 컬러 아이콘을 자동 정리하며, 다이얼 배경과의 저대비 충돌을 자동 방지합니다. 기존 테마 프리셋(P1–P8) 및 5개 데이터 슬롯과 완전히 독립 동작합니다.
+• Garmin Connect 모바일 앱 설정과 워치 본체(Menu2) 벡터 스와치 메뉴 모두 지원합니다.
 ```
 
 ---

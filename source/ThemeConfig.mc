@@ -10,8 +10,9 @@ import Toybox.Lang;
 // ============================================================================
 class ThemeConfig {
 
-    public static const PRESET_COUNT       = 9;
-    public static const INDEX_STYLE_COUNT  = 8;
+    public static const PRESET_COUNT        = 9;
+    public static const UNIFIED_COLOR_COUNT = 9;
+    public static const INDEX_STYLE_COUNT   = 8;
     public static const HAND_STYLE_COUNT   = 8;
     public static const SECOND_STYLE_COUNT = 6;
     public static const AOD_STYLE_COUNT    = 5;
@@ -112,6 +113,43 @@ class ThemeConfig {
         0xB91C1C  // 9: Racing Red
     ] as Array<Number>;
 
+    // 7. 통합 단일 색상 팔레트 (0=Off/다색, 1..8=상단·시계 전체 원톤 통일)
+    public static const UNIFIED_PRIMARY = [
+        -1,       // 0: Off (Multi-Color)
+        0xF4F7FA, // 1: U1 Pure White
+        0xCBD5E1, // 2: U2 Metallic Silver
+        0x141923, // 3: U3 Charcoal Black
+        0xE2C174, // 4: U4 Champagne Gold
+        0xFF7A1A, // 5: U5 Tactical Orange
+        0x38BDF8, // 6: U6 Runner Cyan
+        0x6EE7B7, // 7: U7 Lume Mint
+        0xF85149  // 8: U8 Racing Red
+    ] as Array<Number>;
+
+    public static const UNIFIED_MUTED = [
+        -1,       // 0: Off
+        0x9CA7B5, // 1: U1 White muted
+        0x8692A2, // 2: U2 Silver muted
+        0x4B5563, // 3: U3 Charcoal muted
+        0x9E844C, // 4: U4 Gold muted
+        0xB8561A, // 5: U5 Orange muted
+        0x2884B0, // 6: U6 Cyan muted
+        0x3A9C78, // 7: U7 Mint muted
+        0xAE3834  // 8: U8 Red muted
+    ] as Array<Number>;
+
+    public static const UNIFIED_DARK = [
+        -1,       // 0: Off
+        0xB8C2CE, // 1: U1 White hand dark facet
+        0x8E9AA8, // 2: U2 Silver hand dark facet
+        0x334155, // 3: U3 Charcoal hand dark facet
+        0xA6863E, // 4: U4 Gold hand dark facet
+        0xC44E00, // 5: U5 Orange hand dark facet
+        0x0284C7, // 6: U6 Cyan hand dark facet
+        0x059669, // 7: U7 Mint hand dark facet
+        0xB91C1C  // 8: U8 Red hand dark facet
+    ] as Array<Number>;
+
     public static function clampId(raw as Object?, maxExclusive as Number, fallback as Number) as Number {
         if (raw instanceof Number && raw >= 0 && raw < maxExclusive) {
             return raw;
@@ -188,6 +226,43 @@ class ThemeConfig {
             return safeId;
         }
         return isLightDial(dialId) ? 2 : 1;
+    }
+
+    // 통합 단일 색상과 시계 바탕화면의 저대비 충돌 판별 (0=Off는 항상 허용)
+    public static function isUnifiedColorConflict(dialId as Number, uniId as Number) as Boolean {
+        if (uniId <= 0 || uniId >= UNIFIED_PRIMARY.size()) {
+            return false;
+        }
+        var dHex = getDialHex(dialId);
+        var uHex = UNIFIED_PRIMARY[uniId];
+        if (dHex == uHex) {
+            return true;
+        }
+        var diff = calcLuma(dHex) - calcLuma(uHex);
+        if (diff < 0) { diff = -diff; }
+        return (diff < 55);
+    }
+
+    public static function resolveSafeUnifiedColor(dialId as Number, uniId as Number) as Number {
+        if (uniId <= 0 || uniId >= UNIFIED_PRIMARY.size()) {
+            return 0;
+        }
+        if (!isUnifiedColorConflict(dialId, uniId)) {
+            return uniId;
+        }
+        return isLightDial(dialId) ? 3 : 1;
+    }
+
+    public static function getUnifiedPrimary(uniId as Number) as Number {
+        return (uniId >= 1 && uniId < UNIFIED_PRIMARY.size()) ? UNIFIED_PRIMARY[uniId] : -1;
+    }
+
+    public static function getUnifiedMuted(uniId as Number) as Number {
+        return (uniId >= 1 && uniId < UNIFIED_MUTED.size()) ? UNIFIED_MUTED[uniId] : -1;
+    }
+
+    public static function getUnifiedDark(uniId as Number) as Number {
+        return (uniId >= 1 && uniId < UNIFIED_DARK.size()) ? UNIFIED_DARK[uniId] : -1;
     }
 
     // 영역별 글자 색상 해석 (0=자동 대비, 1..7=사용자 지정 색상)

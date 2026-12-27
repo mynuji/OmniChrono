@@ -1,13 +1,13 @@
 # OmniChrono - Analog Watch Face
 
 <p align="center">
-  <img src="docs/screenshots/omnichrono_hero_1440x720.png" alt="OmniChrono - Analog Watch Face v1.2.1 Hero" width="100%" />
+  <img src="docs/screenshots/omnichrono_hero_1440x720.png" alt="OmniChrono - Analog Watch Face v1.2.2 Hero" width="100%" />
 </p>
 
 <p align="center">
   <strong>Mechanical Chronograph Style with Running, Health, Weather &amp; World Time</strong><br/>
   러닝·건강·날씨·세계 시간을 담은 아날로그 크로노그래프 워치페이스<br/>
-  <sub>Version 1.2.1 · API Level 4.2.0+ · Forerunner 970 (454×454 AMOLED) &amp; 72 Garmin Devices across 12 Resolution Packs</sub>
+  <sub>Version 1.2.2 · API Level 4.2.0+ · Forerunner 970 (454×454 AMOLED) &amp; 72 Garmin Devices across 12 Resolution Packs</sub>
 </p>
 
 <p align="center">
@@ -77,14 +77,15 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 - **World Time & Travel**: 81 Dual Time regions (45 DST-aware cities + full UTC offset range + Off).
 - **Data Slots Studio (5 Independent Slots)**:
   - Customize **12h Top Arc**, **9h Subdial**, **3h Subdial**, **6h Subdial**, and **4:30 Corner** completely independently of Theme Presets (`P1–P8`) — including Watch Battery (with estimated days), Stress + 24-pt trend graph, Bi-Compax (`6h Off`), and clean hide options.
-- **Dial & Hands Design Studio (12 Options + 8 One-Tap Presets)**:
+- **Dial & Hands Design Studio (13 Options + 8 One-Tap Presets)**:
   - **Theme Presets (`P0–P8`)**: `P0. Custom`, `P1. Classic Dark`, `P2. White Panda`, `P3. Navy Gold`, `P4. Champagne Blue`, `P5. Submariner Diver`, `P6. Pilot Flieger`, `P7. British Racing`, `P8. Glacier Sport` — presets stay reliably locked when editing data slots, world time, or goals in Garmin Connect; choose `P0. Custom` (or edit any individual design option on-watch) for full manual customization.
+  - **Unified Single Color (`U0–U8`)**: Set to `U0. Off (Multi-Color)` for classic multi-color gauges, or pick one of **8 monochrome palettes** (`U1. Pure White`, `U2. Metallic Silver`, `U3. Charcoal Black`, `U4. Champagne Gold`, `U5. Tactical Orange`, `U6. Runner Cyan`, `U7. Lume Mint`, `U8. Racing Red`) to unify **all foreground elements** — 12h top arc, date, crisp monochrome vector weather icon, indices/numerals, hands & lume core, subdial rings/arcs/sparklines, 6h sun icon, and corner readouts — into one clean, uncluttered monochrome tone with automatic dial-contrast protection. Works independently of Theme Presets and restores your previous multi-color setup non-destructively when switched back to `U0. Off`.
   - **Dial & Indices**: 8 Dial Backgrounds (`D1–D8`, dark to bright white/ivory/silver), 8 Index/Numeral Designs (`I1–I8`: Baton, Arabic Full, Cardinal 12/3/6/9, Roman Classic, Diver Lume, Pilot Flieger, Sport Wedge, Minimal), and 8 Index Colors (`IC1–IC8`) with **automatic same/low-contrast dial color prevention**.
   - **Subdial Borders & Text Colors**: 8 Subdial Border Ring colors (`SR1–SR8`) and independent Top / Subdial / Bottom text color selectors (`T0–T7`, including `T0. Auto Contrast`).
   - **Hands**: 8 Hour/Minute Hand Styles (`H1–H8`), 10 Hand Colors (`HC0–HC9`), 6 Second Hand Styles (`S1–S6`), and 8 Second Hand Colors (`SC1–SC8`).
   - **Dedicated AMOLED AOD Styles (`A1–A5`)**: `A1. Dress Minimal`, `A2. Night Lume Pilot`, `A3. Bauhaus Ring`, `A4. Vintage Amber`, and `A5. Tactical Radar` (default) — completely independent of the active dial theme/preset, with miniature pure-black AOD preview icons in the on-watch menu.
   - **On-Watch Vector Swatch & Icon Menu**: color AMOLED/MIP watches display zero-PNG vector color swatches, miniature preset preview emblems, and hand/index/AOD glyphs right inside the on-watch `Menu2` settings (monochrome 64KB Instinct models support 100% of watchface rendering features and configure all options via the Garmin Connect mobile app).
-- **Goals & About**: Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`), developer info, version (`1.2.1`), and read-only GitHub link.
+- **Goals & About**: Weekly Running Goal (`5–200 km`), Daily Step Goal (`1,000–50,000`), developer info, version (`1.2.2`), and read-only GitHub link.
 
 ---
 
@@ -117,6 +118,7 @@ All **8 curated one-tap presets (`P1–P8`)** at native **454×454** resolution 
 
 - **5개 데이터 슬롯 풀 커스터마이징**: **12시 상단 아크**, **9시/3시/6시 서브다이얼**, **4:30 코너 표시**를 활성 테마 프리셋(`P1–P8`)과 완전히 독립적으로 자유 조합할 수 있습니다. 워치 배터리(예상 잔여일수 포함), 스트레스 + 24포인트 그래프, 일출/일몰 전용, Bi-Compax(6시 숨김), 4:30 코너 숨김 등을 지원합니다.
 - **원터치 테마 프리셋 (`P0–P8`)**: `P1. 클래식 다크`~`P8. 글래시어 스포츠` 프리셋 선택 시 11개 디자인·색상 항목이 자동 적용되며, 이후 데이터 슬롯·세계시간·목표 등 다른 설정을 변경해도 프리셋 테마가 그대로 유지됩니다 (`P0. 사용자 지정` 선택 또는 워치 내 개별 항목 수정 시 자유 조합 가능).
+- **통합 단일 색상 (`U0–U8`, 미니멀 단색 모드)**: 기본 멀티 컬러(`U0. 끄기`) 외에 **8가지 단색 팔레트**(`U1. 퓨어 화이트`, `U2. 메탈릭 실버`, `U3. 차콜 블랙`, `U4. 샴페인 골드`, `U5. 택티컬 오렌지`, `U6. 러너 시안`, `U7. 루미 민트`, `U8. 레이싱 레드`)를 선택하면 12시 상단 아크·날짜·단색 벡터 날씨 아이콘·눈금/숫자·시침/분침/초침·서브다이얼 링/게이지/추이 그래프·일출/일몰 아이콘·코너 표시까지 **전경 전체를 깔끔한 단일 톤으로 통일**합니다. 배경색과의 명암 충돌을 자동 보호하며, `U0. 끄기`로 되돌리면 기존 프리셋/멀티 컬러 설정이 손상 없이 복원됩니다.
 - **바탕화면 & 시간·분 눈금/숫자**: 어두운 톤부터 밝은 화이트·아이보리·실버까지 **바탕화면 8종(`D1–D8`)**, 눈금/숫자 디자인 **8종(`I1–I8`)**, 눈금 색상 **8종(`IC1–IC8`)** 지원. **바탕화면과 동일·저대비 눈금 색상은 자동 차단 및 고대비 보정**됩니다.
 - **서브다이얼 테두리 & 구역별 글자 색상**: 서브다이얼 테두리 링 **8종(`SR1–SR8`)**과 상단·서브다이얼·하단 3개 영역별 독립 글자 색상(`T0. 자동 대비` 포함 8종)을 개별 지정할 수 있습니다.
 - **독립형 AMOLED 전용 AOD 디자인 5종 (`A1–A5`, 기본값 `A5. 택티컬 레이더`)**: 활성 테마·프리셋과 완전히 분리된 순수 블랙(`#000000`) 전용 AOD 화면(`A1. 드레스 미니멀`, `A2. 나이트 야광 파일럿`, `A3. 바우하우스 링`, `A4. 빈티지 앰버`, `A5. 택티컬 레이더`)을 설정에서 선택할 수 있습니다. 서브다이얼과 초침 없이 **시침·분침 + 날짜/요일 + 세계시간**만 1px 저휘도로 표시합니다.
@@ -191,6 +193,9 @@ OmniChrono/
 
 ### Changelog
 
+- **v1.2.2**:
+  - Added **`[Design] Unified Single Color` (`U0–U8`)** based on user feedback for a cleaner, less cluttered monochrome look: choose from 8 curated single-color tones (`U1. Pure White`, `U2. Metallic Silver`, `U3. Charcoal Black`, `U4. Champagne Gold`, `U5. Tactical Orange`, `U6. Runner Cyan`, `U7. Lume Mint`, `U8. Racing Red`) to unify **all foreground elements** — 12h top arc & label, date & monochrome vector weather icon, indices/numerals, hour/minute/second hands & lume core, subdial rings/arcs/sparklines, 6h radiating sun icon, and corner readouts — into one harmonious monochrome palette.
+  - Added automatic **dial-vs-unified-color contrast guard** (`diff < 55`, including during AMOLED low-battery dark dial override) and on-watch `Menu2` vector swatch selection; works completely independently of Theme Presets (`P1–P8`) and restores multi-color settings non-destructively when switched back to `U0. Off`.
 - **v1.2.1**:
   - Unified the 6 o'clock Sunrise/Sunset indicator across **all themes (`P1–P8` & custom)** by removing the baked static icon from `dial_bg.png` across all 12 resolution packs and rendering a single dynamic **5-ray radiating half-sun vector icon** (two-tone glowing dome + horizon + dynamic sunrise-gold / sunset-coral palette + directional up/down arrow) in `OmniChronoView.mc` for both standard and Sun-Only modes.
   - Deep **battery & stability optimizations**: selective Complication subscriptions for only active data slots (avoiding idle Stress/VO2 callbacks), removed redundant `reloadSettings()` flash reads in `onShow()`, zero-allocation 8Hz string/polygon caches across all new slots (including separate 9h/3h Stress polygon & 9h/6h step-font caches), trig-free AOD 12-hour markers, and automatic sunrise/sunset probe skip when 6h subdial is hidden.

@@ -7,6 +7,7 @@
     <property id="ShowSecondHand" type="number">1</property> <!-- 1=On, 0=Off -->
     <property id="AccentColor" type="number">16737792</property> <!-- 0xFF6600 (Orange) -->
     <property id="DesignPreset" type="number">0</property>       <!-- 0=Custom, 1..8=Curated Theme Presets -->
+    <property id="UnifiedColor" type="number">0</property>       <!-- 0=Off (Multi-Color), 1..8=Single Unified Monochrome Color -->
     <property id="DialColor" type="number">0</property>          <!-- 0=Obsidian Black .. 7=Burgundy Wine -->
     <property id="IndexStyle" type="number">0</property>         <!-- 0=Baton .. 7=Minimalist -->
     <property id="IndexColor" type="number">1</property>         <!-- 0=White .. 7=Red (1=Metallic Silver) -->
@@ -26,6 +27,6 @@
     <property id="WeeklyGoalKm" type="number">40</property>
     <property id="StepGoal" type="number">10000</property>
     <property id="DevName" type="string">myjunu@naver.com</property>
-    <property id="AppVersion" type="string">1.2.1</property>
+    <property id="AppVersion" type="string">1.2.2</property>
     <property id="DevWebsite" type="string">https://github.com/mynuji/OmniChrono</property>
 </properties>

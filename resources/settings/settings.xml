@@ -184,6 +184,19 @@
             <listEntry value="8">@Strings.PresetGlacierSport</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.UnifiedColor" title="@Strings.UnifiedColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.UniColOff</listEntry>
+            <listEntry value="1">@Strings.UniColWhite</listEntry>
+            <listEntry value="2">@Strings.UniColSilver</listEntry>
+            <listEntry value="3">@Strings.UniColBlack</listEntry>
+            <listEntry value="4">@Strings.UniColGold</listEntry>
+            <listEntry value="5">@Strings.UniColOrange</listEntry>
+            <listEntry value="6">@Strings.UniColCyan</listEntry>
+            <listEntry value="7">@Strings.UniColMint</listEntry>
+            <listEntry value="8">@Strings.UniColRed</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.DialColor" title="@Strings.DialColorTitle">
         <settingConfig type="list">
             <listEntry value="1">@Strings.DialPolarWhite</listEntry>

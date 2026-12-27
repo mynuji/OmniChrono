@@ -113,6 +113,16 @@
     <string id="PresetPilotFlieger">P6. Pilot Flieger (Titanium · 05-60 · Cathedral)</string>
     <string id="PresetBritishRacing">P7. British Racing (Green · Wedge · Gold Arrow)</string>
     <string id="PresetGlacierSport">P8. Glacier Sport (Ice Blue · Cyan · Snowflake)</string>
+    <string id="UnifiedColorTitle">[Design] Unified Single Color (All Elements)</string>
+    <string id="UniColOff">U0. Off (Multi-Color Default)</string>
+    <string id="UniColWhite">U1. Pure White</string>
+    <string id="UniColSilver">U2. Metallic Silver</string>
+    <string id="UniColBlack">U3. Charcoal Black (For Light Dials)</string>
+    <string id="UniColGold">U4. Champagne Gold</string>
+    <string id="UniColOrange">U5. Tactical Orange</string>
+    <string id="UniColCyan">U6. Runner Cyan</string>
+    <string id="UniColMint">U7. Lume Mint</string>
+    <string id="UniColRed">U8. Racing Red</string>
     <string id="DialColorTitle">[Design] Dial Background Color</string>
     <string id="DialObsidian">D8. Obsidian Black (Default)</string>
     <string id="DialPolarWhite">D1. Polar White</string>

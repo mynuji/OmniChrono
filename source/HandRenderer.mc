@@ -83,11 +83,13 @@ class HandRenderer {
         shadowDx as Number,
         shadowDy as Number,
         hasCreateColor as Boolean,
-        hasSetFill as Boolean
+        hasSetFill as Boolean,
+        uniPrimary as Number,
+        uniDark as Number
     ) as Void {
-        var metalLight = ThemeConfig.getHandMetalLight(handColorId, isLightDial);
-        var metalDark  = ThemeConfig.getHandMetalDark(handColorId, isLightDial);
-        var lumeCol    = isLightDial ? 0xC8F098 : 0xC8F4A4;
+        var metalLight = (uniPrimary >= 0) ? uniPrimary : ThemeConfig.getHandMetalLight(handColorId, isLightDial);
+        var metalDark  = (uniDark >= 0)    ? uniDark    : ThemeConfig.getHandMetalDark(handColorId, isLightDial);
+        var lumeCol    = (uniPrimary >= 0) ? uniPrimary : (isLightDial ? 0xC8F098 : 0xC8F4A4);
 
         var cosA = Math.cos(angle).toFloat();
         var sinA = Math.sin(angle).toFloat();

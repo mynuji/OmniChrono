@@ -34,6 +34,7 @@
         [3,0,2,5,2,2,2,3,3,4,16737792]
     ]</jsonData>
     <jsonData id="PresetNames">["P0. Custom","P1. Classic Dark","P2. White Panda","P3. Navy Gold","P4. Champagne Blue","P5. Submariner Diver","P6. Pilot Flieger","P7. British Racing","P8. Glacier Sport"]</jsonData>
+    <jsonData id="UnifiedColorNames">["U0. Off (Multi-Color)","U1. Pure White","U2. Metallic Silver","U3. Charcoal Black","U4. Champagne Gold","U5. Tactical Orange","U6. Runner Cyan","U7. Lume Mint","U8. Racing Red"]</jsonData>
     <jsonData id="DialNames">["D8. Obsidian Black","D1. Polar White","D2. Champagne Silver","D3. Glacier Ice","D4. Warm Titanium","D5. Deep Navy","D6. Racing Green","D7. Burgundy Wine"]</jsonData>
     <jsonData id="IndexStyleNames">["I1. Baton Classic","I2. Arabic Full (1-12)","I3. Cardinal (12/3/6/9)","I4. Roman Classic","I5. Diver Luminescent","I6. Pilot Flieger (05-60)","I7. Sport Wedge","I8. Minimalist Dots"]</jsonData>
     <jsonData id="IndexColorNames">["IC1. Pure White","IC2. Metallic Silver","IC3. Carbon Black","IC4. Vintage Gold","IC5. Tactical Orange","IC6. Runner Cyan","IC7. Lume Mint","IC8. Racing Red"]</jsonData>

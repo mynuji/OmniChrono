@@ -46,7 +46,9 @@ class DialRenderer {
         hasAntiAlias as Boolean,
         sub9Track as Number,
         sub3Track as Number,
-        sub6Track as Number
+        sub6Track as Number,
+        uniPrimary as Number,
+        uniMuted as Number
     ) as Void {
         if (hasAntiAlias) {
             dc.setAntiAlias(true);
@@ -54,8 +56,9 @@ class DialRenderer {
 
         var dialHex = ThemeConfig.getDialHex(dialId);
         var subBgHex = ThemeConfig.getSubdialBgHex(dialId);
-        var idxHex = ThemeConfig.getIndexColorHex(indexColorId);
-        var ringHex = ThemeConfig.getSubdialRingHex(subRingId);
+        var idxHex = (uniPrimary >= 0) ? uniPrimary : ThemeConfig.getIndexColorHex(indexColorId);
+        var ringHex = (uniMuted >= 0) ? uniMuted : ThemeConfig.getSubdialRingHex(subRingId);
+        var effAccent = (uniPrimary >= 0) ? uniPrimary : accentColor;
         var isLight = ThemeConfig.isLightDial(dialId);
 
         // 1. 바탕화면 채우기 + 외곽 챕터 링
@@ -70,7 +73,7 @@ class DialRenderer {
         dc.setPenWidth(1);
 
         // 2. 시간·분 표시 눈금 / 숫자 디자인 (I1..I8)
-        drawIndices(dc, cx, cy, r, indexStyle, idxHex, accentColor, isLight, fontSmall, fontMicro);
+        drawIndices(dc, cx, cy, r, indexStyle, idxHex, effAccent, uniMuted, isLight, fontSmall, fontMicro);
 
         // 3. 9시·3시·6시 서브다이얼 배경 + 커스텀 테두리 + 슬롯별 트랙 베이스 (0=숨김, 1=270°, 2=120°, 3=220°, 4=링만)
         var trackBgCol = isLight ? 0xB4BFCC : 0x222832;
@@ -156,12 +159,13 @@ class DialRenderer {
         styleId as Number,
         idxHex as Number,
         accentColor as Number,
+        uniMuted as Number,
         isLight as Boolean,
         fontSmall as Graphics.FontType,
         fontMicro as Graphics.FontType
     ) as Void {
         var rf = r.toFloat();
-        var minorTickCol = isLight ? 0x8A94A3 : 0x525B68;
+        var minorTickCol = (uniMuted >= 0) ? uniMuted : (isLight ? 0x8A94A3 : 0x525B68);
 
         // 1) 60분 미세 눈금 / 레일로드 트랙 (I8 미니멀 제외)
         if (styleId != 7) {
@@ -328,6 +332,7 @@ class DialRenderer {
         styleId as Number,
         indexColorId as Number,
         accentColor as Number,
+        uniPrimary as Number,
         fontSmall as Graphics.FontType,
         fontMicro as Graphics.FontType
     ) as Void {
@@ -336,7 +341,8 @@ class DialRenderer {
         }
         var rf = r.toFloat();
         var dialHex = ThemeConfig.getDialHex(dialId);
-        var idxHex = ThemeConfig.getIndexColorHex(indexColorId);
+        var idxHex = (uniPrimary >= 0) ? uniPrimary : ThemeConfig.getIndexColorHex(indexColorId);
+        var effAccent = (uniPrimary >= 0) ? uniPrimary : accentColor;
         var hx = (r >= 180) ? 2 : 1;
 
         var hours = TOP_HOURS_ALL;
@@ -351,7 +357,7 @@ class DialRenderer {
             var is12 = (h == 0);
             var sinA = is12 ? 0.0f : ((h == 1) ? 0.5f : -0.5f);
             var cosA = is12 ? 1.0f : 0.8660254f;
-            var col = is12 ? accentColor : idxHex;
+            var col = is12 ? effAccent : idxHex;
             var text = "";
             var nr = rf * 0.842f;
             var f = fontSmall;

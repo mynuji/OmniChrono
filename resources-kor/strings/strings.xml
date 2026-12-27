@@ -113,6 +113,16 @@
     <string id="PresetPilotFlieger">P6. 파일럿 플리거 (티타늄 · 05~60 · 캐시드럴)</string>
     <string id="PresetBritishRacing">P7. 레이싱 그린 (그린 · 스포츠 쐐기 · 골드 애로우)</string>
     <string id="PresetGlacierSport">P8. 글레이셔 스포츠 (아이스 블루 · 시안 · 스노우플레이크)</string>
+    <string id="UnifiedColorTitle">[디자인] 통합 단일 색상 (상단·시계 전체 통일)</string>
+    <string id="UniColOff">U0. 끄기 (기본 다색 상태 표시)</string>
+    <string id="UniColWhite">U1. 퓨어 화이트</string>
+    <string id="UniColSilver">U2. 메탈릭 실버</string>
+    <string id="UniColBlack">U3. 차콜 블랙 (밝은 바탕용)</string>
+    <string id="UniColGold">U4. 샴페인 골드</string>
+    <string id="UniColOrange">U5. 택티컬 오렌지</string>
+    <string id="UniColCyan">U6. 러너 시안</string>
+    <string id="UniColMint">U7. 야광 민트</string>
+    <string id="UniColRed">U8. 레이싱 레드</string>
     <string id="DialColorTitle">[디자인] 바탕화면 색상</string>
     <string id="DialObsidian">D8. 옵시디언 블랙 (기본)</string>
     <string id="DialPolarWhite">D1. 폴라 화이트</string>
